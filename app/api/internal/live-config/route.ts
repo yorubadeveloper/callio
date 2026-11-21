@@ -36,9 +36,11 @@ export async function POST(req: Request) {
       system_instruction: buildInstructions({
         agent: personalize(start.agent),
         user: start.user,
-        memory: { facts: start.memory.facts, recentCalls: start.memory.recent_calls },
+        // recent_chat here holds their *other* chats with this agent (the backend leaves this one out).
+        memory: { facts: start.memory.facts, recentCalls: start.memory.recent_calls, recentChat: start.memory.recent_chat },
         sources: start.sources,
         contacts: start.contacts,
+        character: start.character,
         channel: "chat",
         now,
       }),
@@ -84,6 +86,7 @@ export async function POST(req: Request) {
     briefing: start.briefing,
     sources: start.sources,
     contacts: start.contacts,
+    character: start.character,
     channel: "phone",
     inbound: setup.inbound,
     maxSeconds: start.max_seconds,

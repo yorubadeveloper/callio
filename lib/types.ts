@@ -206,6 +206,8 @@ export interface CallStart {
   contacts?: { name: string; opted_out: boolean }[];
   /** Signs the browser's upload of this call's recording (POST /v1/recordings/{call_id}). */
   recording_token?: string;
+  /** The agent's own inner life and what it shares with them, as a ready prompt block ("" = nothing yet). */
+  character?: string;
 }
 
 export interface Contact {
@@ -245,11 +247,21 @@ export interface ChatMessage {
   created_at: string;
 }
 
+/** One chat (a topic) with an agent. The agent and its memory are shared by all of them. */
+export interface ChatThread {
+  id: string;
+  agent_id: string;
+  /** Null until the first reply names it. */
+  title: string | null;
+  created_at: string;
+  last_message_at: string;
+}
+
 /** What the backend sends /api/internal/live-config to set up a phone call (or a text chat). */
 export type PhoneCallSetup =
   | { kind: "user"; channel: "phone"; inbound: boolean; purpose: string | null; start: CallStart }
   /** Not a call: the backend asks for the same agent's instructions and tools for a text chat. */
-  | { kind: "chat"; start: Pick<CallStart, "user" | "agent" | "memory" | "sources" | "contacts"> }
+  | { kind: "chat"; start: Pick<CallStart, "user" | "agent" | "memory" | "sources" | "contacts" | "character"> }
   | {
       kind: "contact";
       /** "spitch": Spitch speaks and hears, a text model writes the words (Yoruba, Igbo, Hausa). */
@@ -330,4 +342,11 @@ export interface MorningCall {
   schedule_id: string | null;
   prefs: { calendar: boolean; weather: boolean; news: boolean };
   topics: string[];
+}
+
+/** GET /v1/agents/{id}/character: the agent's own small life, and what it shares with them. */
+export interface AgentCharacter {
+  inner_life: { interests: string[]; opinions: string[]; lately: string | null; refreshed_at: string | null } | null;
+  milestones: { key: string; title: string; at: string }[];
+  jokes: { id: string; text: string; at: string }[];
 }

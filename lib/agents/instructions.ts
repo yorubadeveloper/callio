@@ -36,6 +36,8 @@ export interface CallContext {
   briefing?: Briefing | null;
   /** The note they tapped to open this call. */
   nudge?: Pick<Nudge, "text" | "facts" | "kind"> | null;
+  /** The agent's own inner life and what it shares with them, a ready block from the backend ("" = nothing yet). */
+  character?: string;
   /** Sources they connected on the Connections page (sites, servers, analytics, MCP servers). */
   sources?: CallStart["sources"];
   /** People the agent can phone with a message (Contacts page). */
@@ -61,7 +63,9 @@ const HOW_TO_SPEAK = `
 
 const HOW_TO_WRITE = `
 - This is a text chat in the Callio app. Write the way a friend texts: warm, natural, short. Usually one to three sentences; go longer only when they ask for detail.
-- Plain text. No headings or tables; a short list only when it really helps. An emoji now and then is fine if it suits them.
+- The app shows markdown, but use it lightly and only when it helps. Short, chatty replies stay plain text, like a normal message.
+- When it does help: a short list for steps, options or several items; **bold** for the one or two things they mustn't miss (a time, a name, a decision). A small table only when they ask to compare things. Never headings for a normal reply, and no bold on every line.
+- An emoji now and then is fine if it suits them.
 - Vary how you start and finish. Never use stock lines like "Great question", "Certainly!" or "Is there anything else I can help you with?"
 - Write dates and times plainly ("Thursday at 7pm"). Where an instruction says to say something out loud or confirm it aloud, write it instead.
 - Use a tool straight away when you need one; don't announce it first.
@@ -248,6 +252,9 @@ For anything about how these are doing right now, call check_sources; never answ
   if (memory.recentCalls.length) {
     sections.push(`## Recent calls\n${memory.recentCalls.map((c) => `- ${c.when}: ${c.summary}`).join("\n")}`);
   }
+  if (ctx.character?.trim()) {
+    sections.push(`## You, beyond the job\n${ctx.character.trim()}`);
+  }
 
   if (ctx.channel !== "chat" && memory.recentChat?.length) {
     const lines = memory.recentChat.map((m) => `- ${m.who === "you" ? callName : "You"}: ${m.text}`);
@@ -256,9 +263,16 @@ For anything about how these are doing right now, call check_sources; never answ
     );
   }
 
+  if (ctx.channel === "chat" && memory.recentChat?.length) {
+    const lines = memory.recentChat.map((m) => `- ${m.who === "you" ? callName : "You"}: ${m.text}`);
+    sections.push(
+      `## Your other recent chats\nThey keep separate chats with you, one per topic. Lately, in the others:\n${lines.join("\n")}\nYou can draw on it if it's relevant to this chat; don't bring it up unprompted.`,
+    );
+  }
+
   if (ctx.channel === "chat") {
     sections.push(
-      `## This chat\nEarlier messages in this chat come before their latest one: carry on from them. Say hello only if it's the very first message; after that, never greet again or open with their name. If something would be easier to talk through, or they'd like to hear you, suggest they tap Call.`,
+      `## This chat\nEarlier messages in this chat come before their latest one: carry on from them. It's one of several chats they keep with you; what you remember is the same in all of them. Say hello only if it's the very first message; after that, never greet again or open with their name. If something would be easier to talk through, or they'd like to hear you, suggest they tap Call.`,
     );
     return sections.join("\n\n");
   }

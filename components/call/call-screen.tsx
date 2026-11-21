@@ -24,6 +24,7 @@ import type { AgentProfile } from "@/lib/agents/catalog";
 import { CREDIT_COSTS } from "@/lib/pricing";
 import type { AudioOutput, CallEngine, CallSnapshot } from "@/lib/call/types";
 import { AgentOrb } from "./agent-orb";
+import { useCallAvatarState } from "@/components/agent/agent-avatar";
 import { CallSummary } from "./call-summary";
 import { SkillsSheet } from "./skills-sheet";
 import { Spinner } from "@/components/brand/logo-loader";
@@ -87,6 +88,7 @@ export function CallScreen({
 
   const { status } = snap;
   const inCall = status === "connecting" || status === "live";
+  const avatarState = useCallAvatarState(snap);
   const home = demo ? "/" : "/app";
 
   return (
@@ -124,7 +126,7 @@ export function CallScreen({
             transition={{ type: "spring", stiffness: 140, damping: 18 }}
             className="w-[min(52vw,240px,30dvh)] lg:w-[min(300px,36dvh)]"
           >
-            <AgentOrb agent={agent} levels={engine.levels} status={status} />
+            <AgentOrb agent={agent} levels={engine.levels} status={status} state={avatarState} />
           </motion.div>
           <h1 className="mt-7 font-display text-[clamp(2.2rem,9vw,3rem)] leading-none font-medium tracking-[-0.04em]">
             {agent.name}

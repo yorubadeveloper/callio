@@ -51,10 +51,12 @@ interface AgentFaceProps {
   className?: string;
   /** Pixel size, for renderers that need explicit dimensions (e.g. OG images). */
   size?: number;
+  /** "happy": smiling, eyes closed in delight (AgentAvatar's happy state). */
+  mood?: "happy";
 }
 
 /** A headset-wearing agent portrait. Square; round it with the container. */
-export function AgentFace({ agent, className, size }: AgentFaceProps) {
+export function AgentFace({ agent, className, size, mood }: AgentFaceProps) {
   const { tile, skin, hair, hairColor, shirt, glasses } = agent.face;
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} className={cn("block", className)} role="img" aria-label={agent.name}>
@@ -63,12 +65,21 @@ export function AgentFace({ agent, className, size }: AgentFaceProps) {
       <rect x="43" y="62" width="14" height="13" rx="4" fill={skin} />
       <ellipse cx="50" cy="47" rx="21" ry="24" fill={skin} />
       <Hair style={hair} color={hairColor} />
-      <g className="agent-eyes">
-        <circle cx="42" cy="47" r="5.5" fill="#FFFFFF" />
-        <circle cx="58" cy="47" r="5.5" fill="#FFFFFF" />
-        <circle cx="43.2" cy="47.6" r="2.6" fill={INK} />
-        <circle cx="59.2" cy="47.6" r="2.6" fill={INK} />
-      </g>
+      {mood === "happy" ? (
+        <g fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round">
+          <path d="M37.5 48.5Q42 43 46.5 48.5" />
+          <path d="M53.5 48.5Q58 43 62.5 48.5" />
+        </g>
+      ) : (
+        <g className="agent-eyes">
+          <circle cx="42" cy="47" r="5.5" fill="#FFFFFF" />
+          <circle cx="58" cy="47" r="5.5" fill="#FFFFFF" />
+          <g className="agent-pupils">
+            <circle cx="43.2" cy="47.6" r="2.6" fill={INK} />
+            <circle cx="59.2" cy="47.6" r="2.6" fill={INK} />
+          </g>
+        </g>
+      )}
       {glasses && (
         <g fill="none" stroke={INK} strokeWidth="2">
           <circle cx="42" cy="47" r="7.6" />
@@ -76,7 +87,11 @@ export function AgentFace({ agent, className, size }: AgentFaceProps) {
           <path d="M49.6 46.5h0.8" strokeLinecap="round" />
         </g>
       )}
-      <path d="M44.5 58Q50 62.5 55.5 58" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+      {mood === "happy" ? (
+        <path d="M43.5 57.5Q50 64.5 56.5 57.5" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+      ) : (
+        <path d="M44.5 58Q50 62.5 55.5 58" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+      )}
       {/* headset */}
       <path d="M26.5 46C26.5 20 73.5 20 73.5 46" fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
       <rect x="21.5" y="40" width="9" height="15" rx="4.5" fill={INK} />

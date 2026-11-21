@@ -295,3 +295,74 @@ html {
     -webkit-touch-callout: none;
   }
 }
+
+/* ---------- AgentAvatar (components/agent/agent-avatar.tsx): one portrait, six states ---------- */
+.agent-avatar .avatar-body {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.agent-avatar .avatar-face {
+  transform-origin: 50% 100%;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.agent-avatar .agent-pupils {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* idle: breathes from the shoulders, and blinks (.agent-eyes) */
+.agent-avatar[data-state="idle"] .avatar-face { animation: avatar-breathe 4.8s ease-in-out infinite; }
+/* listening: leans in */
+.agent-avatar[data-state="listening"] .avatar-body { transform: rotate(-3deg); }
+.agent-avatar[data-state="listening"] .avatar-face { transform: scale(1.035); }
+/* thinking: tilts and glances up */
+.agent-avatar[data-state="thinking"] .avatar-body { transform: rotate(4deg); }
+.agent-avatar[data-state="thinking"] .agent-pupils { transform: translate(1.3px, -1.7px); }
+/* talking: the face lifts with its voice */
+.agent-avatar[data-state="talking"] .avatar-face {
+  transform: scale(calc(1 + var(--lvl) * 0.05));
+  transition: transform 90ms linear;
+}
+/* happy: a springy hop */
+.agent-avatar[data-state="happy"] .avatar-body { animation: avatar-hop 0.75s cubic-bezier(0.3, 1.5, 0.5, 1); }
+
+.avatar-ripple { animation: ring-out 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+.avatar-orbit { animation: avatar-spin 2.6s linear infinite; }
+.avatar-orbit-dot { animation: avatar-dot 1.3s ease-in-out infinite; }
+.avatar-burst {
+  transform: rotate(var(--a)) translateY(0);
+  opacity: 0;
+  animation: avatar-burst 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes avatar-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+@keyframes avatar-hop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.08) translateY(-3%); }
+  100% { transform: scale(1); }
+}
+@keyframes avatar-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes avatar-dot {
+  0%, 100% { transform: translateX(-50%) scale(0.7); opacity: 0.6; }
+  50% { transform: translateX(-50%) scale(1.15); opacity: 1; }
+}
+@keyframes avatar-burst {
+  0% { transform: rotate(var(--a)) translateY(0) scale(0.4); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(-68%) scale(1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-avatar .avatar-face,
+  .agent-avatar .avatar-body,
+  .agent-avatar .agent-pupils,
+  .avatar-ripple,
+  .avatar-orbit,
+  .avatar-orbit-dot {
+    animation: none !important;
+    transition: none !important;
+  }
+  .avatar-burst { display: none; }
+}

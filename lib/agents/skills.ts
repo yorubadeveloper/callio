@@ -96,10 +96,10 @@ export const SKILLS: Skill[] = [
     id: "answers",
     title: "Look things up",
     summary: "Quick answers from the web: opening hours, sports results, prices, facts.",
-    examples: ["Is the pharmacy on Main Street open now?", "Who won last night?", "How long is the drive to Munich?"],
+    examples: ["Is the pharmacy on Main Street open now?", "Who won last night?", "Keep me posted on Arsenal"],
     instructions:
-      "Use web_search for anything time-sensitive or that you are unsure of. Give the answer first, in one or two sentences, and mention the source only if asked.",
-    tools: ["web_search"],
+      "Use web_search for anything time-sensitive or that you are unsure of. Give the answer first, in one or two sentences, and mention the source only if asked. When they want to be kept posted on a team's matches, use follow_team (it sends a note before the match, at kick-off, half-time and full-time); unfollow_team stops it and list_follows says what they follow. Offer it when they talk about a team they love.",
+    tools: ["web_search", "follow_team", "unfollow_team", "list_follows"],
     minPlan: "free",
     status: "live",
   },

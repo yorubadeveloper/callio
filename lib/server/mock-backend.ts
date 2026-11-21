@@ -2,7 +2,7 @@ import "server-only";
 import { GoogleGenAI, Type } from "@google/genai";
 import { agentProfile } from "@/lib/agents/catalog";
 import { plan as planById, type PlanId } from "@/lib/pricing";
-import type { Call, ChatMessage, Highlights, Memory, Schedule, Task, User, UserAgent } from "@/lib/types";
+import type { Call, ChatMessage, ChatThread, Highlights, Memory, Schedule, Task, User, UserAgent } from "@/lib/types";
 import { geminiKey, SUMMARY_MODEL } from "./models";
 
 // Development-only stand-in for the FastAPI backend, so every screen can be
@@ -18,7 +18,8 @@ interface Db {
   calls: (Call & { user_id: string; max_seconds: number })[];
   schedules: (Schedule & { user_id: string })[];
   tasks: (Task & { user_id: string })[];
-  chats?: (ChatMessage & { user_id: string; agent_id: string })[];
+  chats?: (ChatMessage & { user_id: string; agent_id: string; thread_id?: string })[];
+  chatThreads?: (ChatThread & { user_id: string })[];
 }
 
 const g = globalThis as unknown as { __callioMock?: Db };
@@ -140,6 +141,53 @@ export async function mockBackend(
       ].map((m) => ({ ...m, user_id: user.id, agent_id: agent.id }));
       (db.chats ??= []).push(...rows);
       return { messages: rows };
+    }
+    // Several chats per agent (titled from the first message here, by a model on the real backend).
+    case "GET agents/:id/chats":
+      return (db.chatThreads ?? [])
+        .filter((t) => t.user_id === user.id && t.agent_id === rid)
+        .sort((a, b) => b.last_message_at.localeCompare(a.last_message_at));
+    case "POST agents/:id/chats": {
+      if (!myAgents().some((a) => a.id === rid)) throw new MockError(403, "That agent isn't on your roster.");
+      const at = now();
+      const thread = { id: id(), user_id: user.id, agent_id: rid, title: (body?.title as string) || null, created_at: at, last_message_at: at };
+      (db.chatThreads ??= []).push(thread);
+      return thread;
+    }
+    case "PATCH agents/:id/chats/:id":
+    case "DELETE agents/:id/chats/:id":
+    case "GET agents/:id/chats/:id/messages":
+    case "POST agents/:id/chats/:id/messages": {
+      const thread = (db.chatThreads ?? []).find((t) => t.id === parts[3] && t.user_id === user.id && t.agent_id === rid);
+      if (!thread) throw new MockError(404, "We couldn't find that chat.");
+      if (method === "PATCH") return Object.assign(thread, { title: String(body!.title).trim().slice(0, 80) });
+      if (method === "DELETE") {
+        db.chatThreads = db.chatThreads!.filter((t) => t !== thread);
+        db.chats = (db.chats ?? []).filter((m) => m.thread_id !== thread.id);
+        return undefined;
+      }
+      if (method === "GET") {
+        const rows = (db.chats ?? []).filter((m) => m.thread_id === thread.id);
+        return { messages: rows.slice(-50), has_more: rows.length > 50 };
+      }
+      const agent = myAgents().find((a) => a.id === rid)!;
+      await new Promise((r) => setTimeout(r, 900));
+      const text = String(body!.text ?? "").trim();
+      const at = Date.now();
+      const rows = [
+        { id: id(), who: "you" as const, text, tools: [], created_at: new Date(at).toISOString() },
+        {
+          id: id(),
+          who: "agent" as const,
+          text: `This is a **preview chat** with ${agent.name}. Connect the backend for real replies.`,
+          tools: [],
+          created_at: new Date(at + 1).toISOString(),
+        },
+      ].map((m) => ({ ...m, user_id: user.id, agent_id: agent.id, thread_id: thread.id }));
+      (db.chats ??= []).push(...rows);
+      thread.last_message_at = rows[1].created_at;
+      thread.title ??= text.split(/\s+/).slice(0, 6).join(" ");
+      return { messages: rows, thread };
     }
     case "DELETE agents/:id/chat":
       db.chats = (db.chats ?? []).filter((m) => !(m.user_id === user.id && m.agent_id === rid));

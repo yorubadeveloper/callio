@@ -17,6 +17,7 @@ import { AgentCard } from "@/components/app/agent-card";
 import { GetSetUp, type GuideStep } from "@/components/app/guide";
 import { InstallNudge } from "@/components/app/notification-setup";
 import { AgentFace } from "@/components/landing/agent-face";
+import { AgentAvatar } from "@/components/agent/agent-avatar";
 import { personalize } from "@/lib/agents/personalize";
 import { SKILLS, planAllows } from "@/lib/agents/skills";
 import { duration, greeting, when } from "@/lib/format";
@@ -164,9 +165,7 @@ export default async function HomePage() {
                   className="ring-pulse absolute inset-0 rounded-full border-2"
                   style={{ borderColor: featured.face.skin }}
                 />
-                <span className="relative block size-full overflow-hidden rounded-full ring-4 ring-white/10">
-                  <AgentFace agent={featured} className="size-full" />
-                </span>
+                <AgentAvatar agent={featured} halo={false} className="relative size-full" faceClassName="ring-4 ring-white/10" />
               </span>
               <div>
                 <p className="text-[14px] text-white/60">{featured.role}</p>

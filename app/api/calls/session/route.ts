@@ -61,6 +61,7 @@ export async function POST(req: Request) {
     nudge: start.nudge,
     sources: start.sources,
     contacts: start.contacts,
+    character: start.character,
     channel: "app",
     now: new Date(),
   });

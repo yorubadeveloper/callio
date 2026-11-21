@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChatCircleDots, Phone } from "@phosphor-icons/react/dist/ssr";
-import { AgentFace } from "@/components/landing/agent-face";
+import { AgentAvatar } from "@/components/agent/agent-avatar";
 import type { PersonalAgent } from "@/lib/agents/personalize";
 import { LinkPending } from "./link-pending";
 import { HearVoice } from "./voice-preview";
@@ -26,7 +26,7 @@ export function AgentCard({ agent, lastTalked }: { agent: PersonalAgent; lastTal
         </span>
       </div>
       <span className="relative -mt-12 ml-5 size-24 overflow-hidden rounded-full shadow-[0_14px_30px_-18px_rgb(0_0_0/0.6)] ring-4 ring-plate transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:-rotate-3 group-hover:scale-105">
-        <AgentFace agent={agent} className="size-full" />
+        <AgentAvatar agent={agent} halo={false} className="size-full" />
       </span>
       <div className="px-5 pt-3">
         <p className="font-display text-[26px] leading-none font-medium tracking-[-0.035em]">{agent.name}</p>

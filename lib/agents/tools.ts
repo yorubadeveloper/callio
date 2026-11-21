@@ -392,6 +392,55 @@ export const TOOLS: Record<string, ToolMeta> = {
       parametersJsonSchema: { type: "object", properties: {} },
     },
   },
+  follow_team: {
+    kind: "schedule",
+    label: (a) => `Following ${str(a.team)}`,
+    done: (a) => `Following ${str(a.team)}`,
+    scheduling: FunctionResponseScheduling.WHEN_IDLE,
+    declaration: {
+      name: "follow_team",
+      description:
+        "Keep the person posted on a sports team's matches: a note before the match, at kick-off, half-time and full-time (every goal too if they ask, where live scores are available; the result says). Use when they say things like \"keep me posted on Arsenal\". If it returns candidates, ask which one and call again with the country.",
+      behavior: Behavior.BLOCKING,
+      parametersJsonSchema: {
+        type: "object",
+        properties: {
+          team: { type: "string", description: "The team's name, e.g. Arsenal." },
+          country: { type: "string", description: "The team's country, to tell teams with the same name apart." },
+          goals: { type: "boolean", description: "True if they also want a note for every goal." },
+        },
+        required: ["team"],
+      },
+    },
+  },
+  unfollow_team: {
+    kind: "schedule",
+    label: (a) => `Stopping updates on ${str(a.team)}`,
+    done: (a) => `Stopped updates on ${str(a.team)}`,
+    scheduling: FunctionResponseScheduling.WHEN_IDLE,
+    declaration: {
+      name: "unfollow_team",
+      description: "Stop match updates for a team they follow.",
+      behavior: Behavior.BLOCKING,
+      parametersJsonSchema: {
+        type: "object",
+        properties: { team: { type: "string" } },
+        required: ["team"],
+      },
+    },
+  },
+  list_follows: {
+    kind: "schedule",
+    label: () => "Checking the teams you follow",
+    done: () => "Checked the teams you follow",
+    scheduling: FunctionResponseScheduling.WHEN_IDLE,
+    declaration: {
+      name: "list_follows",
+      description: "The teams they get match updates for, with each one's next match.",
+      behavior: Behavior.BLOCKING,
+      parametersJsonSchema: { type: "object", properties: {} },
+    },
+  },
   end_call: {
     kind: "other",
     label: () => "Wrapping up",

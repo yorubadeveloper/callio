@@ -2,13 +2,20 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { personalize } from "@/lib/agents/personalize";
 import { currentUser, userBackend } from "@/lib/server/backend";
-import type { ChatMessage, UserAgent } from "@/lib/types";
+import type { ChatMessage, ChatThread, UserAgent } from "@/lib/types";
 import { ChatRoom } from "./chat-room";
 
 export const metadata: Metadata = { title: "Messages", robots: { index: false, follow: false } };
 
-export default async function ChatPage({ params }: { params: Promise<{ agentId: string }> }) {
+export default async function ChatPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ agentId: string }>;
+  searchParams: Promise<{ t?: string | string[] }>;
+}) {
   const { agentId } = await params;
+  const { t } = await searchParams;
   const user = await currentUser();
   if (!user) redirect(`/signin?next=${encodeURIComponent(`/chat/${agentId}`)}`);
   if (!user.onboarded) redirect("/welcome");
@@ -17,11 +24,19 @@ export default async function ChatPage({ params }: { params: Promise<{ agentId: 
   const agents = await call<UserAgent[]>("/v1/agents");
   const agent = agents.find((a) => a.id === agentId);
   if (!agent) notFound();
-  const history = await call<{ messages: ChatMessage[]; has_more: boolean }>(`/v1/agents/${agent.id}/chat`);
+  const threads = await call<ChatThread[]>(`/v1/agents/${agent.id}/chats`);
+  // ?t=<id> opens that chat, ?t=new a fresh one; otherwise the chat they used last.
+  const wanted = typeof t === "string" ? t : undefined;
+  const thread = wanted === "new" ? null : (threads.find((x) => x.id === wanted) ?? threads[0] ?? null);
+  const history = thread
+    ? await call<{ messages: ChatMessage[]; has_more: boolean }>(`/v1/agents/${agent.id}/chats/${thread.id}/messages`)
+    : { messages: [], has_more: false };
 
   return (
     <ChatRoom
       agent={personalize(agent)}
+      threads={threads}
+      threadId={thread?.id ?? null}
       initial={history.messages}
       hasMore={history.has_more}
       credits={user.credits.total}

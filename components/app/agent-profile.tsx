@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { ChatCircleDots, LockSimple, Phone, Plus, Trash } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
-import { AgentFace } from "@/components/landing/agent-face";
+import { AgentAvatar } from "@/components/agent/agent-avatar";
+import { AgentLately } from "@/components/agent/agent-lately";
 import { agentProfile } from "@/lib/agents/catalog";
 import { personalize } from "@/lib/agents/personalize";
 import { planAllows, SKILLS, type Skill } from "@/lib/agents/skills";
@@ -65,7 +66,7 @@ export function AgentProfileView({
             transition={{ type: "spring", stiffness: 220, damping: 18 }}
             className="size-36 shrink-0 overflow-hidden rounded-full shadow-[0_24px_60px_-28px_rgb(0_0_0/0.6)] ring-4 ring-page sm:size-40 sm:ring-plate"
           >
-            <AgentFace agent={a} className="size-full" />
+            <AgentAvatar agent={a} halo={false} className="size-full" />
           </motion.span>
           <div className="mt-5 min-w-0 flex-1 sm:mt-0">
             <h1 className="font-display text-[clamp(2.4rem,8vw,3.25rem)] leading-none font-medium tracking-[-0.045em]">
@@ -75,6 +76,7 @@ export function AgentProfileView({
               {a.role} · {a.persona.voice} voice
             </p>
             {agent.name !== base.name && <p className="mt-1 text-[13px] text-ink-soft/80">Started as {base.name}</p>}
+            <AgentLately agentId={agent.id} name={a.name} />
           </div>
           <div className="mt-6 flex w-full gap-2 sm:mt-0 lg:w-auto">
             <HearVoice
@@ -272,6 +274,16 @@ function AgentMemory({
 
   return (
     <div className="space-y-6">
+      <Link
+        href={`/app/agents/${agentId}/memories`}
+        className="flex items-center justify-between gap-3 rounded-[24px] bg-gradient-to-r from-coral/20 via-amber/20 to-teal/20 px-5 py-4 ring-1 ring-line transition-transform duration-200 hover:-translate-y-0.5"
+      >
+        <span>
+          <span className="block text-[15px] font-semibold">What {agentName} knows about you</span>
+          <span className="block text-[13px] text-ink-soft">Everything it remembers and your moments together, on one timeline.</span>
+        </span>
+        <span aria-hidden className="text-[20px]">→</span>
+      </Link>
       <form
         onSubmit={(e) => {
           e.preventDefault();
