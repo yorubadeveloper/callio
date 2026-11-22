@@ -5,22 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  Alarm,
   ArrowLeft,
   ArrowUp,
-  Brain,
-  Browser,
-  CalendarCheck,
   ChatsCircle,
   DotsThree,
-  MagnifyingGlass,
   NotePencil,
   Phone,
-  Sparkle,
   Trash,
   WarningCircle,
   X,
-  type Icon,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { AgentAvatar } from "@/components/agent/agent-avatar";
@@ -28,22 +21,12 @@ import { btn } from "@/components/app/btn";
 import { Markdown } from "@/components/app/markdown";
 import type { PersonalAgent } from "@/lib/agents/personalize";
 import { TOOLS } from "@/lib/agents/tools";
+import { toolGlyph } from "@/lib/tool-icons";
 import { api, ApiError } from "@/lib/api";
 import { clockTime, dayLabel } from "@/lib/format";
 import { CREDIT_COSTS } from "@/lib/pricing";
-import type { CallAction } from "@/lib/call/types";
 import type { ChatMessage, ChatThread } from "@/lib/types";
 import { ChatList, UNTITLED } from "./chat-list";
-
-const KIND_ICON: Record<CallAction["kind"], Icon> = {
-  memory: Brain,
-  calendar: CalendarCheck,
-  schedule: Alarm,
-  search: MagnifyingGlass,
-  task: Browser,
-  recap: NotePencil,
-  other: Sparkle,
-};
 
 const SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
 
@@ -584,9 +567,9 @@ function Bubble({
         {mine ? <Linked text={m.text} /> : <Markdown text={m.text} />}
       </div>
       {m.tools.length > 0 && (
-        <ul className="mt-1.5 flex max-w-[85%] flex-wrap gap-1.5">
+        <ul className="mt-2 flex max-w-[85%] flex-col gap-1.5 pl-1">
           {m.tools.map((t, i) => (
-            <ToolChip key={i} tool={t} />
+            <ToolChip key={i} tool={t} tile={agent.face.tile} />
           ))}
         </ul>
       )}
@@ -594,9 +577,8 @@ function Bubble({
   );
 }
 
-function ToolChip({ tool }: { tool: ChatMessage["tools"][number] }) {
+function ToolChip({ tool, tile }: { tool: ChatMessage["tools"][number]; tile: string }) {
   const meta = TOOLS[tool.name];
-  const Glyph = tool.ok ? KIND_ICON[meta?.kind ?? "other"] : WarningCircle;
   let label = tool.name.replaceAll("_", " ");
   try {
     if (meta) label = (meta.done ?? meta.label)(tool.args);
@@ -604,13 +586,14 @@ function ToolChip({ tool }: { tool: ChatMessage["tools"][number] }) {
     // a label that can't read these args falls back to the tool's name
   }
   return (
-    <li
-      className={cn(
-        "inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-medium",
-        tool.ok ? "bg-ink/[0.05] text-ink-soft" : "bg-coral/10 text-[#B0412C] dark:text-coral",
-      )}
-    >
-      <Glyph weight="fill" className={cn("shrink-0", tool.ok && "text-teal")} />
+    <li className="flex min-w-0 items-center gap-2 text-[13px] text-ink-soft">
+      <span
+        aria-hidden
+        className={cn("grid size-[22px] shrink-0 place-items-center rounded-full text-[12px]", tool.ok ? "text-[#1B1A17]" : "bg-coral/15 text-[#B0412C] dark:text-coral")}
+        style={tool.ok ? { background: tile } : undefined}
+      >
+        {tool.ok ? toolGlyph(tool.name, { weight: "bold" }) : <WarningCircle weight="bold" />}
+      </span>
       <span className="truncate">{tool.ok ? label : `Couldn't: ${label}`}</span>
     </li>
   );

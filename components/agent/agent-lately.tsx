@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkle } from "@phosphor-icons/react";
+import { ArrowRight, BookOpenText } from "@phosphor-icons/react";
 import { api } from "@/lib/api";
 import type { AgentCharacter } from "@/lib/types";
 
@@ -27,7 +27,7 @@ export function AgentLately({ agentId, name }: { agentId: string; name: string }
     <div className="mt-4 flex flex-col gap-2.5 sm:items-start">
       {lately && (
         <p className="flex max-w-xl items-start gap-2 rounded-[18px] bg-amber/20 px-3.5 py-2.5 text-left text-[14px] leading-snug text-ink">
-          <Sparkle weight="fill" className="mt-0.5 shrink-0 text-coral" aria-hidden />
+          <BookOpenText weight="fill" className="mt-0.5 shrink-0 text-coral" aria-hidden />
           <span>
             <span className="font-semibold">Lately: </span>
             {lately}

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, Check, PencilSimple, Plus, Sparkle, Trash, X } from "@phosphor-icons/react";
+import { ArrowLeft, Cake, ChatCircle, Check, CheckCircle, Flame, Heart, PencilSimple, Phone, Plus, Trash, Trophy, X } from "@phosphor-icons/react";
 import { AgentAvatar } from "@/components/agent/agent-avatar";
 import { Spinner } from "@/components/brand/logo-loader";
 import type { PersonalAgent } from "@/lib/agents/personalize";
@@ -206,7 +206,7 @@ export function KnowYou({
                           className="relative pl-10"
                         >
                           {e.kind === "moment" ? (
-                            <Moment title={e.title} at={e.at} timezone={timezone} locale={locale} />
+                            <Moment momentKey={e.key} title={e.title} at={e.at} timezone={timezone} locale={locale} />
                           ) : (
                             <Fact
                               memory={e.memory}
@@ -270,11 +270,22 @@ export function KnowYou({
   );
 }
 
-function Moment({ title, at, timezone, locale }: { title: string; at: string; timezone: string; locale: string }) {
+/** One icon per kind of moment (milestone keys from the backend's character.py). */
+function momentGlyph(key: string) {
+  if (key === "first_call") return <Phone weight="fill" />;
+  if (key === "first_chat") return <ChatCircle weight="fill" />;
+  if (key === "first_task") return <CheckCircle weight="fill" />;
+  if (key === "streak_7") return <Flame weight="fill" />;
+  if (key.startsWith("call_")) return <Trophy weight="fill" />;
+  if (key.startsWith("year_")) return <Cake weight="fill" />;
+  return <Heart weight="fill" />;
+}
+
+function Moment({ momentKey, title, at, timezone, locale }: { momentKey: string; title: string; at: string; timezone: string; locale: string }) {
   return (
     <div className="flex min-h-12 items-center gap-3 rounded-[20px] bg-gradient-to-r from-coral/15 via-amber/15 to-transparent px-4 py-3">
       <span aria-hidden className="absolute left-[4px] top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-full bg-coral text-[13px] text-white shadow-[0_6px_14px_-6px_#F17660]">
-        <Sparkle weight="fill" />
+        {momentGlyph(momentKey)}
       </span>
       <p className="flex-1 text-[15px] font-semibold leading-snug">{title}</p>
       <time dateTime={at} className="shrink-0 font-mono text-[12px] text-ink-soft">
