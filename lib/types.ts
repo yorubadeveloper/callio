@@ -309,7 +309,7 @@ export type NudgeLevel = "off" | "normal" | "more";
 export interface Nudge {
   id: string;
   agent_id: string | null;
-  kind: "news" | "followup" | "question" | "checkin";
+  kind: "news" | "followup" | "question" | "checkin" | "birthday";
   text: string;
   /** What the agent found, for the call the note opens. */
   facts: string | null;

@@ -155,6 +155,7 @@ const NUDGE_FOLLOW_UP: Record<Nudge["kind"], string> = {
   followup: "Ask how it went, then really listen.",
   question: "Ask your question properly, then really listen, and remember what you learn about them.",
   checkin: "Then follow their lead.",
+  birthday: "Wish them a happy birthday properly, ask how they're celebrating, and enjoy it with them.",
 };
 
 function briefingSection(b: Briefing, callName: string) {
@@ -287,7 +288,7 @@ For anything about how these are doing right now, call check_sources; never answ
   const thisCall = ctx.briefing
     ? `This is ${callName}'s morning call. Say the opening in your own words, then go through the briefing.`
     : ctx.nudge
-      ? `${callName} opened this call from your note. Greet them in a few words and pick the note straight up, like carrying on a conversation, without reading it back word for word. ${NUDGE_FOLLOW_UP[ctx.nudge.kind]}`
+      ? `${callName} opened this call from your note. Greet them in a few words and pick the note straight up, like carrying on a conversation, without reading it back word for word. ${NUDGE_FOLLOW_UP[ctx.nudge.kind] ?? ""}`
       : ctx.purpose
         ? `You called them: ${ctx.purpose}. ${agent.persona.opening}`
         : `They called you. Greet ${callName} warmly in a few words, the way you'd answer a friend's call, and let them lead.`;
