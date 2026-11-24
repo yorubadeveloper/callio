@@ -1,5 +1,6 @@
 import { FAQ } from "@/lib/faq";
 import { PLANS } from "@/lib/pricing";
+import { STORE_URLS } from "@/lib/stores";
 
 const BASE = "https://callio.site";
 
@@ -27,6 +28,7 @@ const data = {
       url: BASE,
       applicationCategory: "LifestyleApplication",
       operatingSystem: "Web, iOS, Android",
+      downloadUrl: STORE_URLS.android,
       description:
         "Personal AI voice agents with names, voices and memory. They call you with what matters, answer when you call, and get things done for you.",
       offers: {

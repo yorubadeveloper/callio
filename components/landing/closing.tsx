@@ -4,9 +4,11 @@ import { useRef } from "react";
 import Link from "next/link";
 import { motion, useInView } from "motion/react";
 import { LogoMark } from "@/components/brand/logo";
+import { StoreBadges } from "@/components/stores/store-badges";
+import type { StoreAvailability } from "@/lib/stores";
 import { EASE_OUT, SplitWords } from "./motion";
 
-export function Closing() {
+export function Closing({ stores }: { stores: StoreAvailability }) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
   const rise = (delay: number) => ({
@@ -42,6 +44,10 @@ export function Closing() {
         >
           Start free
         </Link>
+      </motion.div>
+      <motion.div {...rise(0.75)} className="mt-10 flex flex-col items-center gap-3">
+        <p className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Or get the app</p>
+        <StoreBadges stores={stores} className="justify-center" />
       </motion.div>
     </section>
   );

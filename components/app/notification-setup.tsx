@@ -19,6 +19,8 @@ import { detectPlatform, installPromptStore, promptInstall, type Platform } from
 import { disablePush, enablePush, pushEnabled, pushSupported } from "@/lib/push";
 import { btn, Segmented, Sheet } from "./ui";
 import { Spinner } from "@/components/brand/logo-loader";
+import { StoreBadge, useStores } from "@/components/stores/store-badges";
+import { STORE_URLS } from "@/lib/stores";
 
 type PushState = "checking" | "on" | "off" | "denied" | "install" | "unsupported";
 
@@ -270,7 +272,10 @@ export function InstallGuide({ detected }: { detected: Platform }) {
   const [platform, setPlatform] = useState<Platform>(detected);
   const { env, canPrompt } = useEnvironment();
   const [installing, setInstalling] = useState(false);
+  const stores = useStores();
   const here = env?.platform === platform;
+  // The native app is the better install wherever its store listing is live; the browser steps stay as a fallback.
+  const inStore = platform === "android" ? stores.android : platform === "ios" ? stores.ios : false;
 
   const install = async () => {
     setInstalling(true);
@@ -299,6 +304,26 @@ export function InstallGuide({ detected }: { detected: Platform }) {
         )}
         {here ? "Your device" : "Steps"}
       </div>
+
+      {inStore && (platform === "android" || platform === "ios") && (
+        <div className="mt-3 rounded-2xl bg-ink/[0.04] p-4">
+          <p className="text-[15px] font-semibold">Get the Callio app</p>
+          <p className="mt-0.5 text-[14px] text-ink-soft">
+            The easiest way: calls ring like a real phone call, even when your phone is locked.
+          </p>
+          <StoreBadge store={platform} live className="mt-3" />
+        </div>
+      )}
+      {inStore && (platform === "android" || platform === "ios") && (
+        <p className="mt-5 text-[13px] font-semibold uppercase tracking-wider text-ink-soft">
+          Or add it from your browser
+        </p>
+      )}
+      {platform === "ios" && !stores.ios && (
+        <p className="mt-3 rounded-2xl bg-ink/[0.04] px-4 py-3 text-[14px] text-ink-soft">
+          The iPhone app is coming soon to the App Store. Until then, add Callio to your Home Screen.
+        </p>
+      )}
 
       {here && canPrompt && platform !== "ios" && (
         <button type="button" onClick={install} disabled={installing} className={cn(btn.primary, "mt-3 w-full")}>
@@ -395,7 +420,9 @@ export function InstallNudge() {
     }
   });
   const [open, setOpen] = useState(false);
+  const stores = useStores();
   if (!env || env.standalone || env.platform === "desktop" || dismissed) return null;
+  const storeUrl = stores[env.platform] ? STORE_URLS[env.platform] : null;
 
   const dismiss = () => {
     setDismissed(true);
@@ -413,9 +440,20 @@ export function InstallNudge() {
         <p className="text-[15px] font-semibold">Get the Callio app</p>
         <p className="text-[13px] text-ink-soft">So your agents can ring you. Takes 20 seconds.</p>
       </div>
-      <button type="button" onClick={() => setOpen(true)} className={cn(btn.primary, "h-10 px-4 text-[14px]")}>
-        Install
-      </button>
+      {storeUrl ? (
+        <a
+          href={storeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(btn.primary, "h-10 px-4 text-[14px]")}
+        >
+          Get it
+        </a>
+      ) : (
+        <button type="button" onClick={() => setOpen(true)} className={cn(btn.primary, "h-10 px-4 text-[14px]")}>
+          Install
+        </button>
+      )}
       <button
         type="button"
         onClick={dismiss}

@@ -10,7 +10,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "How do the calls work?",
-    a: "Tap Call in the app and talk, just like a phone call. Your agents can also ring you at times you choose with a notification. On iPhone, add Callio to your Home Screen first. On Plus and Pro, a call you miss in the app rings your real phone instead, and you can ring the Callio number from your phone to reach your agent. Real phone calls last up to two and a half minutes.",
+    a: "Tap Call in the app and talk, just like a phone call. Your agents can also ring you at times you choose with a notification. On Android, get the Callio app from Google Play. On iPhone, add Callio to your Home Screen until the App Store app is out. On Plus and Pro, a call you miss in the app rings your real phone instead, and you can ring the Callio number from your phone to reach your agent. Real phone calls last up to two and a half minutes.",
   },
   {
     q: "Can my agent call my family for me?",

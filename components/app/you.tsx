@@ -30,6 +30,7 @@ import { NotificationSetup } from "./notification-setup";
 import { TimezoneSelect } from "./select-menu";
 import { btn, Chip, Field, inputClass, PageTitle, Segmented, Sheet } from "./ui";
 import { Spinner } from "@/components/brand/logo-loader";
+import { StoreBadges, useStores } from "@/components/stores/store-badges";
 
 export function YouView({ user: initial }: { user: User }) {
   const router = useRouter();
@@ -340,6 +341,7 @@ export function YouView({ user: initial }: { user: User }) {
             </div>
           </section>
           <Notifications user={user} />
+          <GetTheApp />
           <section>
             <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Appearance</h2>
             <div className="mt-3 flex items-center justify-between rounded-[24px] bg-plate px-5 py-3 ring-1 ring-line">
@@ -487,6 +489,22 @@ function Account() {
           </button>
         </div>
       </Sheet>
+    </section>
+  );
+}
+
+/** Links to the native apps, so people on the web can move their agents to their phone. */
+function GetTheApp() {
+  const stores = useStores();
+  return (
+    <section>
+      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Get the app</h2>
+      <div className="mt-3 rounded-[24px] bg-plate p-5 ring-1 ring-line">
+        <p className="text-[15px] text-ink-soft">
+          Your agents, calls and chats come with you. Sign in with the same Google account.
+        </p>
+        <StoreBadges stores={stores} size="sm" className="mt-4" />
+      </div>
     </section>
   );
 }

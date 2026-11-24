@@ -2,7 +2,9 @@ import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { LogoMark, Wordmark } from "@/components/brand/logo";
 import { CookieSettingsButton } from "@/components/analytics/analytics";
+import { StoreBadges } from "@/components/stores/store-badges";
 import { LEGAL } from "@/lib/legal";
+import { storeAvailability } from "@/lib/server/stores";
 
 const COLUMNS = [
   {
@@ -32,7 +34,8 @@ const COLUMNS = [
   },
 ];
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const stores = await storeAvailability();
   return (
     <footer className="relative overflow-hidden border-t border-line">
       <div className="mx-auto grid grid-cols-1 max-w-6xl gap-12 px-5 pb-10 pt-16 sm:px-8 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:pt-20">
@@ -49,6 +52,7 @@ export function SiteFooter() {
           >
             Try a sample call <ArrowUpRight weight="bold" />
           </Link>
+          <StoreBadges stores={stores} size="sm" className="mt-6" />
         </div>
 
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 md:contents">

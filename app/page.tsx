@@ -11,10 +11,17 @@ import { Pricing } from "@/components/landing/pricing";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { StructuredData } from "@/components/landing/structured-data";
 import { Templates } from "@/components/landing/templates";
+import { storeAvailability } from "@/lib/server/stores";
+import { APPLE_APP_ID } from "@/lib/stores";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { ios } = await storeAvailability();
+  // Safari on iPhone shows its "Open in the App Store" banner once the app is live there.
+  return { alternates: { canonical: "/" }, ...(ios && { itunes: { appId: APPLE_APP_ID } }) };
+}
 
-export default function Home() {
+export default async function Home() {
+  const stores = await storeAvailability();
   return (
     <div className="min-h-screen overflow-x-clip bg-page font-body text-ink">
       <StructuredData />
@@ -28,7 +35,7 @@ export default function Home() {
           <Templates />
           <Pricing />
           <Faq />
-          <Closing />
+          <Closing stores={stores} />
         </main>
         <SiteFooter />
       </LandingShell>
