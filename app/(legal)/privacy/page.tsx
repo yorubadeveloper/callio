@@ -82,6 +82,11 @@ export default function PrivacyPage() {
             a <strong>text transcript</strong> and a one-sentence summary so your agent can remember the call.
           </li>
           <li>We don’t sell your data and we don’t show ads. We only use analytics (Google Analytics) if you allow it in the cookie banner.</li>
+          <li>
+            Your agents are run by a third-party AI service, <strong>Google Gemini</strong> (and{" "}
+            <strong>Spitch</strong> for speech in Yoruba, Igbo and Hausa). The Callio apps ask your permission before
+            anything is sent to them. <a href="#ai-services">What they receive</a>.
+          </li>
           <li>We don’t use your conversations to train AI models.</li>
           <li>
             You can export your data or delete your account at any time in the app. Deletion removes your memory,
@@ -113,11 +118,31 @@ export default function PrivacyPage() {
       <section id="how-calls-work">
         <Heading id="how-calls-work" />
         <p>Here is what happens, in plain language, when you talk to an agent.</p>
+        <h3 id="ai-services">Third-party AI services and your permission</h3>
+        <p>
+          Callio doesn’t run its own AI models. Your agents are run by <strong>Google’s Gemini API</strong> (Google
+          LLC and its affiliates). For calls in Yoruba, Igbo or Hausa, <strong>Spitch</strong> turns speech into text
+          and text into speech instead. To give you the conversation you asked for, Callio sends them:
+        </p>
+        <ul>
+          <li>what you say on calls (live audio) and what you write in chats;</li>
+          <li>your profile: your name or nickname, “About you”, how you talk, interests, languages, city and time zone;</li>
+          <li>what your agents remember about you, and summaries of earlier calls;</li>
+          <li>events from your Google Calendar, if you connect it and ask about your schedule;</li>
+          <li>for calls an agent makes for you: the person’s name, your message and what they say on the call.</li>
+        </ul>
+        <p>
+          They use this to understand you, write replies, speak and make transcripts. Callio doesn’t use your
+          conversations to train AI models. Both providers process the data under contracts that require protection
+          at least equal to this policy. The Callio iPhone and Android apps explain this and ask for your permission
+          on first launch, before anything is sent. You can withdraw it any time under You → Privacy and account → AI
+          data sharing. Without it, your agents can’t call or chat with you.
+        </p>
         <h3>In-app calls</h3>
         <ul>
           <li>
-            When you start a call, your browser asks for microphone access. Your voice is streamed{" "}
-            <strong>directly from your browser to Google’s Gemini Live API</strong>. Our servers don’t receive the
+            When you start a call, your browser or the Callio app asks for microphone access. Your voice is streamed{" "}
+            <strong>directly from your device to Google’s Gemini Live API</strong>. Our servers don’t receive the
             raw audio.
           </li>
           <li>

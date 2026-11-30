@@ -24,9 +24,9 @@ const TRANSFER_SAFEGUARD =
 
 export const LEGAL = {
   /** ISO date of the last change to any legal page. */
-  lastUpdated: "2026-10-22",
+  lastUpdated: "2026-11-30",
   /** Human-readable version of lastUpdated. */
-  lastUpdatedLabel: "22 October 2026",
+  lastUpdatedLabel: "30 November 2026",
 
   product: "Callio",
   domain: "callio.site",
@@ -59,8 +59,8 @@ export const LEGAL = {
 
   /** Where users find things in the app. Keep these in sync with the real UI. */
   app: {
-    deleteAccount: "You → Delete account",
-    exportData: "You → Download my data",
+    deleteAccount: "You → Delete account (in the iPhone and Android apps: You → Privacy and account → Delete account)",
+    exportData: "You → Download my data (in the apps: You → Privacy and account → Download my data)",
     cancelPlan: "Plan & credits → Cancel plan",
     /** Required for EU online contracts since 19 June 2026 (§356a BGB). */
     withdrawButton: "Plan & credits → Withdraw from contract",
