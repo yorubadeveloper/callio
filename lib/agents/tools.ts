@@ -302,8 +302,8 @@ export const TOOLS: Record<string, ToolMeta> = {
     declaration: {
       name: "get_briefing",
       description:
-        'Today\'s briefing: their sites, servers and analytics, calendar, weather and news, ranked by what matters. Use when they ask how things are, what they missed, or for their morning briefing. If none was prepared it takes a few seconds; say "give me a sec".',
-      behavior: Behavior.BLOCKING,
+        "Today's briefing: their sites, servers and analytics, calendar, weather and news, ranked by what matters. Use when they ask how things are, what they missed, or for their morning briefing. Never call it before you've greeted them, and never wait on it in silence: it runs in the background (up to half a minute when none was prepared), so say you're pulling it up and keep talking with them until it arrives.",
+      behavior: Behavior.NON_BLOCKING,
       parametersJsonSchema: {
         type: "object",
         properties: { fresh: { type: "boolean", description: "True to ignore the one prepared earlier today." } },
