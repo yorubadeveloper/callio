@@ -181,8 +181,10 @@ export interface Billing {
   plan_status: User["plan_status"];
   interval: "month" | "year" | null;
   renews_at: string | null;
-  /** Set when the plan is cancelled and ends at this date. */
+  /** Set when the plan is cancelled and ends at this date (or when a gift ends). */
   cancel_at: string | null;
+  /** A plan given by Callio: nothing to pay or cancel; it ends at cancel_at. */
+  gift?: boolean;
   credits: User["credits"];
   ledger: { delta: number; bucket: "plan" | "topup"; reason: string; created_at: string }[];
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Coins } from "@phosphor-icons/react";
+import { Check, Coins, Gift } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { api, ApiError } from "@/lib/api";
 import type { PlanId } from "@/lib/pricing";
@@ -85,7 +85,13 @@ export function BillingView({
                   ? "Free forever. Upgrade for monthly credits."
                   : `${current.name} is active on your account.`}
           </p>
-          {billing.plan !== "free" && <ManageButton />}
+          {billing.gift ? (
+            <p className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] text-white/60">
+              <Gift weight="fill" className="text-amber" /> Gift from Callio
+            </p>
+          ) : (
+            billing.plan !== "free" && <ManageButton />
+          )}
         </div>
         <div className="shrink-0 border-t border-white/10 pt-5 sm:border-l sm:border-t-0 sm:pl-8 sm:pt-0 sm:text-right">
           <p className="flex items-center gap-2 text-[13px] text-white/60 sm:justify-end">
@@ -203,7 +209,7 @@ export function BillingView({
         </section>
       )}
 
-      {billing.plan !== "free" && (
+      {billing.plan !== "free" && !billing.gift && (
         <ContractActions
           billing={billing}
           onChange={(b) => {
