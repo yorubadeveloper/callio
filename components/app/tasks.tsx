@@ -14,6 +14,7 @@ import { CREDIT_COSTS, type PlanId } from "@/lib/pricing";
 import type { Task } from "@/lib/types";
 import { btn, Field, inputClass } from "./ui";
 import { UpgradeSheet } from "./upgrade";
+import { WatchOfferCard } from "./watches";
 import { Spinner } from "@/components/brand/logo-loader";
 
 export const TASK_STATUS: Record<Task["status"], string> = {
@@ -407,6 +408,8 @@ function Report({ task }: { task: Task }) {
           ))}
         </ol>
       )}
+
+      {ok && report?.watch && <WatchOfferCard offer={report.watch} agentId={task.agent_id} />}
 
       {report && report.notes.length > 0 && (
         <div className="mt-6">

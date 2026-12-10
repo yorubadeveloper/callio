@@ -166,6 +166,50 @@ export interface TaskReport {
   summary: string;
   items: { title: string; detail: string; price: string; link: string }[];
   notes: string[];
+  /** The agent's suggested watch on what it found: offered as "Keep an eye on this". */
+  watch?: WatchOffer;
+}
+
+/** What to watch and how: one of product (its price across shops), url (one page) or query (a web search). */
+export interface WatchOffer {
+  what: string;
+  condition: string;
+  product?: string;
+  url?: string;
+  query?: string;
+}
+
+/** Something an agent keeps an eye on until a condition is met. GET /v1/watches. */
+export interface Watch {
+  id: string;
+  what: string;
+  condition: string;
+  method: "page" | "price" | "search";
+  /** The URL, product or search query. */
+  target: string;
+  every_minutes: number;
+  alert: "notify" | "call";
+  once: boolean;
+  urgent: boolean;
+  status: "active" | "paused" | "done" | "error";
+  /** What it says now, in a line. */
+  current: string | null;
+  met: boolean;
+  last_error: string | null;
+  checks: number;
+  alerts: number;
+  agent_id: string | null;
+  last_checked_at: string | null;
+  next_check_at: string | null;
+  last_alert_at: string | null;
+  expires_at: string;
+  created_at: string;
+}
+
+export interface WatchList {
+  items: Watch[];
+  /** Active and paused watches the plan allows. */
+  max: number;
 }
 
 export interface Highlights {
