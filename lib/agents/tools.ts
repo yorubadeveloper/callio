@@ -441,6 +441,72 @@ export const TOOLS: Record<string, ToolMeta> = {
       parametersJsonSchema: { type: "object", properties: {} },
     },
   },
+  watch: {
+    kind: "schedule",
+    label: (a) => `Keeping an eye on ${str(a.what)}`,
+    done: (a) => `Watching ${str(a.what)}`,
+    scheduling: FunctionResponseScheduling.WHEN_IDLE,
+    declaration: {
+      name: "watch",
+      description:
+        "Keep an eye on something for the person and tell them when it happens: a price dropping, something back in stock, an appointment slot opening, a page changing, news being announced. It checks right away and says what it shows now; tell them that. Give url for a specific page, product for a product's price across shops, or query for something to search for. If it says it can't read a page, try again with query.",
+      behavior: Behavior.BLOCKING,
+      parametersJsonSchema: {
+        type: "object",
+        properties: {
+          what: { type: "string", description: "What it is, in a few words, e.g. Nike Pegasus 41 men's size 44." },
+          condition: {
+            type: "string",
+            description: "When to tell them, in their words, e.g. under €80, back in stock, any slot before 20 December, any change.",
+          },
+          url: { type: "string", description: "The page to watch, if there is one." },
+          product: { type: "string", description: "A product to watch the price of across shops (brand, model, size)." },
+          query: { type: "string", description: "What to search for, for news or anything without one page." },
+          every: {
+            type: "string",
+            enum: ["30m", "1h", "3h", "6h", "12h", "day", "week"],
+            description: "How often to check. Leave it out for a sensible default.",
+          },
+          alert: {
+            type: "string",
+            enum: ["notify", "call"],
+            description: "notify (a note) unless they ask to be called.",
+          },
+          once: { type: "boolean", description: "False to keep telling them each time it changes. Default true." },
+          urgent: { type: "boolean", description: "True only if they want it even during their quiet hours." },
+        },
+        required: ["what"],
+      },
+    },
+  },
+  list_watches: {
+    kind: "schedule",
+    label: () => "Checking what I'm keeping an eye on",
+    done: () => "Checked what I'm keeping an eye on",
+    scheduling: FunctionResponseScheduling.WHEN_IDLE,
+    declaration: {
+      name: "list_watches",
+      description: "What you're keeping an eye on for them, with what each one shows now.",
+      behavior: Behavior.BLOCKING,
+      parametersJsonSchema: { type: "object", properties: {} },
+    },
+  },
+  stop_watch: {
+    kind: "schedule",
+    label: (a) => `Stopping the watch on ${str(a.what)}`,
+    done: (a) => `Stopped watching ${str(a.what)}`,
+    scheduling: FunctionResponseScheduling.WHEN_IDLE,
+    declaration: {
+      name: "stop_watch",
+      description: "Stop keeping an eye on something.",
+      behavior: Behavior.BLOCKING,
+      parametersJsonSchema: {
+        type: "object",
+        properties: { what: { type: "string" } },
+        required: ["what"],
+      },
+    },
+  },
   end_call: {
     kind: "other",
     label: () => "Wrapping up",

@@ -95,11 +95,15 @@ export const SKILLS: Skill[] = [
   {
     id: "answers",
     title: "Look things up",
-    summary: "Quick answers from the web: opening hours, sports results, prices, facts.",
-    examples: ["Is the pharmacy on Main Street open now?", "Who won last night?", "Keep me posted on Arsenal"],
+    summary: "Quick answers from the web, and an eye kept on anything for you: prices, stock, slots, news, your team.",
+    examples: [
+      "Is the pharmacy on Main Street open now?",
+      "Tell me when these trainers drop under €80",
+      "Keep me posted on Arsenal",
+    ],
     instructions:
-      "Use web_search for anything time-sensitive or that you are unsure of. Give the answer first, in one or two sentences, and mention the source only if asked. When they want to be kept posted on a team's matches, use follow_team (it sends a note before the match, at kick-off, half-time and full-time); unfollow_team stops it and list_follows says what they follow. Offer it when they talk about a team they love.",
-    tools: ["web_search", "follow_team", "unfollow_team", "list_follows"],
+      "Use web_search for anything time-sensitive or that you are unsure of. Give the answer first, in one or two sentences, and mention the source only if asked. When they want to know when something happens (a price drop, back in stock, an appointment slot, a page changing, an announcement), use watch: it checks right away, so tell them what it shows now and that you'll let them know. Offer it whenever they're waiting on something. list_watches says what you're watching and stop_watch stops one. When they want to be kept posted on a team's matches, use follow_team (it sends a note before the match, at kick-off, half-time and full-time); unfollow_team stops it and list_follows says what they follow. Offer it when they talk about a team they love.",
+    tools: ["web_search", "watch", "list_watches", "stop_watch", "follow_team", "unfollow_team", "list_follows"],
     minPlan: "free",
     status: "live",
   },

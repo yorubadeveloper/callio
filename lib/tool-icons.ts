@@ -1,6 +1,6 @@
 import {
   ArrowsLeftRight, Bell, BellSlash, Brain, Browser, CalendarBlank, CalendarPlus, ChatTeardropText, CheckCircle, CloudSun,
-  Eraser, Hourglass, ListChecks, MagnifyingGlass, Newspaper, PhoneOutgoing, Plugs, Pulse, SoccerBall, XCircle,
+  Eraser, Eye, EyeSlash, Hourglass, ListChecks, MagnifyingGlass, Newspaper, PhoneOutgoing, Plugs, Pulse, SoccerBall, XCircle,
   type Icon,
   type IconProps,
 } from "@phosphor-icons/react";
@@ -29,6 +29,9 @@ const ICONS: Record<string, Icon> = {
   follow_team: SoccerBall,
   unfollow_team: BellSlash,
   list_follows: SoccerBall,
+  watch: Eye,
+  list_watches: Eye,
+  stop_watch: EyeSlash,
 };
 
 /** The tool's icon as an element (an element, not a component picked in render). */
