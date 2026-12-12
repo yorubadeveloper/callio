@@ -109,7 +109,6 @@ function BillingToggle({ value, onChange }: { value: Billing; onChange: (b: Bill
             />
           )}
           {b === "monthly" ? "Monthly" : "Yearly"}
-          {b === "yearly" && <span className={cn("ml-1.5 text-xs", value === b ? "text-amber" : "text-teal")}>2 months free</span>}
         </button>
       ))}
     </div>
@@ -161,7 +160,7 @@ function PlanCard({ plan: p, billing, index }: { plan: Plan; billing: Billing; i
         </span>
       </div>
       <p className={cn("mt-1 h-5 text-xs", dark ? "text-[#F3F2EE]/50" : "text-ink-soft")}>
-        {billing === "yearly" && p.monthly > 0 ? `$${p.yearlyPerMonth * 12} billed yearly` : ""}
+        {billing === "yearly" && p.monthly > 0 ? `$${Math.round(p.yearlyPerMonth * 12)} billed yearly` : ""}
       </p>
 
       <ul className="mt-5 flex-1 space-y-2.5 text-[14px]">

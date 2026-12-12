@@ -116,7 +116,7 @@ export function BillingView({
               onChange={setInterval}
               options={[
                 { value: "month", label: "Monthly" },
-                { value: "year", label: "Yearly · 2 months free" },
+                { value: "year", label: "Yearly" },
               ]}
             />
           </div>
@@ -138,6 +138,9 @@ export function BillingView({
                   ${price}
                   <span className="font-body text-[14px] font-normal tracking-normal text-ink-soft"> / month</span>
                 </p>
+                {interval === "year" && (
+                  <p className="mt-1.5 text-[13px] text-ink-soft">${Math.round(p.yearlyPerMonth * 12)} billed yearly</p>
+                )}
                 <ul className="mt-4 flex-1 space-y-1.5 text-[14px]">
                   {p.features.slice(0, 4).map((f) => (
                     <li key={f} className="flex gap-2">
