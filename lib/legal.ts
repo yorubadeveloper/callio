@@ -52,11 +52,6 @@ export const LEGAL = {
     contentResponsible: "The operator named above",
   },
 
-  backendHosting: {
-    provider: "[HOSTING PROVIDER of the API server, e.g. Hetzner Online GmbH, Germany]",
-    location: "[SERVER LOCATION — e.g. Germany (EU)]",
-  },
-
   /** Where users find things in the app. Keep these in sync with the real UI. */
   app: {
     deleteAccount: "You → Delete account (in the iPhone and Android apps: You → Privacy and account → Delete account)",
@@ -114,12 +109,12 @@ export const LEGAL = {
       status: "active",
     },
     {
-      name: "[HOSTING PROVIDER of the API server, e.g. Hetzner Online GmbH, Germany]",
+      name: "Server hosting provider",
       purpose: "Runs our backend and PostgreSQL database",
       data: "Everything stored in your account",
-      location: "[SERVER LOCATION — e.g. Germany (EU)]",
+      location: "Available on request from privacy@callio.site",
       role: "Processor",
-      safeguard: "[e.g. Not needed — data stays in the EU]",
+      safeguard: "EU Standard Contractual Clauses if your data leaves the EU/EEA; details on request",
       status: "active",
     },
     {
@@ -177,13 +172,13 @@ export const LEGAL = {
       status: "active",
     },
     {
-      name: "Spitch (spitch.app)",
+      name: "Spitch (Babs Technologies Inc., spitch.app)",
       purpose:
         "Speech for phone calls in Yoruba, Igbo and Hausa: turns the agent's words into speech and the other person's speech into text",
       data: "The agent's words and the other person's speech on those calls",
-      location: "[SPITCH LOCATION — confirm with Spitch]",
+      location: "United States",
       role: "Processor",
-      safeguard: "[SAFEGUARD — e.g. EU Standard Contractual Clauses; confirm with Spitch]",
+      safeguard: "EU Standard Contractual Clauses",
       status: "active",
     },
   ] satisfies Subprocessor[],
