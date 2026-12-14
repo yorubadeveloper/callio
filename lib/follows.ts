@@ -37,6 +37,8 @@ export interface Follow {
   country: string | null;
   crest: string | null;
   moments: FollowMoment[];
+  /** Moments that ring like a call instead of a note (e.g. ["goals"]). */
+  rings?: FollowMoment[];
   active: boolean;
   agent_id: string | null;
   live: boolean;

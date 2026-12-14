@@ -17,9 +17,11 @@ import { cn } from "@/lib/utils";
 import { api, ApiError } from "@/lib/api";
 import type { PersonalAgent } from "@/lib/agents/personalize";
 import type { Connector, MorningCall, User } from "@/lib/types";
+import { Follows } from "./follows";
 import { MorningCallCard } from "./morning-call";
 import { Sources } from "./sources";
 import { btn, PageTitle } from "./ui";
+import { Watches } from "./watches";
 import { Spinner } from "@/components/brand/logo-loader";
 
 const RESULT: Record<string, { tone: "good" | "bad"; text: string }> = {
@@ -83,6 +85,13 @@ export function ConnectionsView({
           </div>
         </section>
       </div>
+      <section className="mt-8">
+        <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Keeping an eye on</h2>
+        <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start">
+          <Watches />
+          <Follows />
+        </div>
+      </section>
       <div className="mt-8">
         <section>
           <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Coming soon</h2>

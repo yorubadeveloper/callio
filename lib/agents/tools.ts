@@ -381,6 +381,37 @@ export const TOOLS: Record<string, ToolMeta> = {
       },
     },
   },
+  call_business: {
+    kind: "schedule",
+    label: (a) => `Calling ${str(a.business)}`,
+    done: (a) => `Calling ${str(a.business)} now`,
+    scheduling: FunctionResponseScheduling.WHEN_IDLE,
+    declaration: {
+      name: "call_business",
+      description:
+        "Phone a business for the person to get something done: unblock a card, move an appointment, ask about a table. You say you're an AI calling for them, go through the phone menu, wait on hold, and ring them back with how it went. Only after you've read back the business, the number, what you'll ask and which details you may share, and they said yes.",
+      behavior: Behavior.BLOCKING,
+      parametersJsonSchema: {
+        type: "object",
+        properties: {
+          business: { type: "string", description: "Who to call, e.g. Barclays card services." },
+          number: { type: "string", description: "Their phone number with the country code, e.g. +44 345 600 0000." },
+          goal: { type: "string", description: "What to get done, in their words, e.g. get my blocked debit card working again." },
+          details: {
+            type: "string",
+            description: "Only the details they said you may share, e.g. name Tee Adeyemi, card ending 4821, booking ref AB12.",
+          },
+          report: {
+            type: "string",
+            enum: ["call", "note"],
+            description: "call (ring them with how it went, the default) or note.",
+          },
+          confirmed: { type: "boolean", description: "True only after they said yes to the read-back." },
+        },
+        required: ["business", "number", "goal", "confirmed"],
+      },
+    },
+  },
   stop_calls: {
     kind: "other",
     label: () => "They asked not to be called again",
@@ -408,6 +439,10 @@ export const TOOLS: Record<string, ToolMeta> = {
           team: { type: "string", description: "The team's name, e.g. Arsenal." },
           country: { type: "string", description: "The team's country, to tell teams with the same name apart." },
           goals: { type: "boolean", description: "True if they also want a note for every goal." },
+          ring_for_goals: {
+            type: "boolean",
+            description: "True if they want you to ring them (a call, not a note) when their team scores, and at full-time.",
+          },
         },
         required: ["team"],
       },
@@ -449,7 +484,7 @@ export const TOOLS: Record<string, ToolMeta> = {
     declaration: {
       name: "watch",
       description:
-        "Keep an eye on something for the person and tell them when it happens: a price dropping, something back in stock, an appointment slot opening, a page changing, news being announced. It checks right away and says what it shows now; tell them that. Give url for a specific page, product for a product's price across shops, or query for something to search for. If it says it can't read a page, try again with query.",
+        "Keep an eye on something for the person and tell them when it happens: a price dropping, something back in stock, an appointment slot opening, a page changing, news being announced, or their own website going down. It checks right away and says what it shows now; tell them that. Give url for a specific page, product for a product's price across shops, query for something to search for, or site for a website to check is up (no condition needed). If it says it can't read a page, try again with query.",
       behavior: Behavior.BLOCKING,
       parametersJsonSchema: {
         type: "object",
@@ -462,9 +497,10 @@ export const TOOLS: Record<string, ToolMeta> = {
           url: { type: "string", description: "The page to watch, if there is one." },
           product: { type: "string", description: "A product to watch the price of across shops (brand, model, size)." },
           query: { type: "string", description: "What to search for, for news or anything without one page." },
+          site: { type: "string", description: "Their website's address, to tell them if it goes down, e.g. https://myshop.com." },
           every: {
             type: "string",
-            enum: ["30m", "1h", "3h", "6h", "12h", "day", "week"],
+            enum: ["1m", "2m", "5m", "10m", "15m", "30m", "1h", "3h", "6h", "12h", "day", "week"],
             description: "How often to check. Leave it out for a sensible default.",
           },
           alert: {
@@ -539,6 +575,33 @@ export const SPOKEN_MESSAGE_CONTACT_TOOLS: Tool[] = [
         parametersJsonSchema: { type: "object", properties: {} },
       },
       TOOLS.stop_calls.declaration,
+      TOOLS.end_call.declaration,
+    ],
+  },
+];
+
+/** On a call to a business (a phone errand): menu keys, waiting on hold, hanging up. Nothing of the user's. */
+export const ERRAND_CALL_TOOLS: Tool[] = [
+  {
+    functionDeclarations: [
+      {
+        name: "press_keys",
+        description:
+          "Press keys on the phone keypad to choose from a phone menu or enter a number they asked for (e.g. 2, or 1#). Only digits, * and #.",
+        behavior: Behavior.BLOCKING,
+        parametersJsonSchema: {
+          type: "object",
+          properties: { keys: { type: "string", description: "The keys to press, e.g. 2 or 0#." } },
+          required: ["keys"],
+        },
+      },
+      {
+        name: "hold_on",
+        description:
+          "You've been put on hold (music, 'please hold', a queue message). Call this and say nothing: you'll be told the moment a person picks up.",
+        behavior: Behavior.BLOCKING,
+        parametersJsonSchema: { type: "object", properties: {} },
+      },
       TOOLS.end_call.declaration,
     ],
   },

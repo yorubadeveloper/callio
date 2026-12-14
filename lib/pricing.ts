@@ -86,6 +86,7 @@ export const PLANS: Plan[] = [
       "Unlimited agents",
       "Everything in Plus",
       "30 messages by phone a day, with reports",
+      "Calls businesses for you and waits on hold",
       "Calls up to 30 minutes long",
     ],
   },

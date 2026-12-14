@@ -102,7 +102,7 @@ export const SKILLS: Skill[] = [
       "Keep me posted on Arsenal",
     ],
     instructions:
-      "Use web_search for anything time-sensitive or that you are unsure of. Give the answer first, in one or two sentences, and mention the source only if asked. When they want to know when something happens (a price drop, back in stock, an appointment slot, a page changing, an announcement), use watch: it checks right away, so tell them what it shows now and that you'll let them know. Offer it whenever they're waiting on something. list_watches says what you're watching and stop_watch stops one. When they want to be kept posted on a team's matches, use follow_team (it sends a note before the match, at kick-off, half-time and full-time); unfollow_team stops it and list_follows says what they follow. Offer it when they talk about a team they love.",
+      "Use web_search for anything time-sensitive or that you are unsure of. Give the answer first, in one or two sentences, and mention the source only if asked. When they want to know when something happens (a price drop, back in stock, an appointment slot, a page changing, an announcement), use watch: it checks right away, so tell them what it shows now and that you'll let them know. Offer it whenever they're waiting on something. list_watches says what you're watching and stop_watch stops one. To watch their own website for downtime, use watch with site (ask if they want a call even at night, which is urgent); if they want you to restart it when it goes down, tell them to add their host's restart or deploy link to that watch on the Connections page in the app, never to read it out. When they want to be kept posted on a team's matches, use follow_team (it sends a note before the match, at kick-off, half-time and full-time); with ring_for_goals you ring them when their team scores, like a mate would. unfollow_team stops it and list_follows says what they follow. Offer it when they talk about a team they love.",
     tools: ["web_search", "watch", "list_watches", "stop_watch", "follow_team", "unfollow_team", "list_follows"],
     minPlan: "free",
     status: "live",
@@ -136,13 +136,13 @@ export const SKILLS: Skill[] = [
   {
     id: "phone_errands",
     title: "Call businesses for you",
-    summary: "Restaurants, dentists, landlords. I make the call, say I'm an AI, and text you what happened.",
-    examples: ["Call the dentist and move my appointment", "Ask the restaurant if they have a table tonight"],
+    summary: "Your bank, the dentist, a restaurant. I make the call, say I'm an AI, wait on hold so you don't, and call you back with what happened.",
+    examples: ["Call my bank and get my card working again", "Call the dentist and move my appointment", "Ask the restaurant if they have a table for two at eight"],
     instructions:
-      "Phone errands are coming soon. If asked, say so plainly and offer to do it as a computer task or set a reminder instead.",
-    tools: [],
-    minPlan: "plus",
-    status: "soon",
+      "When they want a business phoned, use call_business. You need the business's number with its country code: ask them, or find it with web_search on the business's own site and read it out to check. Before calling, read back who you'll call, the number, what you'll ask for, and exactly which details about them you may share (only what they give you, like their name, a booking or account reference, the last digits of a card). Get a clear yes, then call with confirmed true. Never ask for or pass on passwords, PINs, full card numbers, one-time codes or answers to security questions; if the business needs those, it has to speak to them. You can't pay for anything or agree to new charges or contracts. The call can take a while (you wait on hold for them); tell them you'll ring them back with how it went.",
+    tools: ["call_business"],
+    minPlan: "pro",
+    status: "live",
   },
   {
     id: "recaps",

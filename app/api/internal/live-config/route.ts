@@ -1,10 +1,16 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { buildContactInstructions, buildInstructions, contactLanguages } from "@/lib/agents/instructions";
+import {
+  buildContactInstructions,
+  buildErrandInstructions,
+  buildInstructions,
+  contactLanguages,
+} from "@/lib/agents/instructions";
 import { personalize } from "@/lib/agents/personalize";
 import {
   chatTools,
   CONTACT_CALL_TOOLS,
+  ERRAND_CALL_TOOLS,
   SPOKEN_MESSAGE_CONTACT_TOOLS,
   TOOL_SCHEDULING,
   toolsForPlan,
@@ -25,7 +31,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ detail: "Not allowed." }, { status: 401 });
   }
   const setup = (await req.json().catch(() => null)) as PhoneCallSetup | null;
-  if (!setup || (setup.kind !== "user" && setup.kind !== "contact" && setup.kind !== "chat")) {
+  if (!setup || !["user", "contact", "chat", "errand"].includes(setup.kind)) {
     return NextResponse.json({ detail: "Unknown call." }, { status: 400 });
   }
 
@@ -45,6 +51,25 @@ export async function POST(req: Request) {
         now,
       }),
       tools: chatTools(start.user.plan),
+    });
+  }
+  if (setup.kind === "errand") {
+    const agent = personalize(setup.agent);
+    return NextResponse.json({
+      model: LIVE_MODEL,
+      config: liveConfig({
+        systemInstruction: buildErrandInstructions({
+          agent,
+          user: setup.user,
+          errand: setup.errand,
+          maxSeconds: setup.max_seconds,
+          now,
+        }),
+        voice: agent.persona.voice,
+        tools: ERRAND_CALL_TOOLS,
+        languages: setup.user.languages?.length ? setup.user.languages : ["en"],
+      }),
+      scheduling: TOOL_SCHEDULING,
     });
   }
   if (setup.kind === "contact") {

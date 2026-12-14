@@ -184,8 +184,8 @@ export interface Watch {
   id: string;
   what: string;
   condition: string;
-  method: "page" | "price" | "search";
-  /** The URL, product or search query. */
+  method: "page" | "price" | "search" | "site";
+  /** The URL, product, search query, or the site watched for downtime. */
   target: string;
   every_minutes: number;
   alert: "notify" | "call";
@@ -204,6 +204,10 @@ export interface Watch {
   last_alert_at: string | null;
   expires_at: string;
   created_at: string;
+  /** Site watches with a restart link: its host only (the link itself is never sent back). */
+  restart_hook_host?: string | null;
+  /** Site watches: when the current outage started. */
+  down_since?: string | null;
 }
 
 export interface WatchList {
@@ -318,6 +322,15 @@ export type PhoneCallSetup =
       message: string;
       max_seconds: number;
       attempt: number;
+    }
+  /** A phone errand (Pro): the agent rings a business for them. Only the goal and what it may share. */
+  | {
+      kind: "errand";
+      route?: "gemini";
+      user: Pick<User, "name" | "nickname" | "pronouns" | "languages" | "timezone" | "locale">;
+      agent: UserAgent;
+      errand: { business: string; goal: string; details: string };
+      max_seconds: number;
     };
 
 export type ConnectorKind = "analytix" | "dokploy" | "website" | "mcp";

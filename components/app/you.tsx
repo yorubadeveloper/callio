@@ -25,8 +25,7 @@ import { pronounsOf } from "@/lib/pronouns";
 import type { Detail, NudgeLevel, Pronouns, Tone, User } from "@/lib/types";
 import { CookieSettingsButton } from "@/components/analytics/analytics";
 import { CityInput } from "./city-input";
-import { Follows, NotificationLimits } from "./follows";
-import { Watches } from "./watches";
+import { NotificationLimits } from "./follows";
 import { NotificationSetup } from "./notification-setup";
 import { TimezoneSelect } from "./select-menu";
 import { btn, Chip, Field, inputClass, PageTitle, Segmented, Sheet } from "./ui";
@@ -380,8 +379,6 @@ function Notifications({ user }: { user: User }) {
         <NotificationSetup />
         <Nudges initial={user.nudges ?? "normal"} />
         <NotificationLimits />
-        <Follows />
-        <Watches />
       </div>
     </section>
   );

@@ -412,22 +412,29 @@ function EditFollow({
   onChanged: () => void;
 }) {
   const [moments, setMoments] = useState<FollowMoment[]>([]);
+  const [ring, setRing] = useState(false);
   const [busy, setBusy] = useState<"save" | "remove" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (follow) {
       setMoments(follow.moments);
+      setRing((follow.rings ?? []).length > 0);
       setError(null);
     }
   }, [follow]);
+  // Goals ring when there are goal alerts; otherwise the full-time result does.
+  const ringable: FollowMoment[] = follow?.goals_available ? ["goals", "fulltime"] : ["fulltime"];
 
   const run = async (kind: "save" | "remove") => {
     if (!follow) return;
     setBusy(kind);
     setError(null);
     try {
-      if (kind === "save") await api(`/follows/${follow.id}`, { method: "PATCH", body: { moments } });
+      if (kind === "save") {
+        const rings = ring ? ringable.filter((m) => moments.includes(m)) : [];
+        await api(`/follows/${follow.id}`, { method: "PATCH", body: { moments, rings } });
+      }
       else await api(`/follows/${follow.id}`, { method: "DELETE" });
       onChanged();
       onClose();
@@ -448,6 +455,29 @@ function EditFollow({
           {!follow.goals_available && (
             <p className="mt-3 text-[13px] text-ink-soft">We check the score at half-time and full-time.</p>
           )}
+          <label className="mt-5 flex cursor-pointer items-center gap-3">
+            <span className="flex-1">
+              <span className="block text-[15px] font-semibold">
+                {follow.goals_available ? "Ring me when they score" : "Ring me with the result"}
+              </span>
+              <span className="block text-[13px] text-ink-soft">Your agent calls you with the news instead of a note.</span>
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={ring}
+              aria-label="Ring me"
+              onClick={() => setRing(!ring)}
+              className={cn("relative h-7 w-12 shrink-0 rounded-full transition-colors", ring ? "bg-teal" : "bg-ink/15")}
+            >
+              <span
+                className={cn(
+                  "absolute left-0 top-0.5 size-6 rounded-full bg-white shadow transition-transform",
+                  ring ? "translate-x-[22px]" : "translate-x-0.5",
+                )}
+              />
+            </button>
+          </label>
           <div className="mt-6 grid grid-cols-2 gap-3">
             <button type="button" onClick={() => run("remove")} disabled={busy !== null} className={btn.danger}>
               {busy === "remove" ? <Spinner /> : <Trash />} Unfollow
