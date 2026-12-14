@@ -148,7 +148,7 @@ export function NotificationSetup({ compact = false }: { compact?: boolean }) {
             {state === "on"
               ? "Scheduled calls ring this device and reminders pop up, even when Callio is closed."
               : state === "install"
-                ? "On iPhone, Callio needs to be on your Home Screen before it can ring you. It takes 20 seconds."
+                ? "On iPhone, get the Callio app from the App Store so calls ring like a real phone call. Or add Callio to your Home Screen."
                 : state === "denied"
                   ? platform === "ios"
                     ? "Notifications are off for Callio. Turn them on in Settings, Notifications, Callio."

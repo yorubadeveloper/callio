@@ -28,7 +28,7 @@ const data = {
       url: BASE,
       applicationCategory: "LifestyleApplication",
       operatingSystem: "Web, iOS, Android",
-      downloadUrl: STORE_URLS.android,
+      downloadUrl: [STORE_URLS.ios, STORE_URLS.android],
       description:
         "Personal AI voice agents with names, voices and memory. They call you with what matters, answer when you call, and get things done for you.",
       offers: {

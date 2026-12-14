@@ -1,5 +1,4 @@
-// The native Callio apps. Google Play has been live since 24 Nov 2026. The App Store link turns on by itself once
-// Apple publishes the app: lib/server/stores.ts asks Apple's lookup API (cached for an hour).
+// The native Callio apps. Google Play has been live since 24 Nov 2026, the App Store since 13 Dec 2026.
 
 export const APPLE_APP_ID = "6837322048";
 
@@ -14,4 +13,4 @@ export interface StoreAvailability {
   ios: boolean;
 }
 
-export const DEFAULT_AVAILABILITY: StoreAvailability = { android: true, ios: false };
+export const DEFAULT_AVAILABILITY: StoreAvailability = { android: true, ios: true };
