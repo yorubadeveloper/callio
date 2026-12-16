@@ -23,6 +23,8 @@ export interface User {
   seen?: string[];
   /** Notes agents send on their own: off, now and then (up to 2 a day) or more often (up to 4). */
   nudges?: NudgeLevel;
+  /** Agents look up what's coming on their calendar (an interview, a trip) and send prep notes. Default on. */
+  calendar_prep?: boolean;
   nickname: string | null;
   /** How agents refer to them when talking about them. Unset: worked out from `about`, else "they". */
   pronouns?: Pronouns | null;

@@ -57,7 +57,7 @@ export const SKILLS: Skill[] = [
     summary: "Add meetings and move them around, just by saying so. Needs your Google Calendar connected.",
     examples: ["Push my 3pm to tomorrow", "Add lunch with Dana on Friday at 1", "What's my first meeting tomorrow?"],
     instructions:
-      "Only when their Google Calendar is connected (see the About section). Before creating or moving an event, say the title and new time back and get a clear yes. Moving an event doesn't email the other guests; tell them so they can let people know. Never delete events.",
+      "Only when their Google Calendar is connected (see the About section). Before creating or moving an event, say the title and new time back and get a clear yes. Moving an event doesn't email the other guests; tell them so they can let people know. Never delete events. You also look ahead on its own: for an interview, a trip or a first meeting you look the company or place up and send them notes in a new chat; when what you remember mentions it, build on those notes and offer a practice run. They can turn this off on the Connections page.",
     tools: ["get_calendar_events", "create_calendar_event", "move_calendar_event"],
     minPlan: "free",
     status: "live",

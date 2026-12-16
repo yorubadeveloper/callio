@@ -20,7 +20,7 @@ import type { Connector, MorningCall, User } from "@/lib/types";
 import { Follows } from "./follows";
 import { MorningCallCard } from "./morning-call";
 import { Sources } from "./sources";
-import { btn, PageTitle } from "./ui";
+import { btn, PageTitle, Switch } from "./ui";
 import { Watches } from "./watches";
 import { Spinner } from "@/components/brand/logo-loader";
 
@@ -130,7 +130,18 @@ function GoogleCalendar({ user, result }: { user: User; result?: string }) {
   const calendar = user.integrations?.google_calendar;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [prep, setPrep] = useState(user.calendar_prep !== false);
   const message = result ? RESULT[result] : undefined;
+
+  const togglePrep = async (next: boolean) => {
+    setPrep(next);
+    try {
+      await api<User>("/me", { method: "PATCH", body: { calendar_prep: next } });
+    } catch {
+      setPrep(!next);
+      setError("Couldn't save that. Try again.");
+    }
+  };
 
   const connect = async () => {
     setBusy(true);
@@ -201,9 +212,20 @@ function GoogleCalendar({ user, result }: { user: User; result?: string }) {
             {calendar?.connected ? "Disconnect" : calendar?.needs_reconnect ? "Reconnect" : "Connect"}
           </button>
         </div>
+        {calendar?.connected && (
+          <div className="mt-3 border-t border-line pt-3">
+            <Switch
+              checked={prep}
+              onChange={(next) => void togglePrep(next)}
+              label="Get me ready for what's coming"
+              hint="Interviews, trips, first meetings: your agent looks them up and sends you notes."
+            />
+          </div>
+        )}
         {error && <p className="mt-3 text-[14px] text-[#B0412C] dark:text-coral">{error}</p>}
         <p className="mt-3 text-[12px] leading-relaxed text-ink-soft">
-          Only read when you ask about your schedule or before a briefing. Disconnecting removes our access at once.
+          Read for your briefings, when you ask, and to spot what&apos;s worth preparing for. Disconnecting removes
+          our access at once.
         </p>
       </div>
     </div>

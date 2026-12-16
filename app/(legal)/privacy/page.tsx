@@ -128,7 +128,10 @@ export default function PrivacyPage() {
           <li>what you say on calls (live audio) and what you write in chats;</li>
           <li>your profile: your name or nickname, “About you”, how you talk, interests, languages, city and time zone;</li>
           <li>what your agents remember about you, and summaries of earlier calls;</li>
-          <li>events from your Google Calendar, if you connect it and ask about your schedule;</li>
+          <li>
+            events from your Google Calendar, if you connect it: when you ask about your schedule, and to spot events
+            worth preparing for (see below);
+          </li>
           <li>for calls an agent makes for you: the person’s name, your message and what they say on the call.</li>
         </ul>
         <p>
@@ -322,8 +325,13 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>How we use it.</strong> Only to provide features you use: signing you in, and letting your agents
-            tell you about your schedule, prepare briefings you&apos;ve set up, and add or move events when you ask.
-            Calendar details are passed to Google&apos;s Gemini API during your call so the agent can answer you.
+            tell you about your schedule, prepare briefings you&apos;ve set up, add or move events when you ask, and
+            prepare you for what&apos;s coming. For that last one, upcoming events (title, time, location, description
+            and the web domains of guests, never their email addresses) are passed to Google&apos;s Gemini API to spot
+            the few worth preparing for, like a job interview or a trip. For those, your agent searches the web for
+            the company, place or event, never for you or your guests, and sends you notes. You can turn this off on
+            the Connections page. Calendar details are also passed to Gemini during your calls so the agent can
+            answer you.
           </li>
           <li>
             <strong>What we never do.</strong> We don&apos;t sell Google user data, use it for advertising, or use it
@@ -331,7 +339,7 @@ export default function PrivacyPage() {
             ask us to for support, it&apos;s needed for security or to investigate abuse, or the law requires it.
           </li>
           <li>
-            <strong>Your control.</strong> Disconnect Google Calendar any time in the app under You, then
+            <strong>Your control.</strong> Disconnect Google Calendar any time in the app under Connections, then
             Connections, or from your Google Account&apos;s third-party access page. We delete our access token
             straight away.
           </li>
