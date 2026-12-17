@@ -101,6 +101,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   // Edge to edge on notched phones; layouts pad with env(safe-area-inset-*).
   viewportFit: "cover",
+  // The on-screen keyboard shrinks the layout (Chrome on Android), so the chat composer stays above it.
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#F3F2EE" },
     { media: "(prefers-color-scheme: dark)", color: "#111111" },

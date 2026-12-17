@@ -54,7 +54,7 @@ export function CallButton({ agent, size = 88, label }: { agent: Pick<PersonalAg
           <LinkPending veil={false} className="rounded-full bg-teal" />
         </span>
       </span>
-      {label ?? `Call ${agent.name}`}
+      <span className="max-w-[10rem] truncate">{label ?? `Call ${agent.name.split(" ")[0]}`}</span>
     </Link>
   );
 }
@@ -204,7 +204,7 @@ export function AgentStage({
               onClick={() => pick(a.id)}
               aria-pressed={n === i}
               className={cn(
-                "flex h-10 shrink-0 items-center gap-2 rounded-full pl-1 pr-3.5 text-[14.5px] transition-colors",
+                "flex h-11 shrink-0 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-[14.5px] transition-colors",
                 n === i ? "bg-plate font-bold" : "bg-plate/45 font-semibold hover:bg-plate/70",
               )}
             >
@@ -217,7 +217,7 @@ export function AgentStage({
           {canAdd && (
             <Link
               href="/app/agents/new"
-              className="flex h-10 shrink-0 items-center rounded-full border-[1.5px] border-dashed border-ink/25 px-3.5 text-[14.5px] font-semibold"
+              className="flex h-11 shrink-0 items-center rounded-full border-[1.5px] border-dashed border-ink/25 px-3.5 text-[14.5px] font-semibold"
             >
               + New agent
             </Link>
@@ -285,7 +285,7 @@ export function NeedsYou({ task, agent }: { task: Task; agent?: PersonalAgent })
               type="button"
               disabled={busy}
               onClick={() => void answer(true)}
-              className="h-[42px] rounded-full bg-ink px-[18px] text-[14.5px] font-bold text-page disabled:opacity-50"
+              className="h-11 rounded-full bg-ink px-[18px] text-[14.5px] font-bold text-page disabled:opacity-50"
             >
               Yes, go ahead
             </button>
@@ -293,7 +293,7 @@ export function NeedsYou({ task, agent }: { task: Task; agent?: PersonalAgent })
               type="button"
               disabled={busy}
               onClick={() => void answer(false)}
-              className="h-[42px] rounded-full bg-plate/70 px-[18px] text-[14.5px] font-semibold disabled:opacity-50"
+              className="h-11 rounded-full bg-plate/70 px-[18px] text-[14.5px] font-semibold disabled:opacity-50"
             >
               Not now
             </button>
@@ -301,7 +301,7 @@ export function NeedsYou({ task, agent }: { task: Task; agent?: PersonalAgent })
         ) : (
           <Link
             href={`/app/tasks/${task.id}`}
-            className="inline-flex h-[42px] items-center rounded-full bg-ink px-[18px] text-[14.5px] font-bold text-page"
+            className="inline-flex h-11 items-center rounded-full bg-ink px-[18px] text-[14.5px] font-bold text-page"
           >
             Answer
           </Link>

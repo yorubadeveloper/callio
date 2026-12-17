@@ -70,7 +70,7 @@ export function GetSetUp({ steps, seen }: { steps: GuideStep[]; seen: string[] }
     <section aria-label="Get set up" className="calm-card rounded-[24px]">
       <div className="flex items-center gap-3 p-3 pr-2 sm:gap-4 sm:p-4 sm:pr-3">
         <Ring done={done} total={steps.length} />
-        <Link href={next.href} className="group min-w-0 flex-1">
+        <Link href={next.href} className="group flex min-h-11 min-w-0 flex-1 flex-col justify-center">
           <span className="block text-[13px] text-ink-soft">Next step</span>
           <span className="flex items-center gap-1 text-[15px] font-semibold">
             <span className="truncate">{next.label}</span>
@@ -82,7 +82,7 @@ export function GetSetUp({ steps, seen }: { steps: GuideStep[]; seen: string[] }
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-label={open ? "Hide all steps" : "Show all steps"}
-          className="grid size-10 shrink-0 place-items-center rounded-full text-[16px] text-ink-soft transition-colors hover:bg-ink/[0.06] hover:text-ink"
+          className="grid size-11 shrink-0 place-items-center rounded-full text-[16px] text-ink-soft transition-colors hover:bg-ink/[0.06] hover:text-ink"
         >
           <CaretDown className={cn("transition-transform duration-200", open && "rotate-180")} />
         </button>
@@ -90,7 +90,7 @@ export function GetSetUp({ steps, seen }: { steps: GuideStep[]; seen: string[] }
           type="button"
           onClick={dismiss}
           aria-label="Hide setup"
-          className="grid size-10 shrink-0 place-items-center rounded-full text-[16px] text-ink-soft transition-colors hover:bg-ink/[0.06] hover:text-ink"
+          className="grid size-11 shrink-0 place-items-center rounded-full text-[16px] text-ink-soft transition-colors hover:bg-ink/[0.06] hover:text-ink"
         >
           <X />
         </button>

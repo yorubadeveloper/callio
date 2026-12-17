@@ -75,11 +75,11 @@ export function AppShell({
 
   return (
     <div className="calm min-h-dvh bg-page font-body text-ink">
-      <header className={cn("sticky top-0 z-30 bg-page/85 backdrop-blur-md", !home && "max-lg:hidden")}>
+      <header className={cn("calm-topbar sticky top-0 z-30 bg-page/85 backdrop-blur-md", !home && "max-lg:hidden")}>
         <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-4 px-[clamp(16px,4vw,48px)] pb-3 pt-[calc(env(safe-area-inset-top)+20px)] lg:py-5">
           {/* phone Home: the greeting stands in for the logo, as in the app */}
           {home && (
-            <p className="font-display text-[24px] font-medium tracking-[-0.03em] lg:hidden" suppressHydrationWarning>
+            <p className="line-clamp-2 min-w-0 break-words font-display text-[24px] leading-tight font-medium tracking-[-0.03em] lg:hidden" suppressHydrationWarning>
               {greeting(user.timezone)}, {user.nickname || user.name.split(" ")[0]}
             </p>
           )}

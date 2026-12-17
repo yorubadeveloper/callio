@@ -74,6 +74,21 @@ export function ChatRoom({
 
   useEffect(() => () => titleTimers.current.forEach((t) => window.clearTimeout(t)), []);
 
+  // iPhone Safari doesn't shrink 100dvh for the keyboard: follow the visual viewport so the composer stays above it.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const fit = () => {
+      if (!root.current) return;
+      const covered = window.innerHeight - vv.height;
+      root.current.style.height = covered > 80 ? `${vv.height}px` : "";
+      if (covered > 80) window.scrollTo(0, 0);
+    };
+    vv.addEventListener("resize", fit);
+    return () => vv.removeEventListener("resize", fit);
+  }, []);
+
   const refreshThreads = useCallback(async () => {
     const list = await api<ChatThread[]>(`/agents/${agent.id}/chats`).catch(() => null);
     if (list) setThreads(list);
@@ -232,7 +247,7 @@ export function ChatRoom({
   );
 
   return (
-    <div className="calm flex h-dvh flex-col bg-page font-body text-ink">
+    <div ref={root} className="calm flex h-dvh flex-col bg-page font-body text-ink">
       {/* header: back, who you're talking to (and which chat, tap to switch), call */}
       <header className="relative z-10 shrink-0 bg-page pt-[calc(env(safe-area-inset-top)+20px)] md:pt-7">
         <div className="mx-auto flex max-w-[720px] items-center gap-3 px-4 pb-2 sm:px-6">
@@ -374,7 +389,7 @@ export function ChatRoom({
               type="button"
               onClick={() => setMore(true)}
               aria-label="More options"
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-ink/[0.05] text-[18px] transition-colors hover:bg-ink/10"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-ink/[0.05] text-[18px] transition-colors hover:bg-ink/10"
             >
               <Plus weight="bold" />
             </button>
@@ -395,13 +410,13 @@ export function ChatRoom({
                 }
               }}
               placeholder={`Message ${agent.name}`}
-              className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-[16px] leading-snug text-ink outline-none placeholder:text-ink-soft/70"
+              className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-1 py-2.5 text-[16px] leading-snug text-ink outline-none placeholder:text-ink-soft/70"
             />
             <button
               type="submit"
               aria-label="Send"
               disabled={busy || switching || !draft.trim()}
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-[19px] text-page transition-[transform,opacity] duration-200 hover:scale-105 active:scale-95 disabled:pointer-events-none disabled:opacity-25"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-[19px] text-page transition-[transform,opacity] duration-200 hover:scale-105 active:scale-95 disabled:pointer-events-none disabled:opacity-25"
             >
               <ArrowUp weight="bold" />
             </button>

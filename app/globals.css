@@ -445,3 +445,18 @@ html {
   .calm-halo, .calm-halo-2 { animation: none; }
   .calm-ind { transition: none; animation: none !important; }
 }
+
+/* Touch widths: every control is at least 44px, as Apple and WCAG ask. Links inside a sentence stay inline (exempt). */
+@media (max-width: 1023.98px) {
+  :is(button, a[href], [role="button"], [role="radio"], [role="switch"], select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"])):not(.sr-only) {
+    min-height: 44px;
+  }
+  :is(button, [role="button"]):not(.sr-only) {
+    min-width: 44px;
+  }
+}
+
+/* Phones on their side: the top bar scrolls away instead of sitting on a short screen. */
+@media (max-height: 500px) {
+  .calm-topbar { position: static; }
+}

@@ -59,7 +59,7 @@ export default async function YouPage({ searchParams }: { searchParams: Promise<
           </span>
           <Link
             href="/app/billing"
-            className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14.5px] font-bold text-page"
+            className="inline-flex h-11 items-center rounded-full bg-ink px-4 text-[14.5px] font-bold text-page"
           >
             {user.plan === "free" ? "Upgrade" : "Top up"}
           </Link>

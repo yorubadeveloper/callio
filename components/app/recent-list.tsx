@@ -72,7 +72,7 @@ export function ComingUpCard({ items, more, href = "/app/upcoming" }: { items: C
     <section className="flex flex-col gap-2.5 rounded-[28px] bg-tint-amber px-5 py-[18px]">
       <div className="flex items-center justify-between">
         <span className="calm-label text-on-amber">Coming up</span>
-        <Link href={href} className="text-[13.5px] font-semibold text-on-amber underline-offset-4 hover:underline">
+        <Link href={href} className="-my-3 inline-flex min-h-11 items-center px-1 text-[13.5px] font-semibold text-on-amber underline-offset-4 hover:underline">
           {more ? `All ${more}` : "Manage"}
         </Link>
       </div>

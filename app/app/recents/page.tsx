@@ -83,9 +83,9 @@ export default async function RecentsPage({ searchParams }: { searchParams: Prom
       )}
       {groups.length > 0 && (
         <p className="mt-6 flex justify-center gap-5 text-[14px] font-semibold text-ink-soft">
-          <Link href="/app/calls" className="hover:text-ink">All calls</Link>
-          <Link href="/app/tasks" className="hover:text-ink">Web tasks</Link>
-          <Link href="/app/upcoming#recent" className="hover:text-ink">All alerts</Link>
+          <Link href="/app/calls" className="inline-flex min-h-11 items-center hover:text-ink">All calls</Link>
+          <Link href="/app/tasks" className="inline-flex min-h-11 items-center hover:text-ink">Web tasks</Link>
+          <Link href="/app/upcoming#recent" className="inline-flex min-h-11 items-center hover:text-ink">All alerts</Link>
         </p>
       )}
     </div>
