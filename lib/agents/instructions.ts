@@ -156,6 +156,7 @@ const NUDGE_FOLLOW_UP: Record<Nudge["kind"], string> = {
   question: "Ask your question properly, then really listen, and remember what you learn about them.",
   checkin: "Then follow their lead.",
   birthday: "Wish them a happy birthday properly, ask how they're celebrating, and enjoy it with them.",
+  prep: "Go through the notes you prepared, starting with what matters most, and ask what they'd like to practise or check.",
 };
 
 function briefingSection(b: Briefing, callName: string) {
