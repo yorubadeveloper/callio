@@ -27,7 +27,7 @@ export interface ComingUpItem {
 
 const short = (s: string, n = 60) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
-export async function loadRecents(user: User, opts: { calls?: number; tasks?: number; alerts?: number } = {}) {
+export async function loadRecents(user: User, opts: { calls?: number; tasks?: number; alerts?: number; limit?: number } = {}) {
   const call = await userBackend();
   const [agents, calls, tasks, notifications, schedules] = await Promise.all([
     call<UserAgent[]>("/v1/agents"),
@@ -91,6 +91,25 @@ export async function loadRecents(user: User, opts: { calls?: number; tasks?: nu
       })),
   ].sort((a, b) => b.at.localeCompare(a.at));
 
+  // The same alert many times in a day (a site going up and down) is one row: "Alert · … · 6 times".
+  const seen = new Map<string, RecentItem & { n: number }>();
+  const feed: RecentItem[] = [];
+  for (const it of items) {
+    if (!it.key.startsWith("note-")) {
+      feed.push(it);
+      continue;
+    }
+    const k = `${it.title}|${dayLabel(it.at, user.timezone, user.locale)}`;
+    const first = seen.get(k);
+    if (first) first.n += 1;
+    else {
+      const row = { ...it, n: 1 };
+      seen.set(k, row);
+      feed.push(row);
+    }
+  }
+  for (const row of seen.values()) if (row.n > 1) row.sub = `${row.sub.split(" · ")[0]} · ${row.n} times`;
+
   const comingUp: ComingUpItem[] = schedules
     .filter((s) => s.status === "pending")
     .sort((a, b) => a.when.localeCompare(b.when))
@@ -107,7 +126,7 @@ export async function loadRecents(user: User, opts: { calls?: number; tasks?: nu
     }));
 
   const needsYou = tasks.filter((t) => t.status === "needs_confirmation");
-  return { people, byId, items, comingUp, needsYou, notifications, schedules, calls };
+  return { people, byId, items: feed.slice(0, opts.limit ?? 40), comingUp, needsYou, notifications, schedules, calls };
 }
 
 /** Group feed items under "Today", "Yesterday", "Monday 15 December". */

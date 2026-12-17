@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AgentAvatar } from "@/components/agent/agent-avatar";
@@ -126,6 +126,30 @@ export function MoreSheet({ agent, open, onClose }: { agent: PersonalAgent; open
 }
 
 const PICK_KEY = "callio-home-agent";
+/** The agent picked last on Home, remembered per browser. */
+const picked = {
+  subscribe(cb: () => void) {
+    window.addEventListener(PICK_KEY, cb);
+    window.addEventListener("storage", cb);
+    return () => {
+      window.removeEventListener(PICK_KEY, cb);
+      window.removeEventListener("storage", cb);
+    };
+  },
+  get(): string | null {
+    try {
+      return localStorage.getItem(PICK_KEY);
+    } catch {
+      return null;
+    }
+  },
+  set(id: string) {
+    try {
+      localStorage.setItem(PICK_KEY, id);
+    } catch {}
+    window.dispatchEvent(new Event(PICK_KEY));
+  },
+};
 
 /**
  * Home's agent card: switcher chips, the agent's face, a greeting, and Call with Message and More beside it.
@@ -143,20 +167,10 @@ export function AgentStage({
   lines: Record<string, string>;
   canAdd: boolean;
 }) {
-  const [id, setId] = useState(agents[0]?.id);
+  const saved = useSyncExternalStore(picked.subscribe, picked.get, () => null);
+  const id = saved && agents.some((a) => a.id === saved) ? saved : agents[0]?.id;
   const [more, setMore] = useState(false);
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(PICK_KEY);
-      if (saved && agents.some((a) => a.id === saved)) setId(saved);
-    } catch {}
-  }, [agents]);
-  const pick = (next: string) => {
-    setId(next);
-    try {
-      localStorage.setItem(PICK_KEY, next);
-    } catch {}
-  };
+  const pick = (next: string) => picked.set(next);
   const i = Math.max(0, agents.findIndex((a) => a.id === id));
   const agent = agents[i];
 

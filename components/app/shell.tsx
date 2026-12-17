@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -48,13 +48,12 @@ const TABS = [
 /** Which tab the ink blob sits under, and a flip that restarts its stretch each time it moves. */
 function useTab(pathname: string) {
   const i = Math.max(0, TABS.findIndex((t) => t.match(pathname)));
+  const [shown, setShown] = useState(i);
   const [moving, setMoving] = useState<"a" | "b" | undefined>(undefined);
-  const last = useRef(i);
-  useEffect(() => {
-    if (last.current === i) return;
-    last.current = i;
+  if (shown !== i) {
+    setShown(i);
     setMoving((m) => (m === "a" ? "b" : "a"));
-  }, [i]);
+  }
   return { i, moving };
 }
 

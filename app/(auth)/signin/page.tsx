@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LockSimple } from "@phosphor-icons/react/dist/ssr";
 import { devLoginEnabled } from "@/auth";
 import { DevSignInButton, GoogleSignInButton } from "@/components/auth/google-signin-button";
-import { IncomingCalls } from "@/components/auth/incoming-calls";
+import { AgentAvatar } from "@/components/agent/agent-avatar";
 import { Wordmark } from "@/components/brand/logo";
+import { AGENT_PROFILES } from "@/lib/agents/catalog";
 import { currentUser } from "@/lib/server/backend";
 
 export const metadata: Metadata = {
@@ -34,77 +34,70 @@ export default async function SignInPage({
   // Only skip sign-in when the backend still knows this person; a stale cookie must not loop.
   if (await currentUser().catch(() => null)) redirect(destination?.startsWith("/") ? destination : "/app");
 
+  const [lead, ...rest] = AGENT_PROFILES;
+  const spots = [
+    "left-[6%] top-[11%] size-16",
+    "right-[7%] top-[15%] size-14",
+    "bottom-[12%] left-[11%] size-[52px]",
+    "bottom-[8%] right-[10%] size-[66px]",
+  ];
+
   return (
-    <div className="grid grid-cols-1 min-h-dvh bg-page font-body text-ink lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <section className="flex flex-col px-5 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-[max(env(safe-area-inset-top),1.25rem)] sm:px-10">
-        <Link href="/" className="self-start text-xl" aria-label="Callio home">
+    <div className="calm flex min-h-dvh flex-col bg-page font-body text-ink">
+      <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col px-4 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-[max(env(safe-area-inset-top),1rem)]">
+        <Link href="/" className="self-start py-2 text-xl" aria-label="Callio home">
           <Wordmark />
         </Link>
 
-        <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center py-10">
-          <div className="lg:hidden">
-            <IncomingCalls compact />
-          </div>
-          <h1 className="mt-8 font-display text-[clamp(2.2rem,7vw,3.25rem)] leading-[1.02] font-medium tracking-[-0.04em] lg:mt-0">
-            Your agents are ready when you are.
-          </h1>
-          <p className="mt-4 text-[17px] leading-relaxed text-ink-soft">
-            Sign in to name your first agent, give it a voice, and have your first conversation. Free to start, no card
-            needed.
-          </p>
-
-          {error && (
-            <p role="alert" className="mt-6 rounded-2xl bg-coral/15 px-4 py-3 text-[15px] text-ink">
-              {ERRORS[error] ?? ERRORS.Default}
-            </p>
-          )}
-
-          <div className="mt-8">
-            <GoogleSignInButton next={destination} />
-            {devLoginEnabled && (
-              <div className="mt-3">
-                <DevSignInButton next={destination} />
-              </div>
-            )}
-          </div>
-
-          <p className="mt-5 flex items-start gap-2 text-[13px] leading-relaxed text-ink-soft">
-            <LockSimple className="mt-0.5 shrink-0" />
-            <span>
-              We only get your name, email and photo from Google. By continuing you agree to our{" "}
-              <Link href="/terms" className="text-ink underline underline-offset-4">
-                Terms
-              </Link>{" "}
-              and{" "}
-              <Link href="/privacy" className="text-ink underline underline-offset-4">
-                Privacy Policy
-              </Link>
-              .
+        {/* the agents, up front */}
+        <section aria-hidden className="relative mt-3 h-[min(380px,44dvh)] overflow-hidden rounded-[36px] bg-tint-teal">
+          <span className="absolute left-1/2 top-1/2 size-[150px] -translate-x-1/2 -translate-y-1/2">
+            <span className="calm-halo absolute -inset-2 rounded-full bg-teal/35" />
+            <span className="absolute inset-[11px]">
+              <AgentAvatar agent={lead} halo={false} className="size-full" />
             </span>
-          </p>
+          </span>
+          {rest.slice(0, 4).map((a, i) => (
+            <span key={a.name} className={`absolute overflow-hidden rounded-full opacity-90 ${spots[i]}`}>
+              <AgentAvatar agent={a} halo={false} className="size-full" />
+            </span>
+          ))}
+        </section>
 
-          <p className="mt-10 text-[15px] text-ink-soft">
-            Not ready?{" "}
-            <Link href="/demo/laura" className="font-semibold text-ink underline-offset-4 hover:underline">
-              Hear a sample call first
+        <div className="mt-8 flex flex-col gap-2.5 px-2">
+          <h1 className="font-display text-[36px] leading-[1.05] font-medium tracking-[-0.035em]">
+            Agents that pick up the phone
+          </h1>
+          <p className="text-[16.5px] leading-[1.45] text-ink-soft">
+            They call you, answer when you call, and remember what matters.
+          </p>
+        </div>
+
+        {error && (
+          <p role="alert" className="mx-2 mt-5 rounded-2xl bg-tint-coral px-4 py-3 text-[15px] text-ink">
+            {ERRORS[error] ?? ERRORS.Default}
+          </p>
+        )}
+
+        <div className="mt-auto flex flex-col gap-2.5 pt-8">
+          <GoogleSignInButton next={destination} />
+          {devLoginEnabled && <DevSignInButton next={destination} />}
+          <p className="mt-1.5 text-center text-[13px] text-ink-soft">
+            By continuing you agree to the{" "}
+            <Link href="/terms" className="text-ink underline underline-offset-4">
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="text-ink underline underline-offset-4">
+              Privacy policy
             </Link>
+            .
           </p>
+          <Link href="/demo/laura" className="py-2 text-center text-[14.5px] font-semibold text-ink-soft hover:text-ink">
+            Hear a sample call first
+          </Link>
         </div>
-      </section>
-
-      <aside className="relative hidden overflow-hidden bg-plate lg:flex lg:flex-col lg:items-center lg:justify-center lg:px-12">
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="aurora-a absolute -left-1/4 top-[-15%] size-[60vmax] rounded-full bg-teal opacity-25 blur-[110px]" />
-          <div className="aurora-b absolute -right-1/4 bottom-[-20%] size-[55vmax] rounded-full bg-coral opacity-20 blur-[120px]" />
-          <div className="aurora-a absolute right-[10%] top-[20%] size-[30vmax] rounded-full bg-amber opacity-20 blur-[100px]" />
-        </div>
-        <div className="relative w-full">
-          <IncomingCalls />
-          <p className="mx-auto mt-10 max-w-sm text-center text-[15px] text-ink-soft">
-            Every agent has a name, a voice and its own memory of you. Make them yours.
-          </p>
-        </div>
-      </aside>
+      </div>
     </div>
   );
 }

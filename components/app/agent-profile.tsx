@@ -73,7 +73,6 @@ export function AgentProfileView({
           {a.role} · {personality.toLowerCase()} · {a.persona.voice} voice
         </p>
         {agent.name !== base.name && <p className="text-[13px] text-ink-mid">Started as {base.name}</p>}
-        <AgentLately agentId={agent.id} name={a.name} />
         <div className="mt-1.5 flex flex-wrap justify-center gap-2">
           <Link
             href={`/call/${agent.id}`}
@@ -84,7 +83,7 @@ export function AgentProfileView({
           <Link href={`/chat/${agent.id}`} className="flex h-11 items-center gap-2 rounded-full bg-plate/80 px-[18px] text-[15px] font-semibold">
             <ChatCircleDots weight="fill" /> Message
           </Link>
-          <HearVoice voice={a.persona.voice} name={a.name} className="h-11 bg-plate/80 px-4" />
+          <HearVoice voice={a.persona.voice} name={a.name} label="Voice" className="h-11 bg-plate/80 px-4 text-[15px]" />
         </div>
       </section>
 
@@ -149,6 +148,9 @@ export function AgentProfileView({
         />
       </Sheet>
       <Sheet open={sheet === "memory"} onClose={close} title={`What ${a.name} knows`} wide>
+        <div className="mb-6">
+          <AgentLately agentId={agent.id} name={a.name} />
+        </div>
         <AgentMemory agentId={agent.id} agentName={a.name} memories={memories} onChange={setMemories} />
       </Sheet>
       <Sheet open={sheet === "skills"} onClose={close} title="What you can ask" wide>
@@ -377,7 +379,6 @@ export function MemoryList({
 }
 
 function Customize({ agent, onSaved }: { agent: UserAgent; onSaved: (a: UserAgent) => void }) {
-  const router = useRouter();
   const base = agentProfile(agent.template)!;
   const [draft, setDraft] = useState<AgentDraft>({
     template: agent.template,

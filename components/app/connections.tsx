@@ -94,14 +94,10 @@ export function ConnectionsView({
   user,
   result,
   connectors,
-  morning,
-  agents,
 }: {
   user: User;
   result?: string;
   connectors: Connector[];
-  morning: MorningCall;
-  agents: PersonalAgent[];
 }) {
   return (
     <>

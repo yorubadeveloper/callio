@@ -93,14 +93,13 @@ export function CallScreen({
 
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden bg-[#0E0E10] text-[#F3F2EE]">
-      <Aurora color={agent.face.skin} tile={agent.face.tile} />
 
       {/* top bar */}
       <header className="relative z-10 flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),1rem)]">
         <Link
           href={home}
           aria-label={demo ? "Back to Callio" : "Back to your agents"}
-          className="grid size-11 place-items-center rounded-full bg-white/8 text-xl transition-colors hover:bg-white/15"
+          className="grid size-12 place-items-center rounded-full bg-white/12 text-xl transition-colors hover:bg-white/20"
         >
           <CaretDown />
         </Link>
@@ -110,10 +109,10 @@ export function CallScreen({
         <button
           type="button"
           onClick={() => setSkillsOpen(true)}
-          aria-label="What can I ask?"
-          className="grid size-11 place-items-center rounded-full bg-white/8 text-xl transition-colors hover:bg-white/15"
+          aria-label="Ideas: what can I ask?"
+          className="flex h-12 items-center gap-2 rounded-full bg-white/12 px-4 text-[14px] font-semibold transition-colors hover:bg-white/20"
         >
-          <Lightbulb />
+          <Lightbulb className="text-[18px]" /> Ideas
         </button>
       </header>
 
@@ -124,8 +123,14 @@ export function CallScreen({
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: status === "live" ? 0.92 : 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 140, damping: 18 }}
-            className="w-[min(52vw,240px,30dvh)] lg:w-[min(300px,36dvh)]"
+            className="relative w-[min(52vw,240px,30dvh)] lg:w-[min(300px,36dvh)]"
           >
+            {inCall && (
+              <>
+                <span aria-hidden className="calm-halo absolute -inset-[9%] rounded-full bg-teal/25" />
+                <span aria-hidden className="calm-halo-2 absolute -inset-[4%] rounded-full bg-teal/35" />
+              </>
+            )}
             <AgentOrb agent={agent} levels={engine.levels} status={status} state={avatarState} />
           </motion.div>
           <h1 className="mt-7 font-display text-[clamp(2.2rem,9vw,3rem)] leading-none font-medium tracking-[-0.04em]">
@@ -188,7 +193,7 @@ export function CallScreen({
             <button
               type="button"
               onClick={press(() => engine.end())}
-              className="flex flex-col items-center gap-2 text-[12px] text-white/70"
+              className="flex flex-col items-center gap-2.5 text-[14px] font-semibold text-white/75"
             >
               <span className="grid size-[72px] place-items-center rounded-full bg-coral text-[30px] text-white shadow-[0_10px_30px_-8px_#F17660] transition-transform active:scale-95">
                 <PhoneDisconnect weight="fill" />
@@ -217,21 +222,6 @@ export function CallScreen({
   );
 }
 
-function Aurora({ color, tile }: { color: string; tile: string }) {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0">
-      <div
-        className="aurora-a absolute -left-1/4 top-[-10%] size-[80vmax] rounded-full opacity-35 blur-[90px]"
-        style={{ background: color }}
-      />
-      <div
-        className="aurora-b absolute -right-1/3 bottom-[-20%] size-[70vmax] rounded-full opacity-25 blur-[100px]"
-        style={{ background: tile }}
-      />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,#0E0E10_85%)]" />
-    </div>
-  );
-}
 
 function StatusLine({ snap, role }: { snap: CallSnapshot; role: string }) {
   const text =
@@ -377,9 +367,9 @@ function Control({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className="flex flex-col items-center gap-2 text-[12px] text-white/70"
+      className="flex flex-col items-center gap-2.5 text-[14px] font-semibold text-white/75"
     >
-      <span className="relative grid size-[60px] place-items-center">
+      <span className="relative grid size-[72px] place-items-center">
         {level && <span ref={ring} className="absolute inset-0 rounded-full bg-teal/40" />}
         <span
           className={cn(

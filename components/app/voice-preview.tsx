@@ -127,12 +127,14 @@ export function HearVoice({
   name,
   className,
   labelClassName,
+  label = "Hear voice",
 }: {
   voice: string;
   name: string;
   className?: string;
   /** e.g. hide the words on narrow cards and keep the icon */
   labelClassName?: string;
+  label?: string;
 }) {
   const isPlaying = usePlayingVoice() === voice;
   return (
@@ -146,7 +148,7 @@ export function HearVoice({
       )}
     >
       {isPlaying ? <Pause weight="fill" /> : <SpeakerHigh weight="fill" />}
-      <span className={labelClassName}>{isPlaying ? "Playing" : "Hear voice"}</span>
+      <span className={labelClassName}>{isPlaying ? "Playing" : label}</span>
     </button>
   );
 }

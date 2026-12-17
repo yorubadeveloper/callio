@@ -13,12 +13,12 @@ import { enablePush, pushSupported } from "@/lib/push";
 import type { User, UserAgent } from "@/lib/types";
 import { AgentEditor, AgentPreview, draftFromTemplate, type AgentDraft } from "@/components/app/agent-editor";
 import { CityInput } from "@/components/app/city-input";
-import { MemoryImport } from "@/components/app/memory-import";
 import { TimezoneSelect } from "@/components/app/select-menu";
 import { btn, Chip, Field, inputClass } from "@/components/app/ui";
 import { Spinner } from "@/components/brand/logo-loader";
 
-const STEPS = ["you", "goals", "agent", "memory", "ready"] as const;
+// Memory import lives under You › Memory, after the first call, so setup is four short steps.
+const STEPS = ["you", "goals", "agent", "ready"] as const;
 type StepId = (typeof STEPS)[number];
 
 export const GOALS = [
@@ -33,12 +33,12 @@ export const GOALS = [
 ] as const;
 
 import { LANGUAGES } from "@/lib/languages";
+import { tintFor } from "@/components/app/calm-tokens";
 
 const TITLES: Record<StepId, string> = {
   you: "First, what should your agents call you?",
   goals: "What would help most?",
   agent: "Meet your first agent",
-  memory: "Bring what your other AI knows about you",
   ready: "You're all set",
 };
 
@@ -115,7 +115,7 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
             ? await api<UserAgent>(`/agents/${agent.id}`, { method: "PATCH", body })
             : await api<UserAgent>("/agents", { method: "POST", body: { template: draft.template, ...body } }),
         );
-        go("memory");
+        go("ready");
       } else if (step === "ready" && agent) {
         await api<User>("/me", { method: "PATCH", body: { onboarded: true } });
         router.push(`/call/${agent.id}`);
@@ -126,7 +126,7 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
   const callName = nickname.trim() || user.name.split(" ")[0];
 
   return (
-    <div className="flex min-h-dvh flex-col bg-page font-body text-ink lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
+    <div className="calm flex min-h-dvh flex-col bg-page font-body text-ink lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
       <div className="flex min-h-dvh flex-col">
         <header className="flex items-center gap-3 px-5 pt-[max(env(safe-area-inset-top),1rem)] sm:px-10">
           {index > 0 && step !== "ready" ? (
@@ -226,10 +226,10 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
               {step === "goals" && (
                 <>
                   <p className="mt-3 text-[16px] text-ink-soft">
-                    Pick a few, {callName}. We&apos;ll match you with an agent who&apos;s good at it.
+                    Pick one to start, {callName}. We&apos;ll match you with an agent who&apos;s good at it.
                   </p>
                   <div className="mt-8 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {GOALS.map((g) => {
+                    {GOALS.map((g, i) => {
                       const a = agentProfile(g.template)!;
                       const on = goals.includes(g.id);
                       return (
@@ -237,10 +237,10 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
                           key={g.id}
                           type="button"
                           aria-pressed={on}
-                          onClick={() => setGoals((all) => (on ? all.filter((x) => x !== g.id) : [...all, g.id]))}
+                          onClick={() => setGoals([g.id])}
                           className={cn(
                             "flex min-h-16 items-center gap-3 rounded-[20px] px-3 py-2.5 text-left transition-all active:scale-[0.98]",
-                            on ? "bg-ink text-page" : "bg-plate ring-1 ring-line hover:ring-ink/30",
+                            on ? "bg-ink text-page" : tintFor(i),
                           )}
                         >
                           <span className="size-11 shrink-0 overflow-hidden rounded-full">
@@ -278,56 +278,57 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
                 </>
               )}
 
-              {step === "memory" && (
-                <>
-                  <p className="mt-3 text-[16px] text-ink-soft">
-                    If you use ChatGPT, Claude or Gemini, they already know a lot about you, including how you like to
-                    be spoken to. Bring it over so {agentName} doesn&apos;t start from zero.
-                  </p>
-                  <div className="mt-8">
-                    <MemoryImport
-                      onDone={(u) => {
-                        setUser(u);
-                        // An imported nickname or city is better than what we guessed.
-                        if (u.nickname) setNickname(u.nickname);
-                        if (u.city) setCity(u.city);
-                        go("ready");
-                      }}
-                      onSkip={() => go("ready")}
-                    />
-                  </div>
-                </>
-              )}
-
               {step === "ready" && (
-                <div className="mt-8 flex flex-1 flex-col items-center text-center lg:items-start lg:text-left">
-                  <div className="lg:hidden">
-                    <AgentPreview draft={draft} />
-                  </div>
-                  <p className="mt-6 max-w-sm text-[17px] text-ink-soft lg:mt-0">
-                    {agentName} knows your name is {callName}
-                    {user.city ? ` and that you're in ${user.city}` : ""}. Say hello. You have {user.credits.total}{" "}
-                    minutes of calls to start.
+                <div className="mt-6 flex flex-1 flex-col items-center text-center">
+                  <section className="flex w-full flex-col items-center gap-2 rounded-[32px] bg-tint-teal px-5 py-6 lg:hidden">
+                    <AgentPreview draft={draft} size="sm" />
+                    <p className="mt-2 font-display text-[28px] font-medium tracking-[-0.03em]">{agentName} is ready</p>
+                  </section>
+                  <p className="mt-5 max-w-sm text-[16.5px] text-ink-soft">
+                    {agentName} knows you&apos;re {callName}
+                    {user.city ? `, in ${user.city}` : ""}. {user.credits.total} free credits · 1 credit a minute.
                   </p>
                   {pushSupported() && push !== "granted" && (
-                    <button
-                      type="button"
-                      onClick={async () => setPush(await enablePush())}
-                      className={cn(btn.soft, "mt-6")}
-                    >
-                      <Bell weight="fill" /> Let {agentName} ring you for scheduled calls
+                    <button type="button" onClick={async () => setPush(await enablePush())} className={cn(btn.soft, "mt-5")}>
+                      <Bell weight="fill" /> Let {agentName} ring you
                     </button>
                   )}
                   {push === "granted" && (
-                    <p className="mt-6 flex items-center gap-2 text-[15px] text-ink">
+                    <p className="mt-5 flex items-center gap-2 text-[15px]">
                       <Check weight="bold" className="text-teal" /> Notifications on
                     </p>
                   )}
                   {push === "denied" && (
-                    <p className="mt-6 text-[14px] text-ink-soft">
-                      No problem. You can turn this on later in settings.
-                    </p>
+                    <p className="mt-5 text-[14px] text-ink-soft">No problem. You can turn this on later under You.</p>
                   )}
+                  <button
+                    type="button"
+                    onClick={next}
+                    disabled={busy}
+                    className="group mt-auto flex flex-col items-center gap-3.5 pt-10 text-[16px] font-bold"
+                  >
+                    <span className="relative grid size-[88px] place-items-center">
+                      <span aria-hidden className="calm-halo absolute -inset-3 rounded-full bg-teal/35" />
+                      <span aria-hidden className="calm-halo-2 absolute -inset-[5px] rounded-full bg-teal/45" />
+                      <span className="relative grid size-[88px] place-items-center rounded-full bg-teal text-[32px] text-[#0E0E10] transition-transform group-active:scale-95">
+                        {busy ? <Spinner /> : <Phone weight="fill" />}
+                      </span>
+                    </span>
+                    Say hello to {agentName}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        await api<User>("/me", { method: "PATCH", body: { onboarded: true } });
+                        router.push("/app");
+                      })
+                    }
+                    className="mt-4 py-2 text-[15px] font-semibold text-ink-soft hover:text-ink"
+                  >
+                    Not now, look around first
+                  </button>
                 </div>
               )}
             </motion.div>
@@ -339,16 +340,16 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
             </p>
           )}
 
-          {step !== "memory" && (
+          {step !== "ready" && (
             <div className="sticky bottom-0 -mx-5 mt-8 bg-gradient-to-t from-page via-page to-transparent px-5 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-6 sm:static sm:mx-0 sm:bg-none sm:p-0">
               <button
                 type="button"
                 onClick={next}
                 disabled={busy || (step === "goals" && goals.length === 0)}
-                className={cn(step === "ready" ? btn.call : btn.primary, "w-full sm:w-auto sm:min-w-56")}
+                className={cn(btn.primary, "w-full sm:w-auto sm:min-w-56")}
               >
-                {busy ? <Spinner /> : step === "ready" ? <Phone weight="fill" /> : null}
-                {step === "ready" ? `Call ${agentName}` : step === "agent" ? `Keep ${agentName}` : "Continue"}
+                {busy && <Spinner />}
+                {step === "agent" ? `Keep ${agentName}` : "Continue"}
               </button>
             </div>
           )}
@@ -356,17 +357,7 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
       </div>
 
       {/* desktop: the agent taking shape */}
-      <aside className="relative hidden overflow-hidden bg-plate lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:items-center lg:justify-center">
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div
-            className="aurora-a absolute -left-1/4 top-[-10%] size-[50vmax] rounded-full opacity-30 blur-[110px]"
-            style={{ background: draft.look.skin }}
-          />
-          <div
-            className="aurora-b absolute -right-1/4 bottom-[-15%] size-[45vmax] rounded-full opacity-25 blur-[110px]"
-            style={{ background: draft.look.tile }}
-          />
-        </div>
+      <aside className="relative hidden overflow-hidden bg-tint-teal lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:items-center lg:justify-center">
         <div className="relative flex flex-col items-center text-center">
           {step === "you" || step === "goals" ? (
             <div className="grid grid-cols-3 gap-4">
@@ -376,7 +367,7 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: i * 0.04 }}
-                  className="size-24 overflow-hidden rounded-full ring-4 ring-plate"
+                  className="size-24 overflow-hidden rounded-full"
                 >
                   <AgentFace agent={a} className="size-full" />
                 </motion.span>
