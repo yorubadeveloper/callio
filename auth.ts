@@ -23,8 +23,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           Credentials({
             id: "dev",
             name: "Test user",
-            credentials: {},
-            authorize: async () => ({ id: "dev", email: "test@callio.local", name: "Test User" }),
+            // Optionally another @callio.local address, so first-run can be tried as a brand-new person.
+            credentials: { email: {} },
+            authorize: async (c) => {
+              const asked = typeof c?.email === "string" ? c.email.trim().toLowerCase() : "";
+              const email = /^[a-z0-9.+-]+@callio\.local$/.test(asked) ? asked : "test@callio.local";
+              return { id: email, email, name: "Test User" };
+            },
           }),
         ]
       : []),
@@ -44,7 +49,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           email: user.email,
           name: user.name ?? "Test User",
           image: null,
-          google_sub: "dev",
+          google_sub: user.email === "test@callio.local" ? "dev" : `dev:${user.email}`,
           locale: null,
         });
         token.userId = synced.id;

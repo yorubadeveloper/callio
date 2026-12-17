@@ -1,67 +1,60 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, Bell, Check, Phone } from "@phosphor-icons/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Phone, Sun } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
-import { Wordmark } from "@/components/brand/logo";
-import { AgentFace } from "@/components/landing/agent-face";
-import { AGENT_PROFILES, agentProfile } from "@/lib/agents/catalog";
-import { api, ApiError } from "@/lib/api";
-import { enablePush, pushSupported } from "@/lib/push";
-import type { User, UserAgent } from "@/lib/types";
-import { AgentEditor, AgentPreview, draftFromTemplate, type AgentDraft } from "@/components/app/agent-editor";
+import { AgentAvatar } from "@/components/agent/agent-avatar";
+import { draftFromTemplate } from "@/components/app/agent-editor";
+import { tintFor } from "@/components/app/calm-tokens";
 import { CityInput } from "@/components/app/city-input";
 import { TimezoneSelect } from "@/components/app/select-menu";
-import { btn, Chip, Field, inputClass } from "@/components/app/ui";
+import { Chip, inputClass } from "@/components/app/ui";
+import { HearVoice } from "@/components/app/voice-preview";
 import { Spinner } from "@/components/brand/logo-loader";
+import { agentProfile } from "@/lib/agents/catalog";
+import { personalize } from "@/lib/agents/personalize";
+import { api, ApiError } from "@/lib/api";
+import { LANGUAGES } from "@/lib/languages";
+import { CREDIT_COSTS } from "@/lib/pricing";
+import type { User, UserAgent } from "@/lib/types";
 
-// Memory import lives under You › Memory, after the first call, so setup is four short steps.
-const STEPS = ["you", "goals", "agent", "ready"] as const;
-type StepId = (typeof STEPS)[number];
+// First run, as in the app: Laura sets you up in a short chat (no typing delays, Change on every answer, one
+// goal), then the agent for that goal is ready, with the morning call already on and a big Call to say hello.
 
 export const GOALS = [
-  { id: "mornings", label: "Start my day right", template: "laura" },
-  { id: "meetings", label: "Be ready for meetings", template: "maya" },
-  { id: "habits", label: "Stick to my goals", template: "kemi" },
-  { id: "family", label: "Check in on family", template: "ada" },
-  { id: "language", label: "Practise a language", template: "mateo" },
-  { id: "errands", label: "Get things done for me", template: "theo" },
-  { id: "evenings", label: "Wind down at night", template: "zoe" },
-  { id: "inbox", label: "Stay on top of email", template: "grace" },
+  { id: "mornings", label: "Start my day right", template: "laura", why: "start the day right" },
+  { id: "meetings", label: "Be ready for meetings", template: "maya", why: "get you ready for meetings" },
+  { id: "family", label: "Check in on family", template: "ada", why: "keep you close to family" },
+  { id: "errands", label: "Get things done", template: "theo", why: "get things done for you" },
+  { id: "habits", label: "Stick to my goals", template: "kemi", why: "keep you on track" },
+  { id: "language", label: "Practise a language", template: "mateo", why: "practise a language with you" },
+  { id: "evenings", label: "Wind down at night", template: "zoe", why: "help you wind down" },
+  { id: "inbox", label: "Stay on top of email", template: "grace", why: "keep your inbox under control" },
 ] as const;
+type GoalId = (typeof GOALS)[number]["id"];
 
-import { LANGUAGES } from "@/lib/languages";
-import { tintFor } from "@/components/app/calm-tokens";
+const STEPS = ["name", "place", "languages", "goal"] as const;
+type Step = (typeof STEPS)[number];
 
-const TITLES: Record<StepId, string> = {
-  you: "First, what should your agents call you?",
-  goals: "What would help most?",
-  agent: "Meet your first agent",
-  ready: "You're all set",
-};
+const HOST = agentProfile("laura")!;
 
 export function OnboardingFlow({ user: initialUser }: { user: User }) {
   const router = useRouter();
+  const reduce = useReducedMotion();
   const [user, setUser] = useState(initialUser);
-  const [step, setStep] = useState<StepId>("you");
-  const [dir, setDir] = useState(1);
+  const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Step 1
-  const [nickname, setNickname] = useState(user.nickname ?? user.name.split(" ")[0]);
+  const [nickname, setNickname] = useState(user.nickname ?? user.name.split(" ")[0] ?? "");
   const [city, setCity] = useState(user.city ?? "");
   const [timezone, setTimezone] = useState(user.timezone);
   const [languages, setLanguages] = useState<string[]>(user.languages.length ? user.languages : ["en"]);
-  // Step 2
-  const [goals, setGoals] = useState<string[]>([]);
-  // Step 3
-  const [draft, setDraft] = useState<AgentDraft>(() => draftFromTemplate("laura"));
+  const [goal, setGoal] = useState<GoalId>("mornings");
   const [agent, setAgent] = useState<UserAgent | null>(null);
-  // Step 5
-  const [push, setPush] = useState<"idle" | "granted" | "denied" | "unsupported">("idle");
+  const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // The browser knows the timezone better than the server's default.
@@ -69,12 +62,9 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
     if (detected && initialUser.timezone !== detected && !initialUser.onboarded) setTimezone(detected);
   }, [initialUser]);
 
-  const index = STEPS.indexOf(step);
-  const go = (to: StepId) => {
-    setDir(STEPS.indexOf(to) > index ? 1 : -1);
-    setError(null);
-    setStep(to);
-  };
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "end" });
+  }, [step, reduce]);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -88,334 +78,342 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
     }
   };
 
+  const name = nickname.trim() || user.name.split(" ")[0];
+  const languageNames = languages.map((c) => LANGUAGES.find((l) => l.code === c)?.label ?? c).join(", ");
+  const picked = GOALS.find((g) => g.id === goal)!;
+  const meet = agentProfile(picked.template)!.name;
+
+  const answer = (s: Step) =>
+    s === "name" ? name : s === "place" ? city.trim() || timezone.split("/").pop()!.replace(/_/g, " ") : s === "languages" ? languageNames : picked.label;
+  const question = (s: Step) =>
+    s === "name"
+      ? `Hi! I'm ${HOST.name}. What should your agents call you?`
+      : s === "place"
+        ? `Nice to meet you, ${name}. Where are you, so I get the time and weather right?`
+        : s === "languages"
+          ? "Which languages do you speak? Your agents switch when you do."
+          : "What would help most? Pick one to start.";
+
   const next = () =>
     run(async () => {
-      if (step === "you") {
-        setUser(
-          await api<User>("/me", {
-            method: "PATCH",
-            body: { nickname: nickname.trim() || null, city: city.trim() || null, timezone, languages },
-          }),
-        );
-        go("goals");
-      } else if (step === "goals") {
-        const template = GOALS.find((g) => g.id === goals[0])?.template ?? "laura";
-        if (draft.template !== template && !agent) setDraft(draftFromTemplate(template));
-        go("agent");
-      } else if (step === "agent") {
-        const body = {
-          name: draft.name.trim() || agentProfile(draft.template)!.name,
-          voice: draft.voice,
-          look: draft.look,
-          personality: draft.personality,
-          instructions: draft.instructions.trim() || null,
-        };
-        setAgent(
-          agent
-            ? await api<UserAgent>(`/agents/${agent.id}`, { method: "PATCH", body })
-            : await api<UserAgent>("/agents", { method: "POST", body: { template: draft.template, ...body } }),
-        );
-        go("ready");
-      } else if (step === "ready" && agent) {
-        await api<User>("/me", { method: "PATCH", body: { onboarded: true } });
-        router.push(`/call/${agent.id}`);
+      const s = STEPS[step];
+      if (s === "name") setUser(await api<User>("/me", { method: "PATCH", body: { nickname: nickname.trim() || null } }));
+      if (s === "place")
+        setUser(await api<User>("/me", { method: "PATCH", body: { city: city.trim() || null, timezone } }));
+      if (s === "languages") setUser(await api<User>("/me", { method: "PATCH", body: { languages } }));
+      if (s === "goal") {
+        // The agent for that goal, as it comes; it can be changed on the next screen or any time later.
+        const draft = draftFromTemplate(picked.template);
+        const body = { name: draft.name, voice: draft.voice, look: draft.look, personality: null, instructions: null };
+        if (!agent || agent.template !== picked.template) {
+          // A different goal means a different agent (an agent's template can't change): swap the one made before.
+          if (agent) await api(`/agents/${agent.id}`, { method: "DELETE" }).catch(() => undefined);
+          setAgent(await api<UserAgent>("/agents", { method: "POST", body: { template: picked.template, ...body } }));
+        }
       }
+      setStep((n) => n + 1);
     });
 
-  const agentName = draft.name.trim() || agentProfile(draft.template)!.name;
-  const callName = nickname.trim() || user.name.split(" ")[0];
+  if (step >= STEPS.length && agent)
+    return (
+      <Ready
+        user={user}
+        agent={agent}
+        callName={name}
+        why={picked.why}
+        onBack={() => setStep(STEPS.length - 1)}
+        router={router}
+      />
+    );
 
+  const current = STEPS[step];
   return (
-    <div className="calm flex min-h-dvh flex-col bg-page font-body text-ink lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
-      <div className="flex min-h-dvh flex-col">
-        <header className="flex items-center gap-3 px-5 pt-[calc(env(safe-area-inset-top)+20px)] sm:px-10 lg:pt-7">
-          {index > 0 && step !== "ready" ? (
-            <button type="button" onClick={() => go(STEPS[index - 1])} aria-label="Back" className={btn.icon}>
-              <ArrowLeft />
-            </button>
-          ) : (
-            <span className="text-lg">
-              <Wordmark />
+    <div className="calm flex h-dvh flex-col bg-page font-body text-ink">
+      <div className="mx-auto flex min-h-0 w-full max-w-[560px] flex-1 flex-col">
+        <header className="flex items-center gap-3 px-[18px] pb-3 pt-[calc(env(safe-area-inset-top)+20px)] md:pt-7">
+          <span className="size-11 shrink-0 overflow-hidden rounded-full">
+            <AgentAvatar agent={HOST} halo={false} state={busy ? "thinking" : "idle"} className="size-full" />
+          </span>
+          <span className="flex flex-1 flex-col gap-1.5">
+            <span className="text-[16px] font-bold">{HOST.name} is setting you up</span>
+            <span className="grid grid-cols-4 gap-1" role="progressbar" aria-label={`Step ${step + 1} of 4`} aria-valuemin={1} aria-valuemax={4} aria-valuenow={step + 1}>
+              {STEPS.map((s, i) => (
+                <span key={s} className={cn("h-[5px] rounded-full transition-colors duration-500", i <= step ? "bg-teal" : "bg-ink/10")} />
+              ))}
             </span>
-          )}
-          <ol className="ml-auto flex gap-1.5" aria-label={`Step ${index + 1} of ${STEPS.length}`}>
-            {STEPS.map((s, i) => (
-              <li
-                key={s}
-                className={cn(
-                  "h-1.5 rounded-full transition-all duration-500",
-                  i <= index ? "w-7 bg-ink" : "w-3 bg-line",
-                )}
-              />
-            ))}
-          </ol>
+          </span>
         </header>
 
-        <main className="mx-auto flex w-full max-w-xl flex-1 flex-col bg-page px-5 pb-6 pt-8 sm:px-10 sm:pt-12">
-          <AnimatePresence mode="wait" custom={dir} initial={false}>
-            <motion.div
-              key={step}
-              custom={dir}
-              initial={{ opacity: 0, x: dir * 28 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: dir * -28 }}
-              transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-              className="flex flex-1 flex-col sm:flex-none"
-            >
-              <h1 className="font-display text-[clamp(1.9rem,6vw,2.6rem)] leading-[1.05] font-medium tracking-[-0.04em]">
-                {step === "agent" ? `Meet ${agentName}` : TITLES[step]}
-              </h1>
-
-              {step === "you" && (
-                <div className="mt-8 space-y-6">
-                  <Field label="Your name, as your agents say it" hint="A nickname is perfect.">
-                    {(id) => (
-                      <input
-                        id={id}
-                        value={nickname}
-                        maxLength={40}
-                        onChange={(e) => setNickname(e.target.value)}
-                        className={inputClass}
-                        autoComplete="nickname"
-                        autoFocus
-                      />
-                    )}
-                  </Field>
-                  <Field label="Where are you?" hint="For the weather and the right time of day.">
-                    {(id) => (
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        <CityInput
-                          id={id}
-                          value={city}
-                          onChange={setCity}
-                          onPick={(place) => {
-                            setCity(place.name);
-                            setTimezone(place.timezone);
-                          }}
-                        />
-                        <TimezoneSelect value={timezone} onChange={setTimezone} />
-                      </div>
-                    )}
-                  </Field>
-                  <div>
-                    <p className="text-[14px] font-semibold">Languages you speak</p>
-                    <p className="mt-0.5 text-[13px] text-ink-soft">Agents follow your lead and switch when you do.</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {LANGUAGES.map((l) => (
-                        <Chip
-                          key={l.code}
-                          selected={languages.includes(l.code)}
-                          onClick={() =>
-                            setLanguages((all) =>
-                              all.includes(l.code)
-                                ? all.length > 1
-                                  ? all.filter((c) => c !== l.code)
-                                  : all
-                                : [...all, l.code].slice(0, 5),
-                            )
-                          }
-                        >
-                          {l.label}
-                        </Chip>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {step === "goals" && (
-                <>
-                  <p className="mt-3 text-[16px] text-ink-soft">
-                    Pick one to start, {callName}. We&apos;ll match you with an agent who&apos;s good at it.
-                  </p>
-                  <div className="mt-8 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {GOALS.map((g, i) => {
-                      const a = agentProfile(g.template)!;
-                      const on = goals.includes(g.id);
-                      return (
-                        <button
-                          key={g.id}
-                          type="button"
-                          aria-pressed={on}
-                          onClick={() => setGoals([g.id])}
-                          className={cn(
-                            "flex min-h-16 items-center gap-3 rounded-[20px] px-3 py-2.5 text-left transition-all active:scale-[0.98]",
-                            on ? "bg-ink text-page" : tintFor(i),
-                          )}
-                        >
-                          <span className="size-11 shrink-0 overflow-hidden rounded-full">
-                            <AgentFace agent={a} className="size-full" />
-                          </span>
-                          <span className="flex-1 text-[15px] font-semibold leading-tight">{g.label}</span>
-                          {on && <Check weight="bold" className="mr-1 text-amber" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-
-              {step === "agent" && (
-                <>
-                  <p className="mt-3 text-[16px] text-ink-soft">
-                    {agentProfile(draft.template)!.pitch} Make them yours: rename them, change how they sound and look.
-                  </p>
-                  <div className="mt-6 flex items-center gap-4 lg:hidden">
-                    <AgentPreview draft={draft} size="sm" />
-                    <div className="min-w-0">
-                      <p className="font-display text-[22px] font-medium tracking-[-0.03em]">{agentName}</p>
-                      <p className="text-[14px] text-ink-soft">
-                        {agentProfile(draft.template)!.role} · {draft.voice}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="mt-6">
-                    <TemplateSwitcher value={draft.template} onPick={(t) => setDraft(draftFromTemplate(t))} />
-                  </div>
-                  <div className="mt-8">
-                    <AgentEditor draft={draft} onChange={setDraft} />
-                  </div>
-                </>
-              )}
-
-              {step === "ready" && (
-                <div className="mt-6 flex flex-1 flex-col items-center text-center">
-                  <section className="flex w-full flex-col items-center gap-2 rounded-[32px] bg-tint-teal px-5 py-6 lg:hidden">
-                    <AgentPreview draft={draft} size="sm" />
-                    <p className="mt-2 font-display text-[28px] font-medium tracking-[-0.03em]">{agentName} is ready</p>
-                  </section>
-                  <p className="mt-5 max-w-sm text-[16.5px] text-ink-soft">
-                    {agentName} knows you&apos;re {callName}
-                    {user.city ? `, in ${user.city}` : ""}. {user.credits.total} free credits · 1 credit a minute.
-                  </p>
-                  {pushSupported() && push !== "granted" && (
-                    <button type="button" onClick={async () => setPush(await enablePush())} className={cn(btn.soft, "mt-5")}>
-                      <Bell weight="fill" /> Let {agentName} ring you
+        {/* the conversation so far */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-[18px] pb-4 pt-2" aria-live="polite">
+          <div className="flex flex-col gap-3">
+            {STEPS.slice(0, step + 1).map((s, i) => (
+              <div key={s} className="flex flex-col gap-3">
+                <motion.p
+                  initial={reduce ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="max-w-[86%] self-start text-[16.5px] leading-[1.45]"
+                >
+                  {question(s)}
+                </motion.p>
+                {i < step && (
+                  <div className="flex items-center gap-1.5 self-end">
+                    <button
+                      type="button"
+                      onClick={() => setStep(i)}
+                      className="min-h-11 px-2 text-[13px] font-semibold text-ink-soft hover:text-ink"
+                    >
+                      Change
                     </button>
-                  )}
-                  {push === "granted" && (
-                    <p className="mt-5 flex items-center gap-2 text-[15px]">
-                      <Check weight="bold" className="text-teal" /> Notifications on
-                    </p>
-                  )}
-                  {push === "denied" && (
-                    <p className="mt-5 text-[14px] text-ink-soft">No problem. You can turn this on later under You.</p>
-                  )}
-                  <button
-                    type="button"
-                    onClick={next}
-                    disabled={busy}
-                    className="group mt-auto flex flex-col items-center gap-3.5 pt-10 text-[16px] font-bold"
-                  >
-                    <span className="relative grid size-[88px] place-items-center">
-                      <span aria-hidden className="calm-halo absolute -inset-3 rounded-full bg-teal/35" />
-                      <span aria-hidden className="calm-halo-2 absolute -inset-[5px] rounded-full bg-teal/45" />
-                      <span className="relative grid size-[88px] place-items-center rounded-full bg-teal text-[32px] text-[#0E0E10] transition-transform group-active:scale-95">
-                        {busy ? <Spinner /> : <Phone weight="fill" />}
-                      </span>
-                    </span>
-                    Say hello to {agentName}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() =>
-                      run(async () => {
-                        await api<User>("/me", { method: "PATCH", body: { onboarded: true } });
-                        router.push("/app");
-                      })
-                    }
-                    className="mt-4 py-2 text-[15px] font-semibold text-ink-soft hover:text-ink"
-                  >
-                    Not now, look around first
-                  </button>
+                    <span className="rounded-[22px] bg-tint-teal px-[15px] py-2.5 text-[16px]">{answer(s)}</span>
+                  </div>
+                )}
+              </div>
+            ))}
+            <div ref={end} />
+          </div>
+        </div>
+
+        {/* the answer, one thing at a time */}
+        <div className="shrink-0 rounded-t-[30px] bg-plate px-4 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-4 shadow-[0_-8px_30px_rgb(18_18_18/0.06)] md:mb-6 md:rounded-[30px] md:pb-4 md:shadow-[0_6px_30px_rgb(18_18_18/0.08)] dark:shadow-none dark:ring-1 dark:ring-line">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={current}
+              initial={reduce ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.18 }}
+              className="flex flex-col gap-3"
+            >
+              {current === "name" && (
+                <>
+                  <label htmlFor="ob-name" className="sr-only">
+                    Your name
+                  </label>
+                  <input
+                    id="ob-name"
+                    value={nickname}
+                    maxLength={40}
+                    autoFocus
+                    autoComplete="nickname"
+                    onChange={(e) => setNickname(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && nickname.trim() && void next()}
+                    placeholder="Your name"
+                    className={inputClass}
+                  />
+                </>
+              )}
+              {current === "place" && (
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <CityInput
+                    id="ob-city"
+                    value={city}
+                    onChange={setCity}
+                    onPick={(place) => {
+                      setCity(place.name);
+                      setTimezone(place.timezone);
+                    }}
+                  />
+                  <TimezoneSelect value={timezone} onChange={setTimezone} />
                 </div>
               )}
-            </motion.div>
-          </AnimatePresence>
+              {current === "languages" && (
+                <div className="flex max-h-[34dvh] flex-wrap gap-2 overflow-y-auto">
+                  {LANGUAGES.map((l) => (
+                    <Chip
+                      key={l.code}
+                      selected={languages.includes(l.code)}
+                      onClick={() =>
+                        setLanguages((all) =>
+                          all.includes(l.code)
+                            ? all.length > 1
+                              ? all.filter((c) => c !== l.code)
+                              : all
+                            : [...all, l.code].slice(0, 5),
+                        )
+                      }
+                    >
+                      {l.label}
+                    </Chip>
+                  ))}
+                </div>
+              )}
+              {current === "goal" && (
+                <div role="radiogroup" aria-label="What would help most" className="grid max-h-[40dvh] grid-cols-2 gap-2 overflow-y-auto">
+                  {GOALS.map((g, i) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={goal === g.id}
+                      onClick={() => setGoal(g.id)}
+                      className={cn(
+                        "min-h-14 rounded-[20px] border-2 px-3 py-2 text-left text-[14.5px] font-semibold leading-tight transition-colors",
+                        tintFor(i),
+                        goal === g.id ? "border-ink" : "border-transparent",
+                      )}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+              )}
 
-          {error && (
-            <p role="alert" className="mt-6 rounded-2xl bg-coral/15 px-4 py-3 text-[15px]">
-              {error}
-            </p>
-          )}
-
-          {step !== "ready" && (
-            <div className="sticky bottom-0 -mx-5 mt-8 bg-gradient-to-t from-page via-page to-transparent px-5 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-6 sm:static sm:mx-0 sm:bg-none sm:p-0">
+              {error && (
+                <p role="alert" className="rounded-2xl bg-tint-coral px-4 py-2.5 text-[14px]">
+                  {error}
+                </p>
+              )}
               <button
                 type="button"
-                onClick={next}
-                disabled={busy || (step === "goals" && goals.length === 0)}
-                className={cn(btn.primary, "w-full sm:w-auto sm:min-w-56")}
+                onClick={() => void next()}
+                disabled={busy || (current === "name" && !nickname.trim())}
+                className="flex h-[54px] items-center justify-center gap-2 rounded-full bg-ink text-[16.5px] font-bold text-page transition-opacity disabled:opacity-40"
               >
                 {busy && <Spinner />}
-                {step === "agent" ? `Keep ${agentName}` : "Continue"}
+                {current === "goal" ? `Meet ${meet}` : "Continue"}
               </button>
-            </div>
-          )}
-        </main>
-      </div>
-
-      {/* desktop: the agent taking shape */}
-      <aside className="relative hidden overflow-hidden bg-tint-teal lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:items-center lg:justify-center">
-        <div className="relative flex flex-col items-center text-center">
-          {step === "you" || step === "goals" ? (
-            <div className="grid grid-cols-3 gap-4">
-              {AGENT_PROFILES.slice(0, 9).map((a, i) => (
-                <motion.span
-                  key={a.name}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: i * 0.04 }}
-                  className="size-24 overflow-hidden rounded-full"
-                >
-                  <AgentFace agent={a} className="size-full" />
-                </motion.span>
-              ))}
-            </div>
-          ) : (
-            <>
-              <AgentPreview draft={draft} />
-              <p className="mt-6 font-display text-[40px] leading-none font-medium tracking-[-0.04em]">{agentName}</p>
-              <p className="mt-2 text-[16px] text-ink-soft">
-                {agentProfile(draft.template)!.role} · voice {draft.voice}
-              </p>
-              <p className="mt-6 max-w-xs text-[15px] text-ink-soft">
-                &ldquo;Hi {callName}, it&apos;s {agentName}. {agentProfile(draft.template)!.pitch.split(".")[0]}.&rdquo;
-              </p>
-            </>
-          )}
+            </motion.div>
+          </AnimatePresence>
         </div>
-      </aside>
+      </div>
     </div>
   );
 }
 
-function TemplateSwitcher({ value, onPick }: { value: string; onPick: (template: string) => void }) {
+/** The agent is ready: the morning call is already on, and the big button says hello. */
+function Ready({
+  user,
+  agent,
+  callName,
+  why,
+  onBack,
+  router,
+}: {
+  user: User;
+  agent: UserAgent;
+  callName: string;
+  why: string;
+  onBack: () => void;
+  router: ReturnType<typeof useRouter>;
+}) {
+  const draft = draftFromTemplate(agent.template);
+  const [morning, setMorning] = useState(true);
+  const [busy, setBusy] = useState<"call" | "later" | "change" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const finish = async (to: "call" | "later" | "change") => {
+    setBusy(to);
+    setError(null);
+    try {
+      if (morning)
+        await api("/briefing", {
+          method: "PUT",
+          body: { enabled: true, agent_id: agent.id, time: "07:30", repeat: "weekdays" },
+        }).catch(() => undefined); // the call still works without it; they can turn it on under Routines
+      await api<User>("/me", { method: "PATCH", body: { onboarded: true } });
+      router.push(to === "call" ? `/call/${agent.id}` : to === "change" ? `/app/agents/${agent.id}` : "/app");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Something went wrong. Try again.");
+      setBusy(null);
+    }
+  };
+
   return (
-    <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
-      <p className="mb-2 text-[13px] text-ink-soft">Or start from someone else</p>
-      <div className="flex gap-2 pb-1">
-        {AGENT_PROFILES.map((a) => {
-          const on = a.name.toLowerCase() === value;
-          return (
+    <div className="calm flex min-h-dvh flex-col bg-page font-body text-ink">
+      <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col px-4 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-[calc(env(safe-area-inset-top)+20px)] md:pt-7">
+        <section className="flex flex-col items-center gap-2.5 rounded-[36px] bg-tint-teal px-[22px] pb-[26px] pt-[30px] text-center">
+          <span className="size-[128px] overflow-hidden rounded-full">
+            <AgentAvatar agent={personalize(agent)} halo={false} className="size-full" />
+          </span>
+          <h1 className="mt-2.5 font-display text-[34px] leading-tight font-medium tracking-[-0.035em]">
+            {agent.name} is ready
+          </h1>
+          <p className="text-[16px] leading-[1.45] text-ink-mid">
+            {agent.name} knows you&apos;re {callName}
+            {user.city ? `, in ${user.city}` : ""}, and wants to {why}.
+          </p>
+          <div className="mt-1.5 flex flex-wrap justify-center gap-2">
+            <HearVoice
+              voice={draft.voice}
+              name={agent.name}
+              label="Hear the voice"
+              className="h-[42px] bg-plate/80 px-4 text-[14.5px]"
+            />
             <button
-              key={a.name}
               type="button"
-              aria-pressed={on}
-              onClick={() => onPick(a.name.toLowerCase())}
-              className={cn(
-                "flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-[14px] font-medium transition-colors",
-                on ? "bg-ink text-page" : "bg-ink/[0.06] hover:bg-ink/10",
-              )}
+              disabled={busy !== null}
+              onClick={() => void finish("change")}
+              className="h-[42px] rounded-full bg-plate/80 px-4 text-[14.5px] font-semibold"
             >
-              <span className="size-8 overflow-hidden rounded-full">
-                <AgentFace agent={a} className="size-full" />
-              </span>
-              {a.role}
+              Change {agent.name}
             </button>
-          );
-        })}
+            <button type="button" onClick={onBack} className="h-[42px] rounded-full px-3 text-[14.5px] font-semibold text-ink-mid">
+              Pick another goal
+            </button>
+          </div>
+        </section>
+
+        <label className="calm-card mt-4 flex cursor-pointer items-center gap-3.5 rounded-[24px] p-4">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-tint-amber text-[20px]">
+            <Sun weight="fill" />
+          </span>
+          <span className="flex flex-1 flex-col gap-0.5">
+            <span className="text-[15.5px] font-bold">Morning call, weekdays 7:30</span>
+            <span className="text-[13.5px] text-ink-soft">Your day, weather and news</span>
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={morning}
+            aria-label="Morning call"
+            onClick={() => setMorning((v) => !v)}
+            className={cn("relative h-8 w-[52px] shrink-0 rounded-full transition-colors", morning ? "bg-ink" : "bg-ink/15")}
+          >
+            <span
+              className={cn(
+                "absolute top-[3px] size-[26px] rounded-full bg-page shadow transition-[left] duration-200",
+                morning ? "left-[23px]" : "left-[3px]",
+              )}
+            />
+          </button>
+        </label>
+
+        {error && (
+          <p role="alert" className="mt-4 rounded-2xl bg-tint-coral px-4 py-2.5 text-[14px]">
+            {error}
+          </p>
+        )}
+
+        <div className="mt-auto flex flex-col items-center gap-2.5 pt-10">
+          <button
+            type="button"
+            disabled={busy !== null}
+            onClick={() => void finish("call")}
+            className="group flex flex-col items-center gap-3 text-[15.5px] font-bold"
+          >
+            <span className="relative grid size-[88px] place-items-center">
+              <span aria-hidden className="calm-halo absolute -inset-3 rounded-full bg-teal/30" />
+              <span aria-hidden className="calm-halo-2 absolute -inset-[5px] rounded-full bg-teal/45" />
+              <span className="relative grid size-[88px] place-items-center rounded-full bg-teal text-[32px] text-[#0E0E10] transition-transform group-active:scale-95">
+                {busy === "call" ? <Spinner /> : <Phone weight="fill" />}
+              </span>
+            </span>
+            Say hello to {agent.name}
+          </button>
+          <span className="text-[13.5px] text-ink-soft">
+            {user.credits.total} free credits · {CREDIT_COSTS.onlineMinute} credit a minute
+          </span>
+          <button
+            type="button"
+            disabled={busy !== null}
+            onClick={() => void finish("later")}
+            className="flex h-11 items-center text-[15px] font-semibold"
+          >
+            {busy === "later" && <Spinner className="mr-2" />} Not now, look around first
+          </button>
+        </div>
       </div>
     </div>
   );
