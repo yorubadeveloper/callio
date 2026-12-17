@@ -34,6 +34,7 @@ export default async function ChatPage({
 
   return (
     <ChatRoom
+      key={`${thread?.id ?? "new"}:${typeof say === "string" ? say : ""}`}
       agent={personalize(agent)}
       threads={threads}
       threadId={thread?.id ?? null}

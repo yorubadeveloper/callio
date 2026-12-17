@@ -4,20 +4,11 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } f
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  ArrowLeft,
-  ArrowUp,
-  ChatsCircle,
-  DotsThree,
-  NotePencil,
-  Phone,
-  Trash,
-  WarningCircle,
-  X,
-} from "@phosphor-icons/react";
+import { ArrowLeft, ArrowUp, CaretDown, Phone, Plus, Trash, WarningCircle } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { AgentAvatar } from "@/components/agent/agent-avatar";
-import { btn } from "@/components/app/btn";
+import { MoreSheet } from "@/components/app/calm";
+import { Sheet } from "@/components/app/ui";
 import { Markdown } from "@/components/app/markdown";
 import type { PersonalAgent } from "@/lib/agents/personalize";
 import { TOOLS } from "@/lib/agents/tools";
@@ -71,6 +62,7 @@ export function ChatRoom({
   const [threadId, setThreadId] = useState<string | null>(initialThreadId);
   const [switching, setSwitching] = useState(false);
   const [listOpen, setListOpen] = useState(false);
+  const [more, setMore] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const stick = useRef(true);
@@ -240,271 +232,203 @@ export function ChatRoom({
   );
 
   return (
-    <div className="calm flex h-dvh bg-page font-body text-ink">
-      {/* this agent's chats: a sidebar on wide screens */}
-      <aside className="hidden w-72 shrink-0 flex-col border-r border-line pt-[env(safe-area-inset-top)] lg:flex xl:w-80">
-        <div className="flex h-16 shrink-0 items-center gap-2 px-3">
-          <Link href={`/app/agents/${agent.id}`} aria-label="Back" className={btn.icon}>
+    <div className="calm flex h-dvh flex-col bg-page font-body text-ink">
+      {/* header: back, who you're talking to (and which chat, tap to switch), call */}
+      <header className="relative z-10 shrink-0 bg-page pt-[calc(env(safe-area-inset-top)+20px)] md:pt-7">
+        <div className="mx-auto flex max-w-[720px] items-center gap-3 px-4 pb-2 sm:px-6">
+          <Link
+            href="/app"
+            aria-label="Back to Home"
+            className="grid size-12 shrink-0 place-items-center rounded-full border border-ink/[0.08] bg-plate text-[18px] shadow-[0_4px_14px_rgb(18_18_18/0.06)] dark:shadow-none"
+          >
             <ArrowLeft />
           </Link>
-          <span className="font-display text-[19px] font-medium tracking-[-0.03em]">Chats</span>
-        </div>
-        {list}
-      </aside>
-
-      {/* …and a sheet behind a button on narrow ones */}
-      <AnimatePresence>
-        {listOpen && (
-          <div className="fixed inset-0 z-40 lg:hidden">
-            <motion.button
-              type="button"
-              aria-label="Close chats"
-              onClick={() => setListOpen(false)}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="absolute inset-0 bg-black/40"
-            />
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label={`Chats with ${agent.name}`}
-              initial={reduce ? { opacity: 0 } : { x: "-100%" }}
-              animate={reduce ? { opacity: 1 } : { x: 0 }}
-              exit={reduce ? { opacity: 0 } : { x: "-100%" }}
-              transition={reduce ? { duration: 0.15 } : { type: "spring", stiffness: 420, damping: 40 }}
-              onKeyDown={(e) => e.key === "Escape" && setListOpen(false)}
-              className="absolute inset-y-0 left-0 flex w-[min(20rem,86vw)] flex-col bg-page pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-[24px_0_60px_-24px_rgb(0_0_0/0.45)]"
-            >
-              <div className="flex h-16 shrink-0 items-center justify-between pl-5 pr-2">
-                <span className="font-display text-[21px] font-medium tracking-[-0.03em]">Chats with {agent.name}</span>
-                <button type="button" aria-label="Close" autoFocus onClick={() => setListOpen(false)} className={btn.icon}>
-                  <X />
-                </button>
-              </div>
-              {list}
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* header */}
-        <header className="relative z-10 bg-page/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
-          <div className="mx-auto flex h-16 max-w-2xl items-center gap-2 px-2 sm:px-4">
-            <Link
-              href="/app"
-              aria-label="Back to Home"
-              className="grid size-12 shrink-0 place-items-center rounded-full border border-ink/[0.08] bg-plate text-[18px] shadow-[0_4px_14px_rgb(18_18_18/0.06)] dark:shadow-none"
-            >
-              <ArrowLeft />
-            </Link>
-            <Link href={`/app/agents/${agent.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-full py-1">
-              <span className="size-10 shrink-0 overflow-hidden rounded-full ring-2 ring-page">
+          <button
+            type="button"
+            onClick={() => setListOpen(true)}
+            aria-haspopup="dialog"
+            aria-label={`${agent.name}: ${thread ? (thread.title ?? UNTITLED) : "new chat"}. Switch chat`}
+            className="mx-auto flex min-w-0 flex-col items-center rounded-[22px] px-3 py-1 transition-colors hover:bg-ink/[0.04]"
+          >
+            <span className="flex items-center gap-2">
+              <span className="size-8 shrink-0 overflow-hidden rounded-full">
                 <AgentAvatar agent={agent} halo={false} state={busy ? "thinking" : "idle"} className="size-full" />
               </span>
-              <span className="min-w-0">
-                <span className="block truncate font-display text-[19px] leading-tight font-medium tracking-[-0.03em]">
-                  {agent.name}
-                </span>
-                <span className="block truncate text-[13px] text-ink-soft">
-                  {busy ? <span className="text-teal">typing…</span> : thread ? (thread.title ?? UNTITLED) : agent.role}
-                </span>
+              <span className="font-display text-[19px] font-medium tracking-[-0.02em]">{agent.name}</span>
+            </span>
+            <span className="flex max-w-[52vw] items-center gap-1 text-[13px] text-ink-soft sm:max-w-[360px]">
+              <span className="truncate">
+                {busy ? "typing…" : thread ? (thread.title ?? UNTITLED) : "New chat"}
               </span>
-            </Link>
-            <button
-              type="button"
-              aria-label="Chats"
-              aria-expanded={listOpen}
-              onClick={() => setListOpen(true)}
-              className={cn(btn.icon, "lg:hidden")}
-            >
-              <ChatsCircle />
-            </button>
-            <div className="relative">
-              <button
-                type="button"
-                aria-label="More"
-                aria-expanded={menu !== "closed"}
-                onClick={() => setMenu((m) => (m === "closed" ? "open" : "closed"))}
-                className={btn.icon}
-              >
-                <DotsThree weight="bold" />
-              </button>
-              <AnimatePresence>
-                {menu !== "closed" && (
-                  <motion.div
-                    initial={reduce ? false : { opacity: 0, scale: 0.96, y: -4 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96, y: -4 }}
-                    transition={{ duration: 0.16 }}
-                    className="absolute right-0 top-12 w-56 origin-top-right rounded-2xl bg-plate p-1.5 shadow-[0_24px_60px_-24px_rgb(0_0_0/0.45)] ring-1 ring-line"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => void pick(null)}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium text-ink transition-colors hover:bg-ink/[0.06]"
-                    >
-                      <NotePencil />
-                      New chat
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!threadId}
-                      onClick={() => {
-                      if (menu !== "confirm") setMenu("confirm");
-                      else if (threadId) void remove(threadId);
-                    }}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium text-[#B0412C] transition-colors hover:bg-coral/10 disabled:opacity-40 dark:text-coral"
-                    >
-                      <Trash />
-                      {menu === "confirm" ? "Tap again to delete" : "Delete this chat"}
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-            <Link
-              href={`/call/${agent.id}`}
-              aria-label={`Call ${agent.name}`}
-              className="grid size-12 shrink-0 place-items-center rounded-full bg-teal text-[20px] text-[#0E0E10] transition-transform hover:scale-105"
-            >
-              <Phone weight="fill" />
-            </Link>
-          </div>
-        </header>
+              <CaretDown weight="bold" className="shrink-0 text-[11px]" />
+            </span>
+          </button>
+          <Link
+            href={`/call/${agent.id}`}
+            aria-label={`Call ${agent.name}`}
+            className="grid size-12 shrink-0 place-items-center rounded-full bg-teal text-[20px] text-[#0E0E10] transition-transform hover:scale-105"
+          >
+            <Phone weight="fill" />
+          </Link>
+        </div>
+      </header>
 
         {/* messages */}
-        <div
-          ref={scroller}
-          onScroll={(e) => {
-            const el = e.currentTarget;
-            stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-          }}
-          className="flex-1 overflow-y-auto overscroll-contain"
-          onClick={() => menu !== "closed" && setMenu("closed")}
-        >
-          <div className="mx-auto flex min-h-full max-w-2xl flex-col px-4 pb-4 pt-6 sm:px-6">
-            {switching ? (
-              <div className="m-auto flex gap-1.5" aria-label="Loading chat">
-                {[0, 1, 2].map((i) => (
-                  <span key={i} className="size-2 animate-pulse rounded-full bg-ink/25" style={{ animationDelay: `${i * 150}ms` }} />
-                ))}
-              </div>
-            ) : empty ? (
-              <Welcome agent={agent} onPick={(t) => { setDraft(t); input.current?.focus(); }} />
-            ) : (
-              <>
-                {hasMore && (
-                  <button
-                    type="button"
-                    onClick={loadEarlier}
-                    className="mx-auto mb-4 rounded-full bg-ink/[0.06] px-4 py-1.5 text-[13px] font-semibold text-ink-soft transition-colors hover:bg-ink/10"
-                  >
-                    Show earlier
-                  </button>
-                )}
-                <div className="mt-auto flex flex-col gap-1.5">
-                  {messages.map((m, i) => {
-                    const prev = messages[i - 1];
-                    const day = dayLabel(m.created_at, timezone, locale);
-                    const newDay = !prev || dayLabel(prev.created_at, timezone, locale) !== day;
-                    const grouped = !newDay && prev?.who === m.who;
-                    return (
-                      <Fragment key={m.id}>
-                        {newDay && (
-                          <p className="my-3 text-center text-[12px] font-semibold uppercase tracking-wider text-ink-soft/80">
-                            {day}
-                          </p>
-                        )}
-                        <Bubble agent={agent} message={m} grouped={grouped} timezone={timezone} locale={locale} />
-                      </Fragment>
-                    );
-                  })}
-                  <AnimatePresence>{busy && <Typing agent={agent} />}</AnimatePresence>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* composer */}
-        <div className="border-t border-line bg-page/90 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 backdrop-blur-xl">
-          <div className="mx-auto max-w-2xl px-3 sm:px-6">
-            <AnimatePresence>
-              {error && (
-                <motion.div
-                  initial={reduce ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="mb-2 flex items-center gap-2 rounded-2xl bg-coral/10 px-3.5 py-2.5 text-[14px] text-[#B0412C] dark:text-coral"
-                  role="alert"
+      <div
+        ref={scroller}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+        }}
+        className="flex-1 overflow-y-auto overscroll-contain"
+        onClick={() => menu !== "closed" && setMenu("closed")}
+      >
+        <div className="mx-auto flex min-h-full max-w-[720px] flex-col px-4 pb-4 pt-4 sm:px-6">
+          {switching ? (
+            <div className="m-auto flex gap-1.5" aria-label="Loading chat">
+              {[0, 1, 2].map((i) => (
+                <span key={i} className="size-2 animate-pulse rounded-full bg-ink/25" style={{ animationDelay: `${i * 150}ms` }} />
+              ))}
+            </div>
+          ) : empty ? (
+            <Welcome agent={agent} onPick={(t) => { setDraft(t); input.current?.focus(); }} />
+          ) : (
+            <>
+              {hasMore && (
+                <button
+                  type="button"
+                  onClick={loadEarlier}
+                  className="mx-auto mb-4 rounded-full bg-ink/[0.06] px-4 py-1.5 text-[13px] font-semibold text-ink-soft transition-colors hover:bg-ink/10"
                 >
-                  <WarningCircle weight="fill" className="shrink-0" />
-                  <span className="min-w-0 flex-1">{error.text}</span>
-                  {error.status === 402 ? (
-                    <Link href="/app/billing" className="shrink-0 font-semibold underline underline-offset-4">
-                      Top up
-                    </Link>
-                  ) : (
-                    error.retry && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDraft("");
-                          void send(error.retry);
-                        }}
-                        className="shrink-0 font-semibold underline underline-offset-4"
-                      >
-                        Try again
-                      </button>
-                    )
-                  )}
-                </motion.div>
+                  Show earlier
+                </button>
               )}
-            </AnimatePresence>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void send();
-              }}
-              className="flex items-end gap-2 rounded-[26px] calm-card p-1.5 pl-4 transition-shadow focus-within:ring-ink/30"
-            >
-              <label htmlFor="chat-input" className="sr-only">
-                Message {agent.name}
-              </label>
-              <textarea
-                id="chat-input"
-                ref={input}
-                rows={1}
-                value={draft}
-                maxLength={4000}
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia("(hover: hover)").matches) {
-                    e.preventDefault();
-                    void send();
-                  }
-                }}
-                placeholder={`Message ${agent.name}`}
-                className="max-h-40 min-h-9 flex-1 resize-none bg-transparent py-2 text-[16px] leading-snug text-ink outline-none placeholder:text-ink-soft/70"
-              />
-              <button
-                type="submit"
-                aria-label="Send"
-                disabled={busy || switching || !draft.trim()}
-                className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-[19px] text-page transition-[transform,opacity] duration-200 hover:scale-105 active:scale-95 disabled:pointer-events-none disabled:opacity-25"
-              >
-                <ArrowUp weight="bold" />
-              </button>
-            </form>
-            <p className="mt-2 text-center text-[12px] text-ink-soft/80">
-              {CREDIT_COSTS.chatRepliesPerCredit} replies per credit · {credits} credits left
-            </p>
-          </div>
+              <div className="flex flex-col gap-1.5">
+                {messages.map((m, i) => {
+                  const prev = messages[i - 1];
+                  const day = dayLabel(m.created_at, timezone, locale);
+                  const newDay = !prev || dayLabel(prev.created_at, timezone, locale) !== day;
+                  const grouped = !newDay && prev?.who === m.who;
+                  return (
+                    <Fragment key={m.id}>
+                      {newDay && (
+                        <p className="my-3 text-center text-[12px] font-semibold uppercase tracking-wider text-ink-soft/80">
+                          {day}
+                        </p>
+                      )}
+                      <Bubble agent={agent} message={m} grouped={grouped} timezone={timezone} locale={locale} />
+                    </Fragment>
+                  );
+                })}
+                <AnimatePresence>{busy && <Typing agent={agent} />}</AnimatePresence>
+              </div>
+            </>
+          )}
         </div>
       </div>
+
+
+      {/* composer: a floating pill, More on the left, send on the right */}
+      <div className="shrink-0 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-2">
+        <div className="mx-auto max-w-[720px] px-4 sm:px-6">
+            <AnimatePresence>
+            {error && (
+              <motion.div
+                initial={reduce ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="mb-2 flex items-center gap-2 rounded-2xl bg-coral/10 px-3.5 py-2.5 text-[14px] text-[#B0412C] dark:text-coral"
+                role="alert"
+              >
+                <WarningCircle weight="fill" className="shrink-0" />
+                <span className="min-w-0 flex-1">{error.text}</span>
+                {error.status === 402 ? (
+                  <Link href="/app/billing" className="shrink-0 font-semibold underline underline-offset-4">
+                    Top up
+                  </Link>
+                ) : (
+                  error.retry && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraft("");
+                        void send(error.retry);
+                      }}
+                      className="shrink-0 font-semibold underline underline-offset-4"
+                    >
+                      Try again
+                    </button>
+                  )
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void send();
+            }}
+            className="flex items-end gap-2 rounded-[28px] border border-ink/[0.06] bg-plate p-1.5 shadow-[0_6px_22px_rgb(18_18_18/0.08)] dark:border-white/[0.08] dark:shadow-none"
+          >
+            <button
+              type="button"
+              onClick={() => setMore(true)}
+              aria-label="More options"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-ink/[0.05] text-[18px] transition-colors hover:bg-ink/10"
+            >
+              <Plus weight="bold" />
+            </button>
+            <label htmlFor="chat-input" className="sr-only">
+              Message {agent.name}
+            </label>
+            <textarea
+              id="chat-input"
+              ref={input}
+              rows={1}
+              value={draft}
+              maxLength={4000}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia("(hover: hover)").matches) {
+                  e.preventDefault();
+                  void send();
+                }
+              }}
+              placeholder={`Message ${agent.name}`}
+              className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-[16px] leading-snug text-ink outline-none placeholder:text-ink-soft/70"
+            />
+            <button
+              type="submit"
+              aria-label="Send"
+              disabled={busy || switching || !draft.trim()}
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-[19px] text-page transition-[transform,opacity] duration-200 hover:scale-105 active:scale-95 disabled:pointer-events-none disabled:opacity-25"
+            >
+              <ArrowUp weight="bold" />
+            </button>
+          </form>
+          <p className="mt-2 text-center text-[12px] text-ink-soft/80">
+            {CREDIT_COSTS.chatRepliesPerCredit} replies per credit · {credits} credits left
+          </p>
+        </div>
+      </div>
+
+      {/* switch chat: every chat with this agent, a new one, and deleting this one */}
+      <Sheet open={listOpen} onClose={() => setListOpen(false)} title={`Chats with ${agent.name}`}>
+        <div className="-mx-2">{list}</div>
+        {threadId && (
+          <button
+            type="button"
+            onClick={() => {
+              if (menu !== "confirm") setMenu("confirm");
+              else void remove(threadId).then(() => setListOpen(false));
+            }}
+            className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-[#B0412C] transition-colors hover:bg-coral/10 dark:text-coral"
+          >
+            <Trash /> {menu === "confirm" ? "Tap again to delete this chat" : "Delete this chat"}
+          </button>
+        )}
+      </Sheet>
+      <MoreSheet agent={agent} open={more} onClose={() => setMore(false)} />
     </div>
   );
 }

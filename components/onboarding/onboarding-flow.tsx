@@ -128,7 +128,7 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
   return (
     <div className="calm flex min-h-dvh flex-col bg-page font-body text-ink lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
       <div className="flex min-h-dvh flex-col">
-        <header className="flex items-center gap-3 px-5 pt-[max(env(safe-area-inset-top),1rem)] sm:px-10">
+        <header className="flex items-center gap-3 px-5 pt-[calc(env(safe-area-inset-top)+20px)] sm:px-10 lg:pt-7">
           {index > 0 && step !== "ready" ? (
             <button type="button" onClick={() => go(STEPS[index - 1])} aria-label="Back" className={btn.icon}>
               <ArrowLeft />

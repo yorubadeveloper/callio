@@ -95,7 +95,7 @@ export function CallScreen({
     <div className="relative flex h-dvh flex-col overflow-hidden bg-[#0E0E10] text-[#F3F2EE]">
 
       {/* top bar */}
-      <header className="relative z-10 flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),1rem)]">
+      <header className="relative z-10 flex items-center justify-between px-4 pt-[calc(env(safe-area-inset-top)+20px)] lg:px-7 lg:pt-7">
         <Link
           href={home}
           aria-label={demo ? "Back to Callio" : "Back to your agents"}

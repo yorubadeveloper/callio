@@ -44,7 +44,7 @@ export default async function SignInPage({
 
   return (
     <div className="calm flex min-h-dvh flex-col bg-page font-body text-ink">
-      <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col px-4 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-[max(env(safe-area-inset-top),1rem)]">
+      <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col px-4 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-[calc(env(safe-area-inset-top)+20px)]">
         <Link href="/" className="self-start py-2 text-xl" aria-label="Callio home">
           <Wordmark />
         </Link>

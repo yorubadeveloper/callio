@@ -76,7 +76,7 @@ export function AppShell({
   return (
     <div className="calm min-h-dvh bg-page font-body text-ink">
       <header className={cn("sticky top-0 z-30 bg-page/85 backdrop-blur-md", !home && "max-lg:hidden")}>
-        <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-4 px-[clamp(16px,4vw,48px)] pb-3 pt-[max(env(safe-area-inset-top),1rem)] lg:py-5">
+        <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-4 px-[clamp(16px,4vw,48px)] pb-3 pt-[calc(env(safe-area-inset-top)+20px)] lg:py-5">
           {/* phone Home: the greeting stands in for the logo, as in the app */}
           {home && (
             <p className="font-display text-[24px] font-medium tracking-[-0.03em] lg:hidden" suppressHydrationWarning>
@@ -153,7 +153,7 @@ export function AppShell({
       <main
         className={cn(
           "mx-auto w-full max-w-[1180px] px-[clamp(16px,4vw,48px)] pb-[calc(env(safe-area-inset-bottom)+7.5rem)] pt-2 lg:pb-16 lg:pt-6",
-          !home && "max-lg:pt-[max(env(safe-area-inset-top),1.5rem)]",
+          !home && "max-lg:pt-[calc(env(safe-area-inset-top)+24px)]",
         )}
       >
         {children}
