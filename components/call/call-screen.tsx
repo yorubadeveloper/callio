@@ -42,9 +42,12 @@ export function CallScreen({
   demo = false,
   incoming = false,
   note,
+  replyHref,
   onStart,
 }: {
   agent: AgentProfile;
+  /** With a note: where "Reply" goes (a chat with the agent), so a note never drops them into a call unasked. */
+  replyHref?: string;
   engine: CallEngine;
   credits: number;
   /** The agent's own note they tapped to get here, shown above the call button. */
@@ -160,6 +163,7 @@ export function CallScreen({
           ) : (
             <StartCall
               note={status === "idle" ? note : undefined}
+              replyHref={status === "idle" && note ? replyHref : undefined}
               agentName={agent.name}
               credits={credits}
               error={snap.error}
@@ -412,6 +416,7 @@ function IncomingCall({ agentName, onAnswer }: { agentName: string; onAnswer: ()
 
 function StartCall({
   note,
+  replyHref,
   agentName,
   credits,
   error,
@@ -419,6 +424,7 @@ function StartCall({
   onStart,
 }: {
   note?: string;
+  replyHref?: string;
   agentName: string;
   credits: number;
   error?: string;
@@ -445,8 +451,17 @@ function StartCall({
         disabled={empty}
         className="flex w-full items-center justify-center gap-3 rounded-full bg-teal py-4 text-[17px] font-semibold text-[#0E0E10] shadow-[0_12px_40px_-10px_#64B2AF] transition-transform active:scale-[0.98] disabled:opacity-40"
       >
-        <Phone weight="fill" className="text-[22px]" /> {demo ? `Hear a call with ${agentName}` : `Call ${agentName}`}
+        <Phone weight="fill" className="text-[22px]" />{" "}
+        {demo ? `Hear a call with ${agentName}` : note ? `Call ${agentName} about it` : `Call ${agentName}`}
       </button>
+      {replyHref && (
+        <Link
+          href={replyHref}
+          className="flex w-full items-center justify-center rounded-full bg-white/12 py-4 text-[17px] font-semibold text-white transition-colors hover:bg-white/20"
+        >
+          Reply in chat
+        </Link>
+      )}
       <p className="text-center text-[13px] text-white/50">
         {demo ? (
           "Turn your sound on. A 30-second sample call, no microphone needed."

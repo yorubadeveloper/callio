@@ -1,6 +1,7 @@
 import "server-only";
 import { personalize, type PersonalAgent } from "@/lib/agents/personalize";
-import { clockTime, dayLabel, duration, soon } from "@/lib/format";
+import { clockTime, dayLabel, duration, soon, when } from "@/lib/format";
+import { notificationHref } from "@/lib/notification-href";
 import type { AppNotification, Call, ChatThread, Schedule, Task, User, UserAgent } from "@/lib/types";
 import { userBackend } from "./backend";
 
@@ -8,11 +9,15 @@ import { userBackend } from "./backend";
 
 export interface RecentItem {
   key: string;
+  /** A notification behind the row: marked read when it's opened. */
+  noteId?: string;
+  /** No page to open (a recap or reminder): the full text opens in a sheet. */
+  sheet?: { title: string; body: string; when?: string };
   agentId: string | null;
   title: string;
   sub: string;
   at: string;
-  href: string;
+  href: string | null;
   /** Calls with the person get a call-back button. */
   callBack?: boolean;
 }
@@ -83,18 +88,21 @@ export async function loadRecents(user: User, opts: { calls?: number; tasks?: nu
     })),
     // Alerts and the agents' own notes; call recaps and task updates are already above.
     ...notifications
-      .filter((n) => n.kind === "alert" || n.kind === "nudge" || n.kind === "reminder")
+      .filter((n) => n.kind === "alert" || n.kind === "nudge" || n.kind === "reminder" || (n.kind === "recap" && !!n.url))
       .map((n) => ({
         key: `note-${n.id}`,
         // A watch or site that fires again and again is one row: "Website monitor: back to normal" and
         // "Website monitor: something's wrong" share "Website monitor".
-        group: n.kind === "alert" ? `alert:${n.title.split(":")[0].trim()}` : `note:${n.title}`,
+        group: n.kind === "alert" ? `alert:${n.title.split(":")[0].trim()}` : `note:${n.title}:${n.body}`,
         label: n.title.includes(":") ? n.title.slice(n.title.indexOf(":") + 1).trim() : null,
-        agentId: null,
         title: short(n.title, 48),
         sub: `${n.kind === "alert" ? "Alert" : n.kind === "reminder" ? "Reminder" : "Note"} · ${short(n.body, 48)}`,
         at: n.created_at,
-        href: "/app/upcoming#recent",
+        noteId: n.id,
+        // Agents' notes link to their call or chat: that's whose face goes on the row.
+        agentId: n.url?.match(/^\/(?:call|chat)\/([0-9a-f-]{36})/)?.[1] ?? null,
+        href: notificationHref(n),
+        sheet: notificationHref(n) ? undefined : { title: n.title, body: n.body, when: when(n.created_at, user.timezone, user.locale) },
       })),
   ].sort((a, b) => b.at.localeCompare(a.at));
 

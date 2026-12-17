@@ -21,6 +21,8 @@ import type { PersonalAgent } from "@/lib/agents/personalize";
 import { api } from "@/lib/api";
 import { clockTime, dayLabel, when } from "@/lib/format";
 import type { AppNotification, Schedule } from "@/lib/types";
+import { notificationHref } from "@/lib/notification-href";
+import { NoteLink } from "./note-link";
 import { NotificationSetup } from "./notification-setup";
 import { btn, PageTitle } from "./ui";
 import { Spinner } from "@/components/brand/logo-loader";
@@ -119,7 +121,12 @@ export function UpcomingView({
         ) : (
           <ul className="mt-3 divide-y divide-line overflow-hidden rounded-[28px] calm-card">
             {recent.map((n) => (
-              <li key={n.id} className="flex items-start gap-3 px-4 py-3.5 sm:px-5">
+              <li key={n.id}>
+                <NoteLink
+                  href={notificationHref(n)}
+                  noteId={n.id}
+                  className="flex w-full items-start gap-3 px-4 py-3.5 transition-colors hover:bg-ink/[0.03] sm:px-5"
+                >
                 <span
                   className={cn(
                     "mt-0.5 grid size-9 shrink-0 place-items-center rounded-full text-[17px]",
@@ -159,6 +166,7 @@ export function UpcomingView({
                 <span className="hidden shrink-0 text-[12px] text-ink-soft sm:block">
                   {when(n.created_at, timezone, locale)}
                 </span>
+                </NoteLink>
               </li>
             ))}
           </ul>

@@ -3,6 +3,7 @@ import { AgentAvatar } from "@/components/agent/agent-avatar";
 import type { PersonalAgent } from "@/lib/agents/personalize";
 import type { ComingUpItem, RecentItem } from "@/lib/server/recents";
 import { cn } from "@/lib/utils";
+import { NoteLink } from "./note-link";
 
 const PHONE =
   "M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z";
@@ -37,10 +38,15 @@ export function RecentRows({
                 </span>
               )}
             </span>
-            <Link href={it.href} className="min-w-0 flex-1 after:absolute after:inset-0">
+            <NoteLink
+              href={it.href}
+              noteId={it.noteId}
+              sheet={it.sheet}
+              className="min-w-0 flex-1 after:absolute after:inset-0"
+            >
               <b className="block truncate text-[15.5px] font-semibold">{it.title}</b>
               <span className="block truncate text-[13.5px] text-ink-soft">{it.sub}</span>
-            </Link>
+            </NoteLink>
             <span className="shrink-0 text-[13px] text-ink-soft">{it.time}</span>
             {it.callBack && a && (
               <Link

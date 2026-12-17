@@ -137,6 +137,8 @@ export interface AppNotification {
   body: string;
   created_at: string;
   read: boolean;
+  /** Where tapping it goes (the same path as its push); null for recaps and reminders, whose text is all there is. */
+  url?: string | null;
 }
 
 export interface TaskStep {

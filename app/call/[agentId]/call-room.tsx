@@ -40,6 +40,7 @@ export function CallRoom({
       demo={demo}
       incoming={Boolean(purpose)}
       note={nudge?.text}
+      replyHref={nudge ? `/chat/${agent.id}?t=new` : undefined}
       onStart={demo ? undefined : () => startCall({ agentId: agent.id, name: agent.name, engine })}
     />
   );
