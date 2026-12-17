@@ -13,7 +13,7 @@ import { btn } from "./btn";
 export { btn };
 
 export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <section className={cn("rounded-[28px] bg-plate p-5 ring-1 ring-line sm:p-6", className)}>{children}</section>;
+  return <section className={cn("calm-card rounded-[28px] p-5 sm:p-6", className)}>{children}</section>;
 }
 
 export function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
@@ -25,16 +25,40 @@ export function SectionTitle({ children, action }: { children: React.ReactNode; 
   );
 }
 
-export function PageTitle({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
+/** A page's title. Pages one level down (under You, Recents or Agents) get a round back button to where they live. */
+export function PageTitle({
+  title,
+  subtitle,
+  action,
+  back,
+}: {
+  title: string;
+  subtitle?: string;
+  action?: React.ReactNode;
+  back?: { href: string; label: string };
+}) {
   return (
-    <header className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
-      <div>
-        <h1 className="font-display text-[clamp(2rem,6vw,2.75rem)] leading-[1.02] font-medium tracking-[-0.04em] text-ink">
-          {title}
-        </h1>
-        {subtitle && <p className="mt-2 text-[15px] text-ink-soft sm:text-base">{subtitle}</p>}
+    <header className="mb-6 sm:mb-8">
+      {back && (
+        <a
+          href={back.href}
+          aria-label={`Back to ${back.label}`}
+          className="mb-4 grid size-11 place-items-center rounded-full bg-plate text-ink shadow-[0_2px_10px_rgb(18_18_18/0.06)] transition-colors hover:bg-ink/[0.04]"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="m15 5-7 7 7 7" />
+          </svg>
+        </a>
+      )}
+      <div className="flex items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="font-display text-[clamp(2rem,6vw,2.6rem)] leading-[1.02] font-medium tracking-[-0.035em] text-ink">
+            {title}
+          </h1>
+          {subtitle && <p className="mt-2 text-[15px] text-ink-soft sm:text-base">{subtitle}</p>}
+        </div>
+        {action}
       </div>
-      {action}
     </header>
   );
 }

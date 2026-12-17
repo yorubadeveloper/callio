@@ -50,7 +50,7 @@ export function MorningCallCard({
   ].filter(Boolean) as string[];
 
   return (
-    <section className="relative overflow-hidden rounded-[30px] bg-plate ring-1 ring-line">
+    <section className="relative overflow-hidden rounded-[30px] calm-card">
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <span className="absolute -right-10 -top-16 size-56 rounded-full bg-amber/45 blur-3xl dark:bg-amber/25" />
         <span className="absolute -bottom-20 right-24 size-48 rounded-full bg-coral/30 blur-3xl dark:bg-coral/20" />

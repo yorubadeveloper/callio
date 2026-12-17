@@ -26,7 +26,11 @@ export default async function CallDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <article className="mx-auto max-w-2xl">
-      <Link href="/app/calls" className={cn(btn.icon, "-ml-2")} aria-label="All calls">
+      <Link
+        href="/app/recents"
+        aria-label="Back to Recents"
+        className="grid size-11 place-items-center rounded-full bg-plate text-[18px] shadow-[0_2px_10px_rgb(18_18_18/0.06)]"
+      >
         <ArrowLeft />
       </Link>
       <header className="mt-2 flex items-center gap-4">
@@ -49,7 +53,7 @@ export default async function CallDetailPage({ params }: { params: Promise<{ id:
         </div>
       </header>
       {c.summary && (
-        <p className="mt-6 rounded-[24px] bg-plate p-5 text-[16px] leading-relaxed ring-1 ring-line">{c.summary}</p>
+        <p className="mt-6 rounded-[24px] calm-card p-5 text-[16px] leading-relaxed">{c.summary}</p>
       )}
       <h2 className="mt-8 text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Transcript</h2>
       {c.transcript?.length ? (
@@ -62,7 +66,7 @@ export default async function CallDetailPage({ params }: { params: Promise<{ id:
               <p
                 className={cn(
                   "max-w-[85%] rounded-[20px] px-4 py-2.5 text-[15px] leading-snug",
-                  l.who === "you" ? "rounded-br-md bg-ink text-page" : "rounded-bl-md bg-plate ring-1 ring-line",
+                  l.who === "you" ? "rounded-br-md bg-ink text-page" : "rounded-bl-md calm-card",
                 )}
               >
                 {l.text}

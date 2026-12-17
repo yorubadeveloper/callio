@@ -67,15 +67,16 @@ export function UpcomingView({
   return (
     <>
       <PageTitle
-        title="Upcoming"
-        subtitle="Calls and reminders your agents lined up. Ask any agent to add, move or cancel one."
+        title="Coming up"
+        subtitle="Ask any agent to add or move one. Cancel here."
+        back={{ href: "/app/recents", label: "Recents" }}
       />
       <NotificationSetup compact />
 
       <section className="mt-6">
         <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Coming up</h2>
         {schedules.length === 0 ? (
-          <div className="mt-3 rounded-[28px] bg-plate p-6 ring-1 ring-line">
+          <div className="mt-3 rounded-[28px] calm-card p-6">
             <span className="grid size-12 place-items-center rounded-2xl bg-amber/30 text-[24px]">
               <CalendarDots weight="fill" />
             </span>
@@ -89,7 +90,7 @@ export function UpcomingView({
             {[...groups].map(([label, items]) => (
               <div key={label}>
                 <p className="mb-2 px-1 text-[15px] font-semibold">{label}</p>
-                <ul className="divide-y divide-line overflow-hidden rounded-[28px] bg-plate ring-1 ring-line">
+                <ul className="divide-y divide-line overflow-hidden rounded-[28px] calm-card">
                   <AnimatePresence initial={false}>
                     {items.map((s) => (
                       <ScheduleRow
@@ -112,11 +113,11 @@ export function UpcomingView({
       <section id="recent" className="mt-10 scroll-mt-24">
         <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Recent</h2>
         {notifications.length === 0 ? (
-          <p className="mt-3 rounded-[28px] bg-plate p-5 text-[15px] text-ink-soft ring-1 ring-line">
+          <p className="mt-3 rounded-[28px] calm-card p-5 text-[15px] text-ink-soft">
             Reminders, call recaps and task updates show up here.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-line overflow-hidden rounded-[28px] bg-plate ring-1 ring-line">
+          <ul className="mt-3 divide-y divide-line overflow-hidden rounded-[28px] calm-card">
             {recent.map((n) => (
               <li key={n.id} className="flex items-start gap-3 px-4 py-3.5 sm:px-5">
                 <span

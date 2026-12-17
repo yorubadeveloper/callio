@@ -93,7 +93,7 @@ export function Sources({
           </AnimatePresence>
         </ul>
       )}
-      <ul className="mt-3 divide-y divide-line overflow-hidden rounded-[24px] bg-plate ring-1 ring-line">
+      <ul className="mt-3 divide-y divide-line overflow-hidden rounded-[24px] calm-card">
         {addable.map((kind) => {
           const k = KIND[kind];
           return (
@@ -179,7 +179,7 @@ function ConnectorCard({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98 }}
-      className="rounded-[24px] bg-plate p-5 ring-1 ring-line"
+      className="rounded-[24px] calm-card p-5"
     >
       <div className="flex items-start gap-3">
         <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl text-[22px]", k.tint)}>

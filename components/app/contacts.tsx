@@ -62,8 +62,9 @@ export function ContactsView({
   return (
     <>
       <PageTitle
-        title="Contacts"
+        title="Your phone and contacts"
         subtitle="Your agent can phone the people here with a message from you, then tell you what they said."
+        back={{ href: "/app/you", label: "You" }}
         action={
           contacts.length > 0 ? (
             <button type="button" onClick={() => setAdding(true)} className={cn(btn.primary, "shrink-0 px-5")}>
@@ -93,7 +94,7 @@ export function ContactsView({
       <section className="mt-8">
         <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">People your agent can call</h2>
         {contacts.length === 0 ? (
-          <div className="mt-3 rounded-[28px] bg-plate p-6 text-center ring-1 ring-line">
+          <div className="mt-3 rounded-[28px] calm-card p-6 text-center">
             <span className="mx-auto grid size-14 place-items-center rounded-[20px] bg-coral/30 text-[26px]">
               <UserPlus weight="fill" />
             </span>
@@ -192,7 +193,7 @@ function YourPhone({ phone }: { phone: PhoneSettings }) {
   };
 
   return (
-    <section className="relative overflow-hidden rounded-[30px] bg-plate ring-1 ring-line">
+    <section className="relative overflow-hidden rounded-[30px] calm-card">
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <span className="absolute -right-12 -top-16 size-56 rounded-full bg-teal/40 blur-3xl dark:bg-teal/20" />
         <span className="absolute -bottom-24 right-28 size-48 rounded-full bg-peri/35 blur-3xl dark:bg-peri/20" />
@@ -347,7 +348,7 @@ function ContactCard({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98 }}
-      className="flex flex-col rounded-[24px] bg-plate p-5 ring-1 ring-line"
+      className="flex flex-col rounded-[24px] calm-card p-5"
     >
       <div className="flex items-start gap-3">
         <span

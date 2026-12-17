@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AgentProfileView } from "@/components/app/agent-profile";
+import { tintFor } from "@/components/app/calm-tokens";
 import { currentUser, userBackend } from "@/lib/server/backend";
 import type { Memory, Schedule, UserAgent } from "@/lib/types";
 
@@ -21,10 +22,11 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
     <AgentProfileView
       agent={agent}
       memories={memories}
-      schedules={schedules.filter((s) => s.agent_id === id)}
+      schedules={schedules.filter((s) => s.agent_id === id && s.status === "pending").sort((x, y) => x.when.localeCompare(y.when))}
       plan={user.plan}
       timezone={user.timezone}
       locale={user.locale}
+      tint={tintFor(agents.indexOf(agent))}
     />
   );
 }

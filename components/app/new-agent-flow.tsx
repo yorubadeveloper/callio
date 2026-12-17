@@ -66,7 +66,7 @@ export function NewAgentFlow({ initialTemplate }: { initialTemplate?: string }) 
                 <button
                   type="button"
                   onClick={() => setDraft(draftFromTemplate(a.name))}
-                  className="flex h-full w-full items-start gap-4 rounded-[24px] bg-plate p-4 text-left ring-1 ring-line transition-all hover:-translate-y-0.5 hover:ring-ink/25"
+                  className="flex h-full w-full items-start gap-4 rounded-[24px] calm-card p-4 text-left transition-all hover:-translate-y-0.5 hover:ring-ink/25"
                 >
                   <span className="size-14 shrink-0 overflow-hidden rounded-full">
                     <AgentFace agent={a} className="size-full" />
@@ -120,7 +120,7 @@ export function NewAgentFlow({ initialTemplate }: { initialTemplate?: string }) 
             </div>
           </div>
           <aside className="hidden lg:block">
-            <div className="sticky top-10 flex flex-col items-center rounded-[32px] bg-plate p-8 text-center ring-1 ring-line">
+            <div className="sticky top-10 flex flex-col items-center rounded-[32px] calm-card p-8 text-center">
               <AgentPreview draft={draft} />
               <p className="mt-5 font-display text-[32px] leading-none font-medium tracking-[-0.04em]">
                 {draft.name || agentProfile(draft.template)!.name}

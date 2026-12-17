@@ -27,7 +27,7 @@ export function PageSkeleton({ variant }: { variant: "agents" | "agent" | "list"
           <Title action />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="overflow-hidden rounded-[30px] bg-plate ring-1 ring-line">
+              <div key={i} className="overflow-hidden rounded-[30px] calm-card">
                 <Block className="h-24 rounded-none" />
                 <Block className="-mt-12 ml-5 size-24 rounded-full ring-4 ring-plate" />
                 <div className="space-y-2 p-5">
@@ -64,7 +64,7 @@ export function PageSkeleton({ variant }: { variant: "agents" | "agent" | "list"
       {variant === "list" && (
         <>
           <Title />
-          <div className="divide-y divide-line overflow-hidden rounded-[28px] bg-plate ring-1 ring-line">
+          <div className="divide-y divide-line overflow-hidden rounded-[28px] calm-card">
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <div key={i} className="flex items-center gap-4 p-4">
                 <Block className="size-11 shrink-0 rounded-full" />
@@ -91,7 +91,7 @@ export function PageSkeleton({ variant }: { variant: "agents" | "agent" | "list"
         <>
           <Title />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <div className="space-y-4 rounded-[28px] bg-plate p-5 ring-1 ring-line sm:p-6">
+            <div className="space-y-4 rounded-[28px] calm-card p-5 sm:p-6">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="space-y-2">
                   <Block className="h-4 w-28 rounded-full" />

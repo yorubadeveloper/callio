@@ -129,7 +129,7 @@ export function NotificationSetup({ compact = false }: { compact?: boolean }) {
     <div
       className={cn(
         compact ? "rounded-[24px] p-4" : "rounded-[28px] p-5",
-        on ? "bg-plate ring-1 ring-line" : "bg-amber/25",
+        on ? "calm-card" : "bg-amber/25",
       )}
     >
       <div className={cn("flex items-start", compact ? "gap-3" : "gap-4")}>

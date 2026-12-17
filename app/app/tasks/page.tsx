@@ -11,7 +11,8 @@ import type { Task, UserAgent } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Tasks" };
 
-export default async function TasksPage() {
+export default async function TasksPage({ searchParams }: { searchParams: Promise<{ agent?: string }> }) {
+  const { agent } = await searchParams;
   const user = (await currentUser())!;
   const call = await userBackend();
   const [tasks, agents] = await Promise.all([call<Task[]>("/v1/tasks?limit=20"), call<UserAgent[]>("/v1/agents")]);
@@ -20,12 +21,12 @@ export default async function TasksPage() {
 
   return (
     <>
-      <PageTitle title="Tasks" subtitle="Things your agents do for you on the web." />
-      <NewTask agents={people} plan={user.plan} credits={user.credits.total} />
+      <PageTitle title="Web tasks" subtitle="Your agent uses a browser and asks before anything that commits you." back={{ href: "/app/recents", label: "Recents" }} />
+      <NewTask agents={people} plan={user.plan} credits={user.credits.total} agentId={agent} />
       {tasks.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-3 font-display text-[22px] font-medium tracking-[-0.03em]">Recent</h2>
-          <ul className="divide-y divide-line overflow-hidden rounded-[28px] bg-plate ring-1 ring-line">
+          <ul className="divide-y divide-line overflow-hidden rounded-[28px] calm-card">
             {tasks.map((t) => {
               const a = byId.get(t.agent_id);
               return (

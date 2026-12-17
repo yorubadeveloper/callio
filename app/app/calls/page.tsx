@@ -28,9 +28,9 @@ export default async function CallsPage() {
 
   return (
     <>
-      <PageTitle title="Calls" subtitle="Every conversation, with a summary of what happened." />
+      <PageTitle title="Calls" back={{ href: "/app/recents", label: "Recents" }} />
       {calls.length === 0 && (
-        <p className="rounded-[28px] bg-plate p-6 text-[15px] text-ink-soft ring-1 ring-line">
+        <p className="rounded-[28px] calm-card p-6 text-[15px] text-ink-soft">
           No calls yet. Pick an agent on the home screen and say hello.
         </p>
       )}
@@ -38,7 +38,7 @@ export default async function CallsPage() {
         {[...groups.entries()].map(([label, items]) => (
           <section key={label}>
             <h2 className="mb-2 text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{label}</h2>
-            <ul className="divide-y divide-line overflow-hidden rounded-[28px] bg-plate ring-1 ring-line">
+            <ul className="divide-y divide-line overflow-hidden rounded-[28px] calm-card">
               {items.map((c) => {
                 const a = byId.get(c.agent_id);
                 return (

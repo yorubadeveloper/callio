@@ -3,26 +3,27 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
 import { ChatCircleDots, LockSimple, Phone, Plus, Trash } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { AgentAvatar } from "@/components/agent/agent-avatar";
 import { AgentLately } from "@/components/agent/agent-lately";
 import { agentProfile } from "@/lib/agents/catalog";
-import { personalize } from "@/lib/agents/personalize";
+import { personalize, PERSONALITIES } from "@/lib/agents/personalize";
 import { planAllows, SKILLS, type Skill } from "@/lib/agents/skills";
 import { api, ApiError } from "@/lib/api";
 import { when } from "@/lib/format";
 import { plan as planById, type PlanId } from "@/lib/pricing";
 import type { Memory, Schedule, UserAgent } from "@/lib/types";
 import { AgentEditor, type AgentDraft } from "./agent-editor";
-import { btn, inputClass, Segmented } from "./ui";
+import { btn, inputClass, Sheet } from "./ui";
 import { HearVoice } from "./voice-preview";
 import { UpgradeSheet } from "./upgrade";
 import { Spinner } from "@/components/brand/logo-loader";
 
-type Tab = "skills" | "memory" | "customize";
+const ROW =
+  "flex min-h-[52px] w-full items-center gap-3 border-b border-line px-4 text-left text-[16px] transition-colors last:border-b-0 hover:bg-ink/[0.03]";
 
+/** One agent: Call and Message up top, then what's coming up, its settings as rows, what it knows and can do. */
 export function AgentProfileView({
   agent: initial,
   memories: initialMemories,
@@ -30,6 +31,7 @@ export function AgentProfileView({
   plan,
   timezone,
   locale,
+  tint = "bg-tint-teal",
 }: {
   agent: UserAgent;
   memories: Memory[];
@@ -37,134 +39,138 @@ export function AgentProfileView({
   plan: PlanId;
   timezone: string;
   locale: string;
+  /** The agent's card colour, the same as on Home and Agents. */
+  tint?: string;
 }) {
   const router = useRouter();
   const [agent, setAgent] = useState(initial);
-  const [tab, setTab] = useState<Tab>("skills");
   const [memories, setMemories] = useState(initialMemories);
+  const [sheet, setSheet] = useState<"edit" | "memory" | "skills" | "delete" | null>(null);
   const a = personalize(agent);
   const base = agentProfile(agent.template)!;
+  const personality = agent.personality ? PERSONALITIES[agent.personality].label : "As made";
+  const skills = SKILLS.filter((s) => s.status !== "soon").length;
+  const close = () => setSheet(null);
 
   return (
-    <div>
-      {/* hero */}
-      <section className="relative -mx-4 overflow-hidden px-4 pb-8 pt-4 sm:mx-0 sm:rounded-[32px] sm:bg-plate sm:p-8 sm:ring-1 sm:ring-line">
-        <div aria-hidden className="pointer-events-none absolute inset-0 hidden sm:block">
-          <div
-            className="absolute -left-20 -top-24 size-80 rounded-full opacity-30 blur-[80px]"
-            style={{ background: a.face.skin }}
-          />
-          <div
-            className="absolute -bottom-24 right-0 size-72 rounded-full opacity-30 blur-[80px]"
-            style={{ background: a.face.tile }}
-          />
-        </div>
-        <div className="relative flex flex-col items-center text-center sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8 sm:gap-y-6 sm:text-left lg:flex-nowrap">
-          <motion.span
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 220, damping: 18 }}
-            className="size-36 shrink-0 overflow-hidden rounded-full shadow-[0_24px_60px_-28px_rgb(0_0_0/0.6)] ring-4 ring-page sm:size-40 sm:ring-plate"
+    <div className="mx-auto max-w-[640px]">
+      <Link
+        href="/app/agents"
+        aria-label="Back to Agents"
+        className="grid size-12 place-items-center rounded-full bg-plate shadow-[0_2px_10px_rgb(18_18_18/0.06)]"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="m15 5-7 7 7 7" />
+        </svg>
+      </Link>
+
+      <section className={cn("mt-3 flex flex-col items-center gap-2 rounded-[30px] px-4 pb-[18px] pt-[22px] text-center", tint)}>
+        <span className="size-24 overflow-hidden rounded-full">
+          <AgentAvatar agent={a} halo={false} className="size-full" />
+        </span>
+        <h1 className="mt-1.5 font-display text-[32px] leading-tight font-medium tracking-[-0.035em]">{a.name}</h1>
+        <p className="text-[15px] text-ink-mid">
+          {a.role} · {personality.toLowerCase()} · {a.persona.voice} voice
+        </p>
+        {agent.name !== base.name && <p className="text-[13px] text-ink-mid">Started as {base.name}</p>}
+        <AgentLately agentId={agent.id} name={a.name} />
+        <div className="mt-1.5 flex flex-wrap justify-center gap-2">
+          <Link
+            href={`/call/${agent.id}`}
+            className="flex h-11 items-center gap-2 rounded-full bg-teal px-5 text-[15px] font-bold text-[#0E0E10]"
           >
-            <AgentAvatar agent={a} halo={false} className="size-full" />
-          </motion.span>
-          <div className="mt-5 min-w-0 flex-1 sm:mt-0">
-            <h1 className="font-display text-[clamp(2.4rem,8vw,3.25rem)] leading-none font-medium tracking-[-0.045em]">
-              {a.name}
-            </h1>
-            <p className="mt-2 text-[16px] text-ink-soft">
-              {a.role} · {a.persona.voice} voice
-            </p>
-            {agent.name !== base.name && <p className="mt-1 text-[13px] text-ink-soft/80">Started as {base.name}</p>}
-            <AgentLately agentId={agent.id} name={a.name} />
-          </div>
-          <div className="mt-6 flex w-full gap-2 sm:mt-0 lg:w-auto">
-            <HearVoice
-              voice={a.persona.voice}
-              name={a.name}
-              className="h-12 px-5 max-[380px]:w-12 max-[380px]:px-0"
-              labelClassName="max-[380px]:sr-only"
-            />
-            <Link
-              href={`/chat/${agent.id}`}
-              aria-label={`Message ${a.name}`}
-              title={`Message ${a.name}`}
-              className={cn(btn.soft, "w-12 shrink-0 px-0 text-[20px]")}
-            >
-              <ChatCircleDots weight="fill" />
-            </Link>
-            <Link href={`/call/${agent.id}`} className={cn(btn.call, "min-w-0 flex-1 whitespace-nowrap lg:flex-none lg:px-8")}>
-              <Phone weight="fill" className="shrink-0" /> <span className="truncate">Call {a.name}</span>
-            </Link>
-          </div>
+            <Phone weight="fill" /> Call
+          </Link>
+          <Link href={`/chat/${agent.id}`} className="flex h-11 items-center gap-2 rounded-full bg-plate/80 px-[18px] text-[15px] font-semibold">
+            <ChatCircleDots weight="fill" /> Message
+          </Link>
+          <HearVoice voice={a.persona.voice} name={a.name} className="h-11 bg-plate/80 px-4" />
         </div>
       </section>
 
-      <div className="mt-6 sm:mt-8 sm:max-w-md">
-        <Segmented<Tab>
-          label="Sections"
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: "skills", label: "What I do" },
-            { value: "memory", label: "Memory" },
-            { value: "customize", label: "Customize" },
-          ]}
-        />
+      {schedules.length > 0 && (
+        <section className="mt-3 flex flex-col gap-2 rounded-[24px] bg-tint-amber px-5 py-4">
+          <span className="calm-label text-on-amber">Coming up</span>
+          {schedules.slice(0, 3).map((s) => (
+            <div key={s.id} className="flex justify-between gap-4 text-[15px]">
+              <b className="min-w-0 truncate font-semibold">{s.briefing ? "Morning call" : s.text}</b>
+              <span className="shrink-0">{when(s.when, timezone, locale)}</span>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <div className="calm-card mt-3 overflow-hidden rounded-[24px]">
+        {[
+          ["Name", a.name],
+          ["Personality", personality],
+          ["Voice", a.persona.voice],
+          ["Look", "Change"],
+          ["Instructions", agent.instructions || "None"],
+        ].map(([label, value]) => (
+          <button key={label} type="button" onClick={() => setSheet("edit")} className={ROW}>
+            {label}
+            <span className="ml-auto max-w-[55%] truncate text-[14.5px] text-ink-soft">{value}</span>
+          </button>
+        ))}
       </div>
 
-      <div className="mt-6">
-        {tab === "skills" && (
-          <Skills
-            plan={plan}
-            agentName={a.name}
-            focus={a.persona.focus}
-            schedules={schedules}
-            timezone={timezone}
-            locale={locale}
-          />
-        )}
-        {tab === "memory" && (
-          <AgentMemory agentId={agent.id} agentName={a.name} memories={memories} onChange={setMemories} />
-        )}
-        {tab === "customize" && (
-          <Customize
-            agent={agent}
-            onSaved={(next) => {
-              setAgent(next);
-              router.refresh();
-            }}
-          />
-        )}
+      <div className="calm-card mt-3 overflow-hidden rounded-[24px]">
+        <button type="button" onClick={() => setSheet("memory")} className={ROW}>
+          What {a.name} knows
+          <span className="ml-auto text-[14.5px] text-ink-soft">
+            {memories.length} {memories.length === 1 ? "thing" : "things"}
+          </span>
+        </button>
+        <button type="button" onClick={() => setSheet("skills")} className={ROW}>
+          What you can ask
+          <span className="ml-auto text-[14.5px] text-ink-soft">{skills} things</span>
+        </button>
       </div>
+
+      <div className="mt-4 flex justify-center">
+        <button
+          type="button"
+          onClick={() => setSheet("delete")}
+          className="h-11 px-4 text-[15px] font-semibold text-[#B0412C] dark:text-coral"
+        >
+          Delete {a.name}
+        </button>
+      </div>
+
+      <Sheet open={sheet === "edit"} onClose={close} title={`Change ${a.name}`} wide>
+        <Customize
+          agent={agent}
+          onSaved={(next) => {
+            setAgent(next);
+            close();
+            router.refresh();
+          }}
+        />
+      </Sheet>
+      <Sheet open={sheet === "memory"} onClose={close} title={`What ${a.name} knows`} wide>
+        <AgentMemory agentId={agent.id} agentName={a.name} memories={memories} onChange={setMemories} />
+      </Sheet>
+      <Sheet open={sheet === "skills"} onClose={close} title="What you can ask" wide>
+        <Skills plan={plan} focus={a.persona.focus} />
+      </Sheet>
+      <Sheet open={sheet === "delete"} onClose={close} title={`Delete ${a.name}?`}>
+        <DeleteAgent agent={agent} name={a.name} onCancel={close} />
+      </Sheet>
     </div>
   );
 }
 
-function Skills({
-  plan,
-  agentName,
-  focus,
-  schedules,
-  timezone,
-  locale,
-}: {
-  plan: PlanId;
-  agentName: string;
-  focus: string[];
-  schedules: Schedule[];
-  timezone: string;
-  locale: string;
-}) {
+function Skills({ plan, focus }: { plan: PlanId; focus: string[] }) {
   const [locked, setLocked] = useState<Skill | null>(null);
   const ordered = [...SKILLS].sort((x, y) => Number(focus.includes(y.id)) - Number(focus.includes(x.id)));
   const ready = ordered.filter((s) => s.status !== "soon");
   const soon = ordered.filter((s) => s.status === "soon");
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div>
       <div>
-        <ul className="divide-y divide-line overflow-hidden rounded-[24px] bg-plate ring-1 ring-line">
+        <ul className="divide-y divide-line overflow-hidden rounded-[24px] calm-card">
           {ready.map((s) => {
             const allowed = planAllows(plan, s.minPlan);
             return (
@@ -204,26 +210,6 @@ function Skills({
           </p>
         )}
       </div>
-      <aside className="self-start rounded-[24px] bg-plate p-5 ring-1 ring-line">
-        <p className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Coming up with {agentName}</p>
-        {schedules.length ? (
-          <ul className="mt-3 space-y-3">
-            {schedules.slice(0, 5).map((s) => (
-              <li key={s.id}>
-                <p className="text-[15px] font-semibold">{s.text}</p>
-                <p className="text-[13px] text-ink-soft">
-                  {s.type === "call" ? "Call" : "Reminder"} · {when(s.when, timezone, locale)}
-                  {s.repeat !== "none" && ` · ${s.repeat}`}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-3 text-[14px] text-ink-soft">
-            Nothing yet. Ask {agentName} to call you back at a time that suits you.
-          </p>
-        )}
-      </aside>
       {locked && (
         <UpgradeSheet
           open
@@ -289,7 +275,7 @@ function AgentMemory({
           e.preventDefault();
           if (text.trim()) void add();
         }}
-        className="rounded-[24px] bg-plate p-4 ring-1 ring-line sm:p-5"
+        className="rounded-[24px] calm-card p-4 sm:p-5"
       >
         <label htmlFor="teach" className="text-[15px] font-semibold">
           Teach {agentName} something
@@ -367,7 +353,7 @@ export function MemoryList({
         )}
       </p>
       {items.length ? (
-        <ul className="mt-3 divide-y divide-line overflow-hidden rounded-[24px] bg-plate ring-1 ring-line">
+        <ul className="mt-3 divide-y divide-line overflow-hidden rounded-[24px] calm-card">
           {items.map((m) => (
             <li key={m.id} className="group flex min-h-12 items-center gap-3 py-1.5 pl-4 pr-2">
               <p className="flex-1 py-1 text-[15px] leading-snug">{m.text}</p>
@@ -383,7 +369,7 @@ export function MemoryList({
           ))}
         </ul>
       ) : (
-        <p className="mt-3 rounded-[24px] bg-plate p-5 text-[14px] text-ink-soft ring-1 ring-line">{empty}</p>
+        <p className="mt-3 rounded-[24px] calm-card p-5 text-[14px] text-ink-soft">{empty}</p>
       )}
       {footer}
     </section>
@@ -401,9 +387,8 @@ function Customize({ agent, onSaved }: { agent: UserAgent; onSaved: (a: UserAgen
     personality: agent.personality,
     instructions: agent.instructions ?? "",
   });
-  const [busy, setBusy] = useState<"save" | "delete" | null>(null);
+  const [busy, setBusy] = useState<"save" | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const save = async () => {
     setBusy("save");
@@ -428,18 +413,6 @@ function Customize({ agent, onSaved }: { agent: UserAgent; onSaved: (a: UserAgen
     }
   };
 
-  const remove = async () => {
-    setBusy("delete");
-    try {
-      await api(`/agents/${agent.id}`, { method: "DELETE" });
-      router.push("/app/agents");
-      router.refresh();
-    } catch (err) {
-      setMessage(err instanceof ApiError ? err.message : "Couldn't delete. Try again.");
-      setBusy(null);
-    }
-  };
-
   return (
     <div className="max-w-2xl">
       <AgentEditor draft={draft} onChange={setDraft} />
@@ -448,30 +421,44 @@ function Customize({ agent, onSaved }: { agent: UserAgent; onSaved: (a: UserAgen
           {message}
         </p>
       )}
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-between">
-        <button type="button" onClick={save} disabled={busy !== null} className={btn.primary}>
-          {busy === "save" && <Spinner />} Save changes
+      <div className="sticky bottom-0 -mx-1 mt-8 bg-plate px-1 pb-1 pt-3">
+        <button type="button" onClick={save} disabled={busy !== null} className={cn(btn.primary, "w-full")}>
+          {busy === "save" && <Spinner />} Save
         </button>
-        {confirmDelete ? (
-          <div className="flex gap-2">
-            <button type="button" onClick={() => setConfirmDelete(false)} className={btn.soft}>
-              Keep {draft.name || base.name}
-            </button>
-            <button type="button" onClick={remove} disabled={busy !== null} className={btn.danger}>
-              {busy === "delete" && <Spinner />} Delete for good
-            </button>
-          </div>
-        ) : (
-          <button type="button" onClick={() => setConfirmDelete(true)} className={btn.danger}>
-            <Trash /> Delete agent
-          </button>
-        )}
       </div>
-      {confirmDelete && (
-        <p className="mt-3 text-[14px] text-ink-soft">
-          This deletes {draft.name || base.name} and everything only they remember. Your call history stays.
-        </p>
-      )}
+    </div>
+  );
+}
+
+function DeleteAgent({ agent, name, onCancel }: { agent: UserAgent; name: string; onCancel: () => void }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const remove = async () => {
+    setBusy(true);
+    try {
+      await api(`/agents/${agent.id}`, { method: "DELETE" });
+      router.push("/app/agents");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn't delete. Try again.");
+      setBusy(false);
+    }
+  };
+  return (
+    <div>
+      <p className="text-[15px] text-ink-soft">
+        This deletes {name} and everything only they remember. Your call history stays.
+      </p>
+      {error && <p className="mt-3 text-[14px]">{error}</p>}
+      <div className="mt-6 grid grid-cols-2 gap-3">
+        <button type="button" onClick={onCancel} className={btn.soft}>
+          Keep {name}
+        </button>
+        <button type="button" onClick={remove} disabled={busy} className={btn.danger}>
+          {busy && <Spinner />} Delete
+        </button>
+      </div>
     </div>
   );
 }

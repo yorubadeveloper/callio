@@ -33,11 +33,24 @@ const IDEAS = [
   "Find the opening hours of the nearest pharmacy",
 ];
 
-export function NewTask({ agents, plan, credits }: { agents: PersonalAgent[]; plan: PlanId; credits: number }) {
+export function NewTask({
+  agents,
+  plan,
+  credits,
+  agentId: preferred,
+}: {
+  agents: PersonalAgent[];
+  plan: PlanId;
+  credits: number;
+  /** Who it's for when they came from an agent's More sheet. */
+  agentId?: string;
+}) {
   const router = useRouter();
   const [goal, setGoal] = useState("");
   const [constraints, setConstraints] = useState("");
-  const [agentId, setAgentId] = useState(agents[0]?.id ?? "");
+  const [agentId, setAgentId] = useState(
+    (preferred && agents.some((a) => a.id === preferred) ? preferred : agents[0]?.id) ?? "",
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [upgrade, setUpgrade] = useState(false);
@@ -60,7 +73,7 @@ export function NewTask({ agents, plan, credits }: { agents: PersonalAgent[]; pl
   };
 
   return (
-    <section className="rounded-[28px] bg-plate p-5 ring-1 ring-line sm:p-6">
+    <section className="rounded-[28px] calm-card p-5 sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="font-display text-[22px] font-medium tracking-[-0.03em]">Give an agent a job</h2>
@@ -262,7 +275,7 @@ export function TaskLive({ task: initial, agent }: { task: Task; agent: Personal
       {finished ? (
         <>
           <Report task={task} />
-          <details className="group mt-6 rounded-[24px] bg-plate ring-1 ring-line">
+          <details className="group mt-6 rounded-[24px] calm-card">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
               How {agent?.name ?? "your agent"} got there · {task.steps.length} steps
               <span aria-hidden className="text-ink-soft transition-transform group-open:rotate-45">+</span>

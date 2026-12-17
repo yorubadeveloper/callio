@@ -6,18 +6,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
-  AddressBook,
-  CaretRight,
-  Compass,
   DownloadSimple,
-  Monitor,
-  PlugsConnected,
-  SignOut,
   Trash,
   X,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { LANGUAGES } from "@/lib/languages";
 import { LEGAL } from "@/lib/legal";
 import { api, ApiError } from "@/lib/api";
@@ -89,12 +82,11 @@ export function YouView({ user: initial }: { user: User }) {
 
   return (
     <>
-      <PageTitle title="You" subtitle={`Signed in as ${user.email}`} />
+      <PageTitle title="Your profile" subtitle={`Signed in as ${user.email}`} back={{ href: "/app/you", label: "You" }} />
 
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="max-w-2xl">
         <section className="space-y-6">
-          <h2 className="font-display text-[22px] font-medium tracking-[-0.03em]">How your agents know you</h2>
-          <Field label="What they call you">
+                    <Field label="What they call you">
             {(id) => (
               <input
                 id={id}
@@ -278,100 +270,12 @@ export function YouView({ user: initial }: { user: User }) {
           </AnimatePresence>
         </section>
 
-        <aside className="space-y-8">
-          <section>
-            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">
-              <span className="lg:hidden">More</span>
-              <span className="hidden lg:inline">Help</span>
-            </h2>
-            <div className="mt-3 divide-y divide-line overflow-hidden rounded-[24px] bg-plate ring-1 ring-line">
-              {[
-                {
-                  href: "/app/contacts",
-                  icon: AddressBook,
-                  tint: "bg-coral/30",
-                  phoneOnly: true,
-                  title: "Contacts and your phone",
-                  sub: "People your agent can call, and missed-call backup",
-                },
-                {
-                  href: "/app/connections",
-                  icon: PlugsConnected,
-                  tint: "bg-peri/30",
-                  phoneOnly: true,
-                  title: "Connections",
-                  sub: user.integrations?.google_calendar?.connected
-                    ? "Morning call, calendar, sites"
-                    : "Morning call, Google Calendar, sites",
-                },
-                {
-                  href: "/app/tasks",
-                  icon: Monitor,
-                  tint: "bg-teal/30",
-                  phoneOnly: true,
-                  title: "Tasks",
-                  sub: "Things your agents did on the web",
-                },
-                {
-                  href: "/app?tour=1",
-                  icon: Compass,
-                  tint: "bg-amber/40",
-                  title: "Take the tour again",
-                  sub: "A 30-second look around",
-                },
-              ].map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className={cn(
-                    "flex items-center gap-3 px-5 py-4 transition-colors hover:bg-ink/[0.03]",
-                    "phoneOnly" in l && l.phoneOnly && "lg:hidden",
-                  )}
-                >
-                  <span className={cn("grid size-10 shrink-0 place-items-center rounded-2xl text-[20px]", l.tint)}>
-                    <l.icon weight="fill" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-semibold">{l.title}</span>
-                    <span className="block truncate text-[13px] text-ink-soft">{l.sub}</span>
-                  </span>
-                  <CaretRight className="text-ink-soft" />
-                </Link>
-              ))}
-            </div>
-          </section>
-          <Notifications user={user} />
-          <GetTheApp />
-          <section>
-            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Appearance</h2>
-            <div className="mt-3 flex items-center justify-between rounded-[24px] bg-plate px-5 py-3 ring-1 ring-line">
-              <span className="text-[15px]">Light or dark</span>
-              <ThemeToggle />
-            </div>
-          </section>
-          <Account />
-          <section>
-            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Legal</h2>
-            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
-              {LEGAL.pages.map(({ href, label }) => (
-                <li key={href}>
-                  <Link href={href} className="text-ink-soft underline-offset-4 hover:text-ink hover:underline">
-                    {label}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <CookieSettingsButton className="text-ink-soft underline-offset-4 hover:text-ink hover:underline" />
-              </li>
-            </ul>
-          </section>
-        </aside>
       </div>
     </>
   );
 }
 
-function Notifications({ user }: { user: User }) {
+export function NotificationsSettings({ user }: { user: User }) {
   return (
     <section>
       <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Notifications</h2>
@@ -400,7 +304,7 @@ function Nudges({ initial }: { initial: NudgeLevel }) {
     }
   };
   return (
-    <div className="rounded-[24px] bg-plate p-5 ring-1 ring-line">
+    <div className="rounded-[24px] calm-card p-5">
       <p className="text-[15px] font-semibold">Your agents reaching out</p>
       <p className="mt-1 text-[13px] text-ink-soft">
         News on what you&apos;re into, how things went, a curious question, or a hello when it&apos;s been a while. Only
@@ -423,7 +327,28 @@ function Nudges({ initial }: { initial: NudgeLevel }) {
   );
 }
 
-function Account() {
+/** Legal pages and cookie choices. */
+export function Legal() {
+  return (
+    <section>
+      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Legal</h2>
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
+        {LEGAL.pages.map(({ href, label }) => (
+          <li key={href}>
+            <Link href={href} className="text-ink-soft underline-offset-4 hover:text-ink hover:underline">
+              {label}
+            </Link>
+          </li>
+        ))}
+        <li>
+          <CookieSettingsButton className="text-ink-soft underline-offset-4 hover:text-ink hover:underline" />
+        </li>
+      </ul>
+    </section>
+  );
+}
+
+export function Account() {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -439,10 +364,9 @@ function Account() {
   return (
     <section>
       <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Account</h2>
-      <ul className="mt-3 divide-y divide-line overflow-hidden rounded-[24px] bg-plate ring-1 ring-line">
+      <ul className="mt-3 divide-y divide-line overflow-hidden rounded-[24px] calm-card">
         {[
           { label: "Download my data", icon: DownloadSimple, onClick: download, danger: false },
-          { label: "Sign out", icon: SignOut, onClick: () => signOut({ redirectTo: "/" }), danger: false },
           { label: "Delete account", icon: Trash, onClick: () => setConfirm(true), danger: true },
         ].map((item) => (
           <li key={item.label}>
@@ -493,12 +417,12 @@ function Account() {
 }
 
 /** Links to the native apps, so people on the web can move their agents to their phone. */
-function GetTheApp() {
+export function GetTheApp() {
   const stores = useStores();
   return (
     <section>
       <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Get the app</h2>
-      <div className="mt-3 rounded-[24px] bg-plate p-5 ring-1 ring-line">
+      <div className="mt-3 rounded-[24px] calm-card p-5">
         <p className="text-[15px] text-ink-soft">
           Your agents, calls and chats come with you. Sign in with the same Google account.
         </p>

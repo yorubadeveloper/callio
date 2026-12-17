@@ -8,7 +8,7 @@ import { HearVoice } from "./voice-preview";
 /** An agent in their own colours, with a voice sample, messages and a one-tap call. The card opens their profile. */
 export function AgentCard({ agent, lastTalked }: { agent: PersonalAgent; lastTalked?: string | null }) {
   return (
-    <div className="group @container relative flex flex-col overflow-hidden rounded-[30px] bg-plate ring-1 ring-line transition-[box-shadow,transform] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-0.5 hover:shadow-[0_24px_60px_-30px_rgb(0_0_0/0.45)]">
+    <div className="group @container relative flex flex-col overflow-hidden rounded-[30px] calm-card transition-[box-shadow,transform] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-0.5 hover:shadow-[0_24px_60px_-30px_rgb(0_0_0/0.45)]">
       <Link
         href={`/app/agents/${agent.id}`}
         className="absolute inset-0 z-[1] rounded-[30px]"

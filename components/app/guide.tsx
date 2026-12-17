@@ -67,7 +67,7 @@ export function GetSetUp({ steps, seen }: { steps: GuideStep[]; seen: string[] }
   };
 
   return (
-    <section aria-label="Get set up" className="rounded-[24px] bg-plate ring-1 ring-line">
+    <section aria-label="Get set up" className="calm-card rounded-[24px]">
       <div className="flex items-center gap-3 p-3 pr-2 sm:gap-4 sm:p-4 sm:pr-3">
         <Ring done={done} total={steps.length} />
         <Link href={next.href} className="group min-w-0 flex-1">

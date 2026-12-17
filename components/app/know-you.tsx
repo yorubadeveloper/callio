@@ -110,7 +110,7 @@ export function KnowYou({
       </Link>
 
       {/* header */}
-      <header className="relative mt-3 overflow-hidden rounded-[32px] bg-plate p-6 ring-1 ring-line sm:p-8">
+      <header className="relative mt-3 overflow-hidden rounded-[32px] calm-card p-6 sm:p-8">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <span className="absolute -right-16 -top-20 size-64 rounded-full opacity-40 blur-[70px]" style={{ background: agent.face.skin }} />
           <span className="absolute -bottom-24 left-1/3 size-56 rounded-full opacity-30 blur-[70px]" style={{ background: agent.face.tile }} />
@@ -142,7 +142,7 @@ export function KnowYou({
               e.preventDefault();
               if (text.trim()) void add();
             }}
-            className="rounded-[24px] bg-plate p-4 ring-1 ring-line sm:p-5"
+            className="rounded-[24px] calm-card p-4 sm:p-5"
           >
             <label htmlFor="tell" className="text-[15px] font-semibold">
               Tell {agent.name} something
@@ -185,7 +185,7 @@ export function KnowYou({
 
           {/* timeline */}
           {groups.length === 0 ? (
-            <p className="mt-8 rounded-[24px] bg-plate p-6 text-[15px] text-ink-soft ring-1 ring-line">
+            <p className="mt-8 rounded-[24px] calm-card p-6 text-[15px] text-ink-soft">
               Nothing yet. {agent.name} saves things as you talk, and you can add anything above.
             </p>
           ) : (
@@ -229,7 +229,7 @@ export function KnowYou({
         {/* the agent's side */}
         <aside className="space-y-6">
           {life && (
-            <section className="rounded-[24px] bg-plate p-5 ring-1 ring-line">
+            <section className="rounded-[24px] calm-card p-5">
               <p className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">And a little about me</p>
               {life.lately && <p className="mt-3 text-[16px] leading-snug">&ldquo;{life.lately}&rdquo;</p>}
               {life.interests.length > 0 && (
@@ -244,7 +244,7 @@ export function KnowYou({
             </section>
           )}
           {jokes.length > 0 && (
-            <section className="rounded-[24px] bg-plate p-5 ring-1 ring-line">
+            <section className="rounded-[24px] calm-card p-5">
               <p className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Our running jokes</p>
               <ul className="mt-3 space-y-1">
                 {jokes.map((j) => (
@@ -330,7 +330,7 @@ function Fact({
   };
 
   return (
-    <div className="group rounded-[20px] bg-plate px-4 py-3 ring-1 ring-line">
+    <div className="group rounded-[20px] calm-card px-4 py-3">
       <span aria-hidden className={cn("absolute left-[11px] top-5 size-[9px] rounded-full ring-4 ring-page", source.dot)} />
       {editing ? (
         <form

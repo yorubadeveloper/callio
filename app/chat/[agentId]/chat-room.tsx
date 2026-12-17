@@ -46,6 +46,7 @@ export function ChatRoom({
   credits,
   timezone,
   locale,
+  say,
 }: {
   agent: PersonalAgent;
   threads: ChatThread[];
@@ -55,12 +56,14 @@ export function ChatRoom({
   credits: number;
   timezone: string;
   locale: string;
+  /** Words to start the message with (Home's More sheet: "Remember that …"). */
+  say?: string;
 }) {
   const router = useRouter();
   const reduce = useReducedMotion();
   const [messages, setMessages] = useState<Pending[]>(initial);
   const [hasMore, setHasMore] = useState(initialHasMore);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(say ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ text: string; status: number; retry?: string } | null>(null);
   const [menu, setMenu] = useState<"closed" | "open" | "confirm">("closed");
@@ -237,7 +240,7 @@ export function ChatRoom({
   );
 
   return (
-    <div className="flex h-dvh bg-page font-body text-ink">
+    <div className="calm flex h-dvh bg-page font-body text-ink">
       {/* this agent's chats: a sidebar on wide screens */}
       <aside className="hidden w-72 shrink-0 flex-col border-r border-line pt-[env(safe-area-inset-top)] lg:flex xl:w-80">
         <div className="flex h-16 shrink-0 items-center gap-2 px-3">
@@ -288,9 +291,13 @@ export function ChatRoom({
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* header */}
-        <header className="relative z-10 border-b border-line bg-page/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+        <header className="relative z-10 bg-page/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
           <div className="mx-auto flex h-16 max-w-2xl items-center gap-2 px-2 sm:px-4">
-            <Link href={`/app/agents/${agent.id}`} aria-label="Back" className={cn(btn.icon, "lg:hidden")}>
+            <Link
+              href="/app"
+              aria-label="Back to Home"
+              className="grid size-12 shrink-0 place-items-center rounded-full border border-ink/[0.08] bg-plate text-[18px] shadow-[0_4px_14px_rgb(18_18_18/0.06)] dark:shadow-none"
+            >
               <ArrowLeft />
             </Link>
             <Link href={`/app/agents/${agent.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-full py-1">
@@ -358,11 +365,12 @@ export function ChatRoom({
                 )}
               </AnimatePresence>
             </div>
-            <Link href={`/call/${agent.id}`} className={cn(btn.call, "h-10 px-4 text-[14px] sm:px-5")}>
+            <Link
+              href={`/call/${agent.id}`}
+              aria-label={`Call ${agent.name}`}
+              className="grid size-12 shrink-0 place-items-center rounded-full bg-teal text-[20px] text-[#0E0E10] transition-transform hover:scale-105"
+            >
               <Phone weight="fill" />
-              <span>
-                Call<span className="hidden sm:inline"> {agent.name}</span>
-              </span>
             </Link>
           </div>
         </header>
@@ -461,7 +469,7 @@ export function ChatRoom({
                 e.preventDefault();
                 void send();
               }}
-              className="flex items-end gap-2 rounded-[26px] bg-plate p-1.5 pl-4 ring-1 ring-line transition-shadow focus-within:ring-ink/30"
+              className="flex items-end gap-2 rounded-[26px] calm-card p-1.5 pl-4 transition-shadow focus-within:ring-ink/30"
             >
               <label htmlFor="chat-input" className="sr-only">
                 Message {agent.name}
@@ -521,7 +529,7 @@ function Welcome({ agent, onPick }: { agent: PersonalAgent; onPick: (text: strin
             key={t}
             type="button"
             onClick={() => onPick(t)}
-            className="rounded-full bg-plate px-3.5 py-2 text-[14px] text-ink ring-1 ring-line transition-transform duration-200 hover:-translate-y-0.5"
+            className="rounded-full calm-card px-3.5 py-2 text-[14px] text-ink transition-transform duration-200 hover:-translate-y-0.5"
           >
             {t}
           </button>
@@ -559,10 +567,9 @@ function Bubble({
         className={cn(
           "max-w-[85%] break-words px-4 py-2.5 text-[16px] leading-[1.45] sm:max-w-[75%]",
           mine
-            ? "whitespace-pre-wrap rounded-[22px] rounded-br-md bg-ink text-page"
-            : "min-w-0 rounded-[22px] rounded-bl-md text-[#161514]",
+            ? "whitespace-pre-wrap rounded-[22px] bg-tint-amber text-ink"
+            : "min-w-0 px-0 text-ink sm:max-w-[92%]",
         )}
-        style={mine ? undefined : { background: agent.face.tile }}
       >
         {mine ? <Linked text={m.text} /> : <Markdown text={m.text} />}
       </div>

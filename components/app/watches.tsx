@@ -77,7 +77,7 @@ export function Watches() {
   const full = data ? live.length >= data.max : false;
 
   return (
-    <div id="watching" className="rounded-[24px] bg-plate p-5 ring-1 ring-line">
+    <div id="watching" className="rounded-[24px] calm-card p-5">
       <p className="text-[15px] font-semibold">Watching{data ? ` · ${live.length} of ${data.max}` : ""}</p>
       <p className="mt-1 text-[13px] text-ink-soft">
         Prices, restocks, free slots, news, your website. Your agent tells you when it happens. You can also just
@@ -472,7 +472,7 @@ export function WatchOfferCard({ offer, agentId }: { offer: WatchOffer; agentId:
       </p>
       {error && <p className="mt-2 text-[13px] text-coral">{error}</p>}
       {started ? (
-        <Link href="/app/connections#watching" className="mt-2 inline-block text-[13.5px] font-semibold underline underline-offset-4">
+        <Link href="/app/routines" className="mt-2 inline-block text-[13.5px] font-semibold underline underline-offset-4">
           See what you&apos;re watching
         </Link>
       ) : (

@@ -58,7 +58,7 @@ export function BillingView({
 
   return (
     <>
-      <PageTitle title="Plan & credits" />
+      <PageTitle title="Plan and credits" back={{ href: "/app/you", label: "You" }} />
 
       {status === "success" && (
         <p role="status" className="mb-6 rounded-2xl bg-teal/15 px-4 py-3 text-[15px]">
@@ -178,7 +178,7 @@ export function BillingView({
                 type="button"
                 disabled={busy !== null}
                 onClick={() => go(t.id, { kind: "topup", pack: t.id })}
-                className="flex w-full flex-col items-start rounded-[24px] bg-plate p-4 text-left ring-1 ring-line transition-colors hover:ring-ink/30 disabled:opacity-60"
+                className="flex w-full flex-col items-start rounded-[24px] calm-card p-4 text-left transition-colors hover:ring-ink/30 disabled:opacity-60"
               >
                 <span className="font-display text-[26px] leading-none font-medium tracking-[-0.04em]">
                   {t.credits}
@@ -196,7 +196,7 @@ export function BillingView({
       {billing.ledger.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-3 font-display text-[22px] font-medium tracking-[-0.03em]">Activity</h2>
-          <ul className="divide-y divide-line overflow-hidden rounded-[24px] bg-plate ring-1 ring-line">
+          <ul className="divide-y divide-line overflow-hidden rounded-[24px] calm-card">
             {billing.ledger.slice(0, 20).map((l, i) => (
               <li key={i} className="flex items-center justify-between px-5 py-3 text-[15px]">
                 <span>

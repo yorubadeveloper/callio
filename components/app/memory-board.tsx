@@ -52,6 +52,7 @@ export function MemoryBoard({
       <PageTitle
         title="Memory"
         subtitle="What your agents know about you. Delete anything, any time."
+        back={{ href: "/app/you", label: "You" }}
         action={
           <button
             type="button"

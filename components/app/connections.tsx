@@ -58,6 +58,37 @@ const SOON: { name: string; what: string; icon: Icon; tint: string }[] = [
   { name: "Spotify", what: "Play something to match your mood after a call.", icon: SpotifyLogo, tint: "bg-teal/20" },
 ];
 
+/** Routines: the morning call, and what agents keep an eye on (pages, prices, news, websites, teams). */
+export function RoutinesView({
+  user,
+  connectors,
+  morning,
+  agents,
+}: {
+  user: User;
+  connectors: Connector[];
+  morning: MorningCall;
+  agents: PersonalAgent[];
+}) {
+  return (
+    <>
+      <PageTitle
+        title="Routines"
+        subtitle="Your morning call, and what your agents keep an eye on for you."
+        back={{ href: "/app/you", label: "You" }}
+      />
+      <MorningCallCard morning={morning} agents={agents} connectors={connectors} user={user} />
+      <section className="mt-8">
+        <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Watching</h2>
+        <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start">
+          <Watches />
+          <Follows />
+        </div>
+      </section>
+    </>
+  );
+}
+
 /** Apps and data sources agents can use. Each connects separately from sign-in and can be removed any time. */
 export function ConnectionsView({
   user,
@@ -74,9 +105,12 @@ export function ConnectionsView({
 }) {
   return (
     <>
-      <PageTitle title="Connections" subtitle="What your agents can see and use. Read-only unless you switch it on." />
-      <MorningCallCard morning={morning} agents={agents} connectors={connectors} user={user} />
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <PageTitle
+        title="Connected apps"
+        subtitle="What your agents can see and use. Read-only unless you switch it on."
+        back={{ href: "/app/you", label: "You" }}
+      />
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Sources connectors={connectors} timezone={user.timezone} locale={user.locale} />
         <section>
           <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Apps</h2>
@@ -85,13 +119,6 @@ export function ConnectionsView({
           </div>
         </section>
       </div>
-      <section className="mt-8">
-        <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Keeping an eye on</h2>
-        <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start">
-          <Watches />
-          <Follows />
-        </div>
-      </section>
       <div className="mt-8">
         <section>
           <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Coming soon</h2>
@@ -100,7 +127,7 @@ export function ConnectionsView({
               <li
                 key={app.name}
                 title={app.what}
-                className="inline-flex items-center gap-2 rounded-full bg-plate py-1.5 pl-1.5 pr-3.5 text-[14px] font-medium ring-1 ring-line"
+                className="inline-flex items-center gap-2 rounded-full calm-card py-1.5 pl-1.5 pr-3.5 text-[14px] font-medium"
               >
                 <span className={cn("grid size-7 place-items-center rounded-full text-[15px]", app.tint)}>
                   <app.icon weight="fill" />
@@ -185,7 +212,7 @@ function GoogleCalendar({ user, result }: { user: User; result?: string }) {
           {message.text}
         </p>
       )}
-      <div className={cn("rounded-[24px] bg-plate p-4 ring-1 ring-line", message && "mt-3")}>
+      <div className={cn("rounded-[24px] calm-card p-4", message && "mt-3")}>
         <div className="flex items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-peri/30 text-[20px]">
             <CalendarBlank weight="fill" />

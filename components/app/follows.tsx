@@ -43,7 +43,7 @@ export function NotificationLimits() {
 
   if (!settings)
     return (
-      <div className="rounded-[24px] bg-plate p-5 ring-1 ring-line">
+      <div className="rounded-[24px] calm-card p-5">
         <p className="text-[15px] font-semibold">Notifications a day</p>
         <p className="mt-1 text-[13px] text-ink-soft">{error ? "Couldn't load this. Refresh to try again." : "Loading…"}</p>
       </div>
@@ -53,7 +53,7 @@ export function NotificationLimits() {
   const step = (by: number) => save({ daily_limit: Math.min(max, Math.max(0, limit + by)) }, 500);
 
   return (
-    <div className="rounded-[24px] bg-plate p-5 ring-1 ring-line">
+    <div className="rounded-[24px] calm-card p-5">
       <p className="text-[15px] font-semibold">Notifications a day</p>
       <p className="mt-1 text-[13px] text-ink-soft">
         Your agents&apos; notes and match updates together. Teams you follow come first. Calls and anything you booked
@@ -191,7 +191,7 @@ export function Follows() {
   const full = data ? active.length >= data.max : false;
 
   return (
-    <div className="rounded-[24px] bg-plate p-5 ring-1 ring-line">
+    <div className="rounded-[24px] calm-card p-5">
       <p className="text-[15px] font-semibold">Teams you follow</p>
       <p className="mt-1 text-[13px] text-ink-soft">
         {data?.goals_available

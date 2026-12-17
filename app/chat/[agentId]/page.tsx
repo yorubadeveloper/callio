@@ -12,10 +12,10 @@ export default async function ChatPage({
   searchParams,
 }: {
   params: Promise<{ agentId: string }>;
-  searchParams: Promise<{ t?: string | string[] }>;
+  searchParams: Promise<{ t?: string | string[]; say?: string | string[] }>;
 }) {
   const { agentId } = await params;
-  const { t } = await searchParams;
+  const { t, say } = await searchParams;
   const user = await currentUser();
   if (!user) redirect(`/signin?next=${encodeURIComponent(`/chat/${agentId}`)}`);
   if (!user.onboarded) redirect("/welcome");
@@ -42,6 +42,7 @@ export default async function ChatPage({
       credits={user.credits.total}
       timezone={user.timezone}
       locale={user.locale}
+      say={typeof say === "string" ? say.slice(0, 200) : undefined}
     />
   );
 }
