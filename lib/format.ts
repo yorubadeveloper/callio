@@ -49,3 +49,15 @@ export function clockTime(iso: string, timezone: string, locale = "en-GB") {
     new Date(iso),
   );
 }
+
+/** For what's booked: "Today 18:00", "Tomorrow 7:30", else "Tue 24 Nov, 7:00", in their locale and timezone. */
+export function soon(iso: string, timezone: string, locale = "en-GB", now = new Date()) {
+  const date = new Date(iso);
+  const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: timezone }).format(d);
+  const time = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: timezone }).format(date);
+  const diffDays = Math.round((Date.parse(day(date)) - Date.parse(day(now))) / 86_400_000);
+  if (diffDays === 0) return `Today ${time}`;
+  if (diffDays === 1) return `Tomorrow ${time}`;
+  const d = new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: timezone }).format(date);
+  return `${d.replace(/,/g, "")}, ${time}`;
+}

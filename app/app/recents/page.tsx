@@ -8,10 +8,18 @@ import { byDay, loadRecents } from "@/lib/server/recents";
 export const metadata: Metadata = { title: "Recents" };
 
 /** Recents: what's booked and what's waiting on top, then everything that happened, by day. */
-export default async function RecentsPage() {
+export default async function RecentsPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   const user = (await currentUser())!;
-  const { byId, items, comingUp, needsYou } = await loadRecents(user, { calls: 60, tasks: 30, alerts: 40 });
-  const days = byDay(items, user);
+  // The last week first; "Show older" adds a month at a time.
+  const days = Math.min(365, Math.max(7, Number((await searchParams).days) || 7));
+  const scale = Math.ceil(days / 7);
+  const { byId, items, comingUp, needsYou, hasOlder } = await loadRecents(user, {
+    calls: Math.min(100, 40 * scale),
+    tasks: Math.min(100, 20 * scale),
+    alerts: Math.min(100, 60 * scale),
+    days,
+  });
+  const groups = byDay(items, user);
   const next = comingUp[0];
   const ideas = SKILLS.filter((s) => s.status === "live" && planAllows(user.plan, s.minPlan)).map((s) => s.examples[0]);
 
@@ -42,7 +50,7 @@ export default async function RecentsPage() {
         )}
       </div>
 
-      {days.length === 0 ? (
+      {groups.length === 0 && !hasOlder ? (
         <div className="mt-8">
           <ComingUpCard items={[]} />
           <section className="calm-card mt-4 rounded-[28px] px-5 py-[18px]">
@@ -55,14 +63,25 @@ export default async function RecentsPage() {
           </section>
         </div>
       ) : (
-        days.map(([label, rows]) => (
+        groups.map(([label, rows]) => (
           <section key={label}>
             <h2 className="mx-1 mb-2 mt-6 text-[13.5px] font-semibold text-ink-soft">{label}</h2>
             <RecentRows items={rows} byId={byId} />
           </section>
         ))
       )}
-      {days.length > 0 && (
+      {hasOlder && (
+        <div className="mt-6 flex justify-center">
+          <Link
+            href={`/app/recents?days=${days < 30 ? 30 : days + 30}`}
+            scroll={false}
+            className="inline-flex h-11 items-center rounded-full bg-plate px-5 text-[15px] font-semibold shadow-[0_2px_10px_rgb(18_18_18/0.06)]"
+          >
+            Show older
+          </Link>
+        </div>
+      )}
+      {groups.length > 0 && (
         <p className="mt-6 flex justify-center gap-5 text-[14px] font-semibold text-ink-soft">
           <Link href="/app/calls" className="hover:text-ink">All calls</Link>
           <Link href="/app/tasks" className="hover:text-ink">Web tasks</Link>

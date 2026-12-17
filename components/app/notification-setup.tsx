@@ -432,7 +432,7 @@ export function InstallNudge() {
   };
 
   return (
-    <div className="flex items-center gap-3 rounded-[24px] bg-peri/25 p-4 lg:hidden">
+    <div className="flex items-center gap-3 rounded-[24px] bg-tint-peri p-4 lg:hidden">
       <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-plate text-[22px]">
         {env.platform === "ios" ? <AppleLogo weight="fill" /> : <AndroidLogo weight="fill" />}
       </span>

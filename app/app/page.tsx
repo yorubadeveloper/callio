@@ -5,7 +5,7 @@ import { GetSetUp, type GuideStep } from "@/components/app/guide";
 import { InstallNudge } from "@/components/app/notification-setup";
 import { ComingUpCard, RecentRows } from "@/components/app/recent-list";
 import { SKILLS, planAllows } from "@/lib/agents/skills";
-import { greeting, when } from "@/lib/format";
+import { greeting, soon } from "@/lib/format";
 import { plan } from "@/lib/pricing";
 import { currentUser, userBackend } from "@/lib/server/backend";
 import { byDay, loadRecents } from "@/lib/server/recents";
@@ -34,7 +34,7 @@ export default async function HomePage() {
         .filter((s) => s.status === "pending" && s.agent_id === a.id)
         .sort((x, y) => x.when.localeCompare(y.when))[0];
       const label = next
-        ? `${next.briefing ? "Morning call" : next.type === "call" ? "Calls you" : "Reminder"} · next ${when(next.when, user.timezone, user.locale).toLowerCase()}`
+        ? `${next.briefing ? "Morning call" : next.type === "call" ? "Calls you" : "Reminder"} · next ${soon(next.when, user.timezone, user.locale)}`
         : a.role;
       return [a.id, label];
     }),
@@ -88,27 +88,40 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <InstallNudge />
       <div className="flex flex-wrap items-stretch gap-5">
         <div className="min-w-0 flex-[1.3_1_520px] max-sm:basis-full">
           <AgentStage agents={people} greeting={`${greeting(user.timezone)}, ${name}`} lines={lines} canAdd={canAdd} />
         </div>
 
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-4">
-          {needsYou.map((t) => (
-            <NeedsYou key={t.id} task={t} agent={byId.get(t.agent_id)} />
+          {/* Phones show one card under the agent: what needs them, else the next setup step, else the app. */}
+          {needsYou.map((t, i) => (
+            <div key={t.id} className={i > 0 ? "max-md:hidden" : undefined}>
+              <NeedsYou task={t} agent={byId.get(t.agent_id)} />
+            </div>
           ))}
-          {guide && <GetSetUp steps={steps} seen={user.seen ?? []} />}
-          <ComingUpCard items={comingUp.slice(0, 3)} more={comingUp.length > 3 ? comingUp.length : undefined} />
+          {guide && (
+            <div className={needsYou.length ? "max-md:hidden" : undefined}>
+              <GetSetUp steps={steps} seen={user.seen ?? []} />
+            </div>
+          )}
+          {!needsYou.length && !guide && (
+            <div className="md:hidden">
+              <InstallNudge />
+            </div>
+          )}
+          <div className="max-md:hidden">
+            <ComingUpCard items={comingUp.slice(0, 3)} more={comingUp.length > 3 ? comingUp.length : undefined} />
+          </div>
           {recent.length ? (
-            <div className="flex flex-1 flex-col">
+            <div className="flex flex-1 flex-col max-md:hidden">
               <RecentRows items={recent} byId={byId} size={38} className="flex-1" />
               <Link href="/app/recents" className="mt-2 self-end px-2 text-[14px] font-semibold text-ink-soft hover:text-ink">
                 All recents
               </Link>
             </div>
           ) : (
-            <section className="calm-card flex-1 rounded-[28px] px-5 py-[18px]">
+            <section className="calm-card flex-1 rounded-[28px] px-5 py-[18px] max-md:hidden">
               <span className="calm-label text-ink-soft">Try saying</span>
               <ul className="mt-3 flex flex-col gap-2 text-[15px]">
                 {ideas.slice(0, 3).map((s) => (

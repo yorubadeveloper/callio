@@ -11,7 +11,7 @@ import { agentProfile } from "@/lib/agents/catalog";
 import { personalize, PERSONALITIES } from "@/lib/agents/personalize";
 import { planAllows, SKILLS, type Skill } from "@/lib/agents/skills";
 import { api, ApiError } from "@/lib/api";
-import { when } from "@/lib/format";
+import { soon } from "@/lib/format";
 import { plan as planById, type PlanId } from "@/lib/pricing";
 import type { Memory, Schedule, UserAgent } from "@/lib/types";
 import { AgentEditor, type AgentDraft } from "./agent-editor";
@@ -47,7 +47,6 @@ export function AgentProfileView({
   const [memories, setMemories] = useState(initialMemories);
   const [sheet, setSheet] = useState<"edit" | "memory" | "skills" | "delete" | null>(null);
   const a = personalize(agent);
-  const base = agentProfile(agent.template)!;
   const personality = agent.personality ? PERSONALITIES[agent.personality].label : "As made";
   const skills = SKILLS.filter((s) => s.status !== "soon").length;
   const close = () => setSheet(null);
@@ -72,7 +71,6 @@ export function AgentProfileView({
         <p className="text-[15px] text-ink-mid">
           {a.role} · {personality.toLowerCase()} · {a.persona.voice} voice
         </p>
-        {agent.name !== base.name && <p className="text-[13px] text-ink-mid">Started as {base.name}</p>}
         <div className="mt-1.5 flex flex-wrap justify-center gap-2">
           <Link
             href={`/call/${agent.id}`}
@@ -87,17 +85,6 @@ export function AgentProfileView({
         </div>
       </section>
 
-      {schedules.length > 0 && (
-        <section className="mt-3 flex flex-col gap-2 rounded-[24px] bg-tint-amber px-5 py-4">
-          <span className="calm-label text-on-amber">Coming up</span>
-          {schedules.slice(0, 3).map((s) => (
-            <div key={s.id} className="flex justify-between gap-4 text-[15px]">
-              <b className="min-w-0 truncate font-semibold">{s.briefing ? "Morning call" : s.text}</b>
-              <span className="shrink-0">{when(s.when, timezone, locale)}</span>
-            </div>
-          ))}
-        </section>
-      )}
 
       <div className="calm-card mt-3 overflow-hidden rounded-[24px]">
         {[
@@ -127,6 +114,17 @@ export function AgentProfileView({
         </button>
       </div>
 
+      {schedules.length > 0 && (
+        <section className="mt-3 flex flex-col gap-2 rounded-[24px] bg-tint-amber px-5 py-4">
+          <span className="calm-label text-on-amber">Coming up</span>
+          {schedules.slice(0, 3).map((s) => (
+            <div key={s.id} className="flex justify-between gap-4 text-[15px]">
+              <b className="min-w-0 truncate font-semibold">{s.briefing ? "Morning call" : s.text}</b>
+              <span className="shrink-0">{soon(s.when, timezone, locale)}</span>
+            </div>
+          ))}
+        </section>
+      )}
       <div className="mt-4 flex justify-center">
         <button
           type="button"

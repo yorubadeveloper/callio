@@ -1,6 +1,6 @@
 import "server-only";
 import { personalize, type PersonalAgent } from "@/lib/agents/personalize";
-import { clockTime, dayLabel, duration, when } from "@/lib/format";
+import { clockTime, dayLabel, duration, soon } from "@/lib/format";
 import type { AppNotification, Call, ChatThread, Schedule, Task, User, UserAgent } from "@/lib/types";
 import { userBackend } from "./backend";
 
@@ -27,7 +27,7 @@ export interface ComingUpItem {
 
 const short = (s: string, n = 60) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
-export async function loadRecents(user: User, opts: { calls?: number; tasks?: number; alerts?: number; limit?: number } = {}) {
+export async function loadRecents(user: User, opts: { calls?: number; tasks?: number; alerts?: number; limit?: number; days?: number } = {}) {
   const call = await userBackend();
   const [agents, calls, tasks, notifications, schedules] = await Promise.all([
     call<UserAgent[]>("/v1/agents"),
@@ -45,9 +45,12 @@ export async function loadRecents(user: User, opts: { calls?: number; tasks?: nu
   ).flat();
   const name = (id: string | null) => (id && byId.get(id)?.name) || "Your agent";
 
-  const items: RecentItem[] = [
+  type Raw = RecentItem & { group?: string; label?: string | null };
+  const items: Raw[] = [
     ...calls.map((c) => ({
       key: `call-${c.id}`,
+      // Message calls to one contact batch up: "Lola called Mum 14 times".
+      group: c.contact_name ? `contact:${c.agent_id}:${c.contact_name}` : undefined,
       agentId: c.agent_id,
       title: c.contact_name ? `${name(c.agent_id)} called ${c.contact_name}` : name(c.agent_id),
       sub: [
@@ -83,6 +86,10 @@ export async function loadRecents(user: User, opts: { calls?: number; tasks?: nu
       .filter((n) => n.kind === "alert" || n.kind === "nudge" || n.kind === "reminder")
       .map((n) => ({
         key: `note-${n.id}`,
+        // A watch or site that fires again and again is one row: "Website monitor: back to normal" and
+        // "Website monitor: something's wrong" share "Website monitor".
+        group: n.kind === "alert" ? `alert:${n.title.split(":")[0].trim()}` : `note:${n.title}`,
+        label: n.title.includes(":") ? n.title.slice(n.title.indexOf(":") + 1).trim() : null,
         agentId: null,
         title: short(n.title, 48),
         sub: `${n.kind === "alert" ? "Alert" : n.kind === "reminder" ? "Reminder" : "Note"} · ${short(n.body, 48)}`,
@@ -91,24 +98,42 @@ export async function loadRecents(user: User, opts: { calls?: number; tasks?: nu
       })),
   ].sort((a, b) => b.at.localeCompare(a.at));
 
-  // The same alert many times in a day (a site going up and down) is one row: "Alert · … · 6 times".
-  const seen = new Map<string, RecentItem & { n: number }>();
+  // Per day, repeats become one row with the latest first: "Website monitor · 6 alerts · now: back to normal".
+  const groups = new Map<string, { row: RecentItem; n: number }>();
   const feed: RecentItem[] = [];
   for (const it of items) {
-    if (!it.key.startsWith("note-")) {
-      feed.push(it);
+    const { group, label, ...row } = it;
+    if (!group) {
+      feed.push(row);
       continue;
     }
-    const k = `${it.title}|${dayLabel(it.at, user.timezone, user.locale)}`;
-    const first = seen.get(k);
-    if (first) first.n += 1;
-    else {
-      const row = { ...it, n: 1 };
-      seen.set(k, row);
-      feed.push(row);
+    const k = `${group}|${dayLabel(it.at, user.timezone, user.locale)}`;
+    const seen = groups.get(k);
+    if (seen) {
+      seen.n += 1;
+      continue;
+    }
+    const entry = { row: { ...row }, n: 1 };
+    groups.set(k, entry);
+    feed.push(entry.row);
+    if (group.startsWith("alert:")) {
+      entry.row.title = short(group.slice(6), 48);
+      entry.row.sub = label ? `Alert · now: ${short(label, 40)}` : row.sub;
     }
   }
-  for (const row of seen.values()) if (row.n > 1) row.sub = `${row.sub.split(" · ")[0]} · ${row.n} times`;
+  for (const [k, { row, n }] of groups) {
+    if (n < 2) continue;
+    if (k.startsWith("contact:")) {
+      row.sub = `${n} phone calls · last ${clockTime(row.at, user.timezone, user.locale)}`;
+      row.href = "/app/calls";
+    } else if (k.startsWith("alert:")) {
+      row.sub = `${n} alerts · ${row.sub.replace(/^Alert · /, "")}`;
+    } else {
+      row.sub = `${row.sub.split(" · ")[0]} · ${n} times`;
+    }
+  }
+  const since = Date.now() - (opts.days ?? 7) * 86_400_000;
+  const recent = feed.filter((it) => Date.parse(it.at) >= since);
 
   const comingUp: ComingUpItem[] = schedules
     .filter((s) => s.status === "pending")
@@ -122,11 +147,11 @@ export async function loadRecents(user: User, opts: { calls?: number; tasks?: nu
           ? `${name(s.agent_id)} phones ${s.contact_name}`
           : short(s.text, 60),
       at: s.when,
-      label: when(s.when, user.timezone, user.locale),
+      label: soon(s.when, user.timezone, user.locale),
     }));
 
   const needsYou = tasks.filter((t) => t.status === "needs_confirmation");
-  return { people, byId, items: feed.slice(0, opts.limit ?? 40), comingUp, needsYou, notifications, schedules, calls };
+  return { people, byId, items: opts.days ? recent : feed.slice(0, opts.limit ?? 40), hasOlder: recent.length < feed.length, comingUp, needsYou, notifications, schedules, calls };
 }
 
 /** Group feed items under "Today", "Yesterday", "Monday 15 December". */

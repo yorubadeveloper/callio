@@ -5,7 +5,7 @@ import { Icon } from "@/components/app/calm";
 import { MESSAGE_PATH, PHONE_PATH, tintFor } from "@/components/app/calm-tokens";
 import { NewAgentButton } from "@/components/app/new-agent-button";
 import { personalize } from "@/lib/agents/personalize";
-import { when } from "@/lib/format";
+import { soon } from "@/lib/format";
 import { plan } from "@/lib/pricing";
 import { currentUser, userBackend } from "@/lib/server/backend";
 import type { Schedule, UserAgent } from "@/lib/types";
@@ -24,7 +24,7 @@ export default async function AgentsPage() {
       .filter((s) => s.status === "pending" && s.agent_id === id)
       .sort((x, y) => x.when.localeCompare(y.when))[0];
     return next
-      ? `${next.briefing ? "Morning call" : next.type === "call" ? "Calls you" : "Reminder"} · next ${when(next.when, user.timezone, user.locale).toLowerCase()}`
+      ? `${next.briefing ? "Morning call" : next.type === "call" ? "Calls you" : "Reminder"} · next ${soon(next.when, user.timezone, user.locale)}`
       : role;
   };
 
