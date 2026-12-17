@@ -137,7 +137,7 @@ export interface AppNotification {
   body: string;
   created_at: string;
   read: boolean;
-  /** Where tapping it goes (the same path as its push); null for recaps and reminders, whose text is all there is. */
+  /** Where tapping it goes, the same path its push opens; null for recaps and reminders (the text is the message). */
   url?: string | null;
 }
 
@@ -372,7 +372,7 @@ export type NudgeLevel = "off" | "normal" | "more";
 export interface Nudge {
   id: string;
   agent_id: string | null;
-  kind: "news" | "followup" | "question" | "checkin" | "birthday";
+  kind: "news" | "followup" | "question" | "checkin" | "birthday" | "prep";
   text: string;
   /** What the agent found, for the call the note opens. */
   facts: string | null;
