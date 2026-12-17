@@ -69,14 +69,16 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const { i, moving } = useTab(pathname);
+  // On phones only Home has a top bar (greeting and credits), as in the app; other pages start with their title.
+  const home = pathname === "/app";
   const initial = (user.nickname || user.name || "?").trim()[0]?.toUpperCase() ?? "?";
 
   return (
     <div className="calm min-h-dvh bg-page font-body text-ink">
-      <header className="sticky top-0 z-30 bg-page/85 backdrop-blur-md">
+      <header className={cn("sticky top-0 z-30 bg-page/85 backdrop-blur-md", !home && "max-lg:hidden")}>
         <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-4 px-[clamp(16px,4vw,48px)] pb-3 pt-[max(env(safe-area-inset-top),1rem)] lg:py-5">
           {/* phone Home: the greeting stands in for the logo, as in the app */}
-          {pathname === "/app" && (
+          {home && (
             <p className="font-display text-[24px] font-medium tracking-[-0.03em] lg:hidden" suppressHydrationWarning>
               {greeting(user.timezone)}, {user.nickname || user.name.split(" ")[0]}
             </p>
@@ -86,7 +88,7 @@ export function AppShell({
             aria-label="Callio home"
             className={cn(
               "items-center gap-2 font-display text-[22px] font-semibold tracking-[-0.03em] lg:flex lg:text-[24px]",
-              pathname === "/app" ? "hidden" : "flex",
+              home ? "hidden" : "flex",
             )}
           >
             <LogoMark className="size-6" />
@@ -148,7 +150,12 @@ export function AppShell({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1180px] px-[clamp(16px,4vw,48px)] pb-[calc(env(safe-area-inset-bottom)+7.5rem)] pt-2 lg:pb-16 lg:pt-6">
+      <main
+        className={cn(
+          "mx-auto w-full max-w-[1180px] px-[clamp(16px,4vw,48px)] pb-[calc(env(safe-area-inset-bottom)+7.5rem)] pt-2 lg:pb-16 lg:pt-6",
+          !home && "max-lg:pt-[max(env(safe-area-inset-top),1.5rem)]",
+        )}
+      >
         {children}
       </main>
 
