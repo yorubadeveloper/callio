@@ -102,4 +102,13 @@ export const AGENTS: Agent[] = [
   },
 ];
 
+// The one without a specialism. Kept out of AGENTS: the landing page's dial has exactly ten holes.
+export const GENERALIST: Agent = {
+  name: "Robin",
+  role: "General assistant",
+  pitch: "Anything, any time: questions, plans, your inbox, reminders, or just a chat. No set job.",
+  schedule: "When you ask",
+  face: { tile: PERI_TINT, skin: TEAL, hair: "swoop", hairColor: INK, shirt: AMBER },
+};
+
 export const agent = (name: string) => AGENTS.find((a) => a.name === name)!;

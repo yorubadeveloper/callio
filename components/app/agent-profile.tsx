@@ -89,6 +89,7 @@ export function AgentProfileView({
       <div className="calm-card mt-3 overflow-hidden rounded-[24px]">
         {[
           ["Name", a.name],
+          ["Role", a.role],
           ["Personality", personality],
           ["Voice", a.persona.voice],
           ["Look", "Change"],
@@ -396,6 +397,7 @@ function Customize({ agent, onSaved }: { agent: UserAgent; onSaved: (a: UserAgen
       const next = await api<UserAgent>(`/agents/${agent.id}`, {
         method: "PATCH",
         body: {
+          template: draft.template,
           name: draft.name.trim() || base.name,
           voice: draft.voice,
           look: draft.look,
@@ -414,7 +416,7 @@ function Customize({ agent, onSaved }: { agent: UserAgent; onSaved: (a: UserAgen
 
   return (
     <div className="max-w-2xl">
-      <AgentEditor draft={draft} onChange={setDraft} />
+      <AgentEditor draft={draft} onChange={setDraft} role />
       {message && (
         <p className="mt-6 text-[15px] text-ink-soft" role="status">
           {message}

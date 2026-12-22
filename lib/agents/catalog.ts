@@ -1,4 +1,4 @@
-import { AGENTS, type Agent } from "@/components/landing/agents";
+import { AGENTS, GENERALIST, type Agent } from "@/components/landing/agents";
 import type { SkillId } from "./skills";
 
 // Personality and voice for each template agent. The look lives with the
@@ -9,7 +9,7 @@ export interface Persona {
   personality: string;
   /** Gemini Live prebuilt voice. */
   voice: string;
-  /** Skills this agent leads with; it can still use any skill the plan allows. */
+  /** Skills this agent leads with; it can still use any skill the plan allows. Empty: a generalist. */
   focus: SkillId[];
   /** How it opens a call it places itself. */
   opening: string;
@@ -84,4 +84,18 @@ export interface AgentProfile extends Agent {
 
 export const AGENT_PROFILES: AgentProfile[] = AGENTS.map((a) => ({ ...a, persona: PERSONAS[a.name] }));
 
-export const agentProfile = (name: string) => AGENT_PROFILES.find((a) => a.name.toLowerCase() === name.toLowerCase());
+/** Everyone you can pick, the generalist first. */
+export const AGENT_CHOICES: AgentProfile[] = [
+  {
+    ...GENERALIST,
+    persona: {
+      personality: "easy-going, quick and resourceful, like a friend who's good at everything",
+      voice: "Sulafat",
+      focus: [],
+      opening: "Greet them by name, say why you're calling if there's a reason, then follow their lead.",
+    },
+  },
+  ...AGENT_PROFILES,
+];
+
+export const agentProfile = (name: string) => AGENT_CHOICES.find((a) => a.name.toLowerCase() === name.toLowerCase());

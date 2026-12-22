@@ -32,6 +32,7 @@ export const GOALS = [
   { id: "language", label: "Practise a language", template: "mateo", why: "practise a language with you" },
   { id: "evenings", label: "Wind down at night", template: "zoe", why: "help you wind down" },
   { id: "inbox", label: "Stay on top of email", template: "grace", why: "keep your inbox under control" },
+  { id: "everything", label: "A bit of everything", template: "robin", why: "help with whatever comes up" },
 ] as const;
 type GoalId = (typeof GOALS)[number]["id"];
 

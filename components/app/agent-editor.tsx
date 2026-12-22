@@ -5,7 +5,7 @@ import { DiceFive, Eyeglasses, Shuffle } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { AgentFace } from "@/components/landing/agent-face";
 import type { HairStyle } from "@/components/landing/agents";
-import { agentProfile } from "@/lib/agents/catalog";
+import { AGENT_CHOICES, agentProfile } from "@/lib/agents/catalog";
 import NAMES from "@/lib/agents/names.json";
 import { PERSONALITIES } from "@/lib/agents/personalize";
 import { VOICES } from "@/lib/agents/voices";
@@ -79,7 +79,16 @@ export function AgentPreview({ draft, size = "lg" }: { draft: AgentDraft; size?:
 }
 
 /** Everything that makes an agent theirs: name, voice, personality, look, and their own instructions. */
-export function AgentEditor({ draft, onChange }: { draft: AgentDraft; onChange: (d: AgentDraft) => void }) {
+export function AgentEditor({
+  draft,
+  onChange,
+  role = false,
+}: {
+  draft: AgentDraft;
+  onChange: (d: AgentDraft) => void;
+  /** Offer their role too (an agent that exists; a new one has just been picked by it). */
+  role?: boolean;
+}) {
   const base = agentProfile(draft.template)!;
   const set = (patch: Partial<AgentDraft>) => onChange({ ...draft, ...patch });
   const setLook = (patch: Partial<AgentLook>) => set({ look: { ...draft.look, ...patch } });
@@ -109,6 +118,25 @@ export function AgentEditor({ draft, onChange }: { draft: AgentDraft; onChange: 
           </div>
         )}
       </Field>
+
+      {role && (
+        <Field label="Role" hint="What they focus on. They can still do everything, and they keep your chats and memories.">
+          {(id) => (
+            <select
+              id={id}
+              value={draft.template}
+              onChange={(e) => set({ template: e.target.value })}
+              className={inputClass}
+            >
+              {AGENT_CHOICES.map((a) => (
+                <option key={a.name} value={a.name.toLowerCase()}>
+                  {a.role}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+      )}
 
       <div>
         <p className="text-[14px] font-semibold text-ink">Personality</p>

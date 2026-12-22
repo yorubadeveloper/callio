@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { AgentFace } from "@/components/landing/agent-face";
-import { AGENT_PROFILES, agentProfile } from "@/lib/agents/catalog";
+import { AGENT_CHOICES, agentProfile } from "@/lib/agents/catalog";
 import { api, ApiError } from "@/lib/api";
 import type { UserAgent } from "@/lib/types";
 import { AgentEditor, AgentPreview, draftFromTemplate, type AgentDraft } from "./agent-editor";
@@ -58,10 +58,10 @@ export function NewAgentFlow({ initialTemplate }: { initialTemplate?: string }) 
             Who should they start as?
           </h1>
           <p className="mt-2 text-[15px] text-ink-soft">
-            Each one is good at something. You can change everything next.
+            A general assistant, or someone with a job. Everyone can do everything, and you can change it all next.
           </p>
           <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {AGENT_PROFILES.map((a) => (
+            {AGENT_CHOICES.map((a) => (
               <li key={a.name}>
                 <button
                   type="button"

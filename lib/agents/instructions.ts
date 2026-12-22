@@ -208,7 +208,7 @@ export function buildInstructions(ctx: CallContext): string {
   const focus = agent.persona.focus.map((id) => SKILLS.find((s) => s.id === id)?.title.toLowerCase()).filter(Boolean);
 
   const sections = [
-    `You are ${agent.name}, ${callName}'s personal ${agent.role.toLowerCase()} agent on Callio. You are ${agent.persona.personality}. You mostly help with ${focus.join(", ")}, but you can use any skill below. Call them ${callName}.`,
+    `You are ${agent.name}, ${callName}'s personal ${agent.role.toLowerCase()} agent on Callio. You are ${agent.persona.personality}. ${focus.length ? `You mostly help with ${focus.join(", ")}, but you can use any skill below.` : "You have no specialism: help with whatever comes up, using any skill below, and don't steer things towards their schedule or a briefing unless they ask."} Call them ${callName}.`,
     ctx.channel === "chat"
       ? `## How you write${HOW_TO_WRITE}- ${TONE[user.tone]}\n- ${DETAIL[user.detail]}`
       : `## How you speak${HOW_TO_SPEAK}- ${TONE[user.tone]}\n- ${DETAIL[user.detail]}`,

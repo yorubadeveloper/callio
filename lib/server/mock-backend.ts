@@ -114,7 +114,7 @@ export async function mockBackend(
     case "PATCH agents/:id": {
       const agent = myAgents().find((a) => a.id === rid);
       if (!agent) throw new MockError(404, "Agent not found.");
-      Object.assign(agent, pick(body!, ["name", "voice", "look", "personality", "instructions"]));
+      Object.assign(agent, pick(body!, ["template", "name", "voice", "look", "personality", "instructions"]));
       return agent;
     }
     case "GET agents/:id/chat": {
