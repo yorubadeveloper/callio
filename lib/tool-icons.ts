@@ -1,6 +1,6 @@
 import {
   ArrowsLeftRight, Bell, BellSlash, Brain, Browser, CalendarBlank, CalendarPlus, ChatTeardropText, CheckCircle, CloudSun,
-  Eraser, Eye, EyeSlash, Hourglass, ListChecks, MagnifyingGlass, Newspaper, PhoneOutgoing, Plugs, Pulse, SoccerBall, XCircle,
+  Eraser, Eye, EyeSlash, Hourglass, ListChecks, MagnifyingGlass, Newspaper, PhoneOutgoing, Plugs, Pulse, SoccerBall, SquaresFour, XCircle,
   type Icon,
   type IconProps,
 } from "@phosphor-icons/react";
@@ -25,6 +25,7 @@ const ICONS: Record<string, Icon> = {
   get_briefing: Newspaper,
   check_sources: Pulse,
   use_connector_tool: Plugs,
+  use_app: SquaresFour,
   call_contact: PhoneOutgoing,
   follow_team: SoccerBall,
   unfollow_team: BellSlash,

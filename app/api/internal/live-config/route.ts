@@ -45,6 +45,7 @@ export async function POST(req: Request) {
         // recent_chat here holds their *other* chats with this agent (the backend leaves this one out).
         memory: { facts: start.memory.facts, recentCalls: start.memory.recent_calls, recentChat: start.memory.recent_chat },
         sources: start.sources,
+        apps: start.apps,
         contacts: start.contacts,
         character: start.character,
         channel: "chat",
@@ -110,6 +111,7 @@ export async function POST(req: Request) {
     purpose: setup.purpose?.slice(0, 200) || undefined,
     briefing: start.briefing,
     sources: start.sources,
+    apps: start.apps,
     contacts: start.contacts,
     character: start.character,
     channel: "phone",

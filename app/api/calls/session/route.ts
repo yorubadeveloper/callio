@@ -60,6 +60,7 @@ export async function POST(req: Request) {
     briefing: start.briefing,
     nudge: start.nudge,
     sources: start.sources,
+    apps: start.apps,
     contacts: start.contacts,
     character: start.character,
     channel: "app",

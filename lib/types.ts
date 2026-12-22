@@ -256,6 +256,8 @@ export interface CallStart {
   /** The note they tapped to open this call. */
   nudge?: Nudge | null;
   sources?: { name: string; kind: ConnectorKind; status: Connector["status"] }[];
+  /** Apps they connected (Gmail, Outlook, Notion, Todoist) and what the agent can do in each. */
+  apps?: AgentApp[];
   /** People the agent can phone with a message. */
   contacts?: { name: string; opted_out: boolean }[];
   /** Signs the browser's upload of this call's recording (POST /v1/recordings/{call_id}). */
@@ -315,7 +317,7 @@ export interface ChatThread {
 export type PhoneCallSetup =
   | { kind: "user"; channel: "phone"; inbound: boolean; purpose: string | null; start: CallStart }
   /** Not a call: the backend asks for the same agent's instructions and tools for a text chat. */
-  | { kind: "chat"; start: Pick<CallStart, "user" | "agent" | "memory" | "sources" | "contacts" | "character"> }
+  | { kind: "chat"; start: Pick<CallStart, "user" | "agent" | "memory" | "sources" | "apps" | "contacts" | "character"> }
   | {
       kind: "contact";
       /** "spitch": Spitch speaks and hears, a text model writes the words (Yoruba, Igbo, Hausa). */
@@ -336,6 +338,34 @@ export type PhoneCallSetup =
       errand: { business: string; goal: string; details: string };
       max_seconds: number;
     };
+
+export type AppSlug = "gmail" | "outlook" | "notion" | "todoist";
+
+/** An app agents can use, on the Connected apps page (GET /v1/apps). */
+export interface ConnectedApp {
+  app: AppSlug;
+  name: string;
+  /** False: the server isn't set up for it yet, so it shows as coming soon. */
+  available: boolean;
+  connected: boolean;
+  needs_reconnect: boolean;
+  account: string | null;
+  /** Agents may change things there (send, add, tick off). Off until switched on. */
+  can_write: boolean;
+  connected_at: string | null;
+}
+
+/** The same app as the agent sees it. */
+export interface AgentApp {
+  app: AppSlug;
+  name: string;
+  does: string;
+  status: "ok" | "needs_reconnect";
+  can_write: boolean;
+  actions: { name: string; inputs: string; what: string; changes: boolean }[];
+  /** What it read back to them in this chat a moment ago, waiting for their yes. */
+  waiting?: { confirm: string; will: string; exactly: Record<string, unknown> } | null;
+}
 
 export type ConnectorKind = "analytix" | "dokploy" | "website" | "mcp";
 

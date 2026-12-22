@@ -132,6 +132,10 @@ export default function PrivacyPage() {
             events from your Google Calendar, if you connect it: when you ask about your schedule, and to spot events
             worth preparing for (see below);
           </li>
+          <li>
+            from Gmail, Outlook, Notion or Todoist, if you connect them: the emails, events, pages and tasks an agent
+            looks up for you, including what other people wrote in them;
+          </li>
           <li>for calls an agent makes for you: the person’s name, your message and what they say on the call.</li>
         </ul>
         <p>
@@ -240,6 +244,14 @@ export default function PrivacyPage() {
             encrypted access token, not a copy of your calendar.
           </li>
           <li>
+            <strong>Connected apps (optional).</strong> If you connect Gmail, Outlook, Notion or Todoist, your agents
+            can look things up there when you ask and for your briefings. They change or send something only if you
+            switch that on, and mail and invitations only after you say yes to each one. The sign-in and requests run
+            through Composio, which keeps the access tokens. We store which account is connected, and what your agent
+            told you about it in your chats and call transcripts. We don&apos;t keep a copy of your mailbox or notes.
+            Composio keeps logs of these requests, including their content, for up to one year.
+          </li>
+          <li>
             <strong>Technical logs.</strong> IP address, browser type, timestamps and error logs, which our hosting
             providers create when you use the site.
           </li>
@@ -283,6 +295,10 @@ export default function PrivacyPage() {
                 <td>Your consent (Art. 6(1)(a)), given when you connect it</td>
               </tr>
               <tr>
+                <td>Read and, if you allow it, change things in Gmail, Outlook, Notion or Todoist</td>
+                <td>Your consent (Art. 6(1)(a)), given when you connect each one</td>
+              </tr>
+              <tr>
                 <td>Sensitive information you choose to share</td>
                 <td>Your explicit consent (Art. 9(2)(a))</td>
               </tr>
@@ -321,7 +337,9 @@ export default function PrivacyPage() {
           <li>
             <strong>What we access.</strong> With Google sign-in: your name, email address and profile picture. If you
             connect Google Calendar: the events on your primary calendar (title, time, location, description, guests
-            and video link), and permission to create events and change their times.
+            and video link), and permission to create events and change their times. If you connect
+            Gmail: Google&apos;s permission covers your whole mailbox. Your agents only search and read mail and, if
+            you switch it on, send mail you&apos;ve said yes to. They can&apos;t delete anything.
           </li>
           <li>
             <strong>How we use it.</strong> Only to provide features you use: signing you in, and letting your agents
@@ -339,9 +357,9 @@ export default function PrivacyPage() {
             ask us to for support, it&apos;s needed for security or to investigate abuse, or the law requires it.
           </li>
           <li>
-            <strong>Your control.</strong> Disconnect Google Calendar any time in the app under Connections, then
-            Connections, or from your Google Account&apos;s third-party access page. We delete our access token
-            straight away.
+            <strong>Your control.</strong> Disconnect Google Calendar or Gmail any time in the app under You, then
+            Connected apps, or from your Google Account&apos;s third-party access page (Gmail is listed there as
+            Composio). We delete the access straight away.
           </li>
         </ul>
       </section>

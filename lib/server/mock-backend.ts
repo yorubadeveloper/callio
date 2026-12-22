@@ -308,6 +308,7 @@ export async function mockBackend(
       return [];
     // Connectors and the morning call need the real backend (they reach outside services); the mock shows
     // the empty states so the page still renders.
+    case "GET apps":
     case "GET connectors":
       return [];
     case "GET briefing":

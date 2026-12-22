@@ -24,9 +24,9 @@ const TRANSFER_SAFEGUARD =
 
 export const LEGAL = {
   /** ISO date of the last change to any legal page. */
-  lastUpdated: "2026-12-17",
+  lastUpdated: "2026-12-22",
   /** Human-readable version of lastUpdated. */
-  lastUpdatedLabel: "17 December 2026",
+  lastUpdatedLabel: "22 December 2026",
 
   product: "Callio",
   domain: "callio.site",
@@ -169,6 +169,15 @@ export const LEGAL = {
       location: "Twilio locations worldwide",
       role: "Processor",
       safeguard: TRANSFER_SAFEGUARD,
+      status: "active",
+    },
+    {
+      name: "Composio (Sampark Inc., composio.dev)",
+      purpose: "Sign-in and requests for the apps you connect: Gmail, Outlook, Notion, Todoist",
+      data: "Access tokens, a user ID, and the emails, events, pages and tasks your agents look up or send (logged for up to one year)",
+      location: "United States",
+      role: "Processor",
+      safeguard: "EU Standard Contractual Clauses",
       status: "active",
     },
     {

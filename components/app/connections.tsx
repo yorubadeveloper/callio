@@ -5,18 +5,15 @@ import { useRouter } from "next/navigation";
 import {
   CalendarBlank,
   CheckCircle,
-  EnvelopeSimple,
-  MicrosoftOutlookLogo,
-  NotionLogo,
   SpotifyLogo,
   WhatsappLogo,
-  CheckSquare,
   type Icon,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { api, ApiError } from "@/lib/api";
 import type { PersonalAgent } from "@/lib/agents/personalize";
-import type { Connector, MorningCall, User } from "@/lib/types";
+import type { ConnectedApp, Connector, MorningCall, User } from "@/lib/types";
+import { APP_LOOK, Apps } from "./apps";
 import { Follows } from "./follows";
 import { MorningCallCard } from "./morning-call";
 import { Sources } from "./sources";
@@ -36,25 +33,11 @@ const RESULT: Record<string, { tone: "good" | "bad"; text: string }> = {
 
 const SOON: { name: string; what: string; icon: Icon; tint: string }[] = [
   {
-    name: "Gmail",
-    what: "Hear what's important in your inbox, and send quick replies.",
-    icon: EnvelopeSimple,
-    tint: "bg-coral/25",
-  },
-  {
-    name: "Outlook Calendar",
-    what: "Your work calendar, for briefings and moving meetings.",
-    icon: MicrosoftOutlookLogo,
-    tint: "bg-peri/30",
-  },
-  {
     name: "WhatsApp",
     what: "Call your agent from WhatsApp, anywhere in the world.",
     icon: WhatsappLogo,
     tint: "bg-teal/25",
   },
-  { name: "Notion", what: "Read and add to your notes and to-do lists.", icon: NotionLogo, tint: "bg-ink/[0.08]" },
-  { name: "Todoist", what: "Add tasks by voice and hear what's due.", icon: CheckSquare, tint: "bg-coral/20" },
   { name: "Spotify", what: "Play something to match your mood after a call.", icon: SpotifyLogo, tint: "bg-teal/20" },
 ];
 
@@ -94,11 +77,21 @@ export function ConnectionsView({
   user,
   result,
   connectors,
+  apps,
+  appResult,
 }: {
   user: User;
   result?: string;
   connectors: Connector[];
+  apps: ConnectedApp[];
+  appResult?: { app: string; outcome: string };
 }) {
+  const soon = [
+    ...apps
+      .filter((a) => !a.available && !a.connected && APP_LOOK[a.app])
+      .map((a) => ({ name: a.name, ...APP_LOOK[a.app] })),
+    ...SOON,
+  ];
   return (
     <>
       <PageTitle
@@ -110,8 +103,9 @@ export function ConnectionsView({
         <Sources connectors={connectors} timezone={user.timezone} locale={user.locale} />
         <section>
           <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Apps</h2>
-          <div className="mt-3">
+          <div className="mt-3 grid gap-3">
             <GoogleCalendar user={user} result={result} />
+            <Apps apps={apps} result={appResult} />
           </div>
         </section>
       </div>
@@ -119,7 +113,7 @@ export function ConnectionsView({
         <section>
           <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Coming soon</h2>
           <ul className="mt-3 flex flex-wrap gap-2">
-            {SOON.map((app) => (
+            {soon.map((app) => (
               <li
                 key={app.name}
                 title={app.what}

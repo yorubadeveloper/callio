@@ -8,6 +8,7 @@ import type { PlanId } from "@/lib/pricing";
 export type SkillId =
   | "briefing"
   | "calendar"
+  | "apps"
   | "memory"
   | "scheduling"
   | "answers"
@@ -59,6 +60,17 @@ export const SKILLS: Skill[] = [
     instructions:
       "Only when their Google Calendar is connected (see the About section). Before creating or moving an event, say the title and new time back and get a clear yes. Moving an event doesn't email the other guests; tell them so they can let people know. Never delete events. You also look ahead on its own: for an interview, a trip or a first meeting you look the company or place up and send them notes in a new chat; when what you remember mentions it, build on those notes and offer a practice run. They can turn this off on the Connections page.",
     tools: ["get_calendar_events", "create_calendar_event", "move_calendar_event"],
+    minPlan: "free",
+    status: "live",
+  },
+  {
+    id: "apps",
+    title: "Use your apps",
+    summary: "Read your mail, notes and to-dos, and reply or add things when you say so. Works with Gmail, Outlook, Notion and Todoist.",
+    examples: ["Anything important in my inbox?", "Reply to Dana that 3pm works", "Add milk to my to-do list"],
+    instructions:
+      "Only for apps listed under 'Their connected apps'. If they ask about one that isn't listed, say they can connect it in the Callio app under You, then Connected apps. Mail: say who it's from and what they want, most important first.",
+    tools: ["use_app"],
     minPlan: "free",
     status: "live",
   },

@@ -20,6 +20,7 @@ interface ToolMeta {
 }
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
+const appName = (v: unknown) => (str(v) ? str(v)[0].toUpperCase() + str(v).slice(1) : "your apps");
 
 export const TOOLS: Record<string, ToolMeta> = {
   remember: {
@@ -349,6 +350,28 @@ export const TOOLS: Record<string, ToolMeta> = {
           arguments: { type: "object", description: "The tool's inputs, matching its input schema." },
         },
         required: ["connector"],
+      },
+    },
+  },
+  use_app: {
+    kind: "search",
+    label: (a) => (a.confirm ? `Finishing up in ${appName(a.app)}` : `Looking in ${appName(a.app)}`),
+    done: (a) => (a.confirm ? `Done in ${appName(a.app)}` : `Used ${appName(a.app)}`),
+    scheduling: FunctionResponseScheduling.WHEN_IDLE,
+    declaration: {
+      name: "use_app",
+      description:
+        "Use one of their connected apps: Gmail, Outlook, Notion or Todoist. The actions and inputs for each are under 'Their connected apps'. Sending and inviting return a confirm id first: read it back, wait for their yes, then call again with just `app` and `confirm`.",
+      behavior: Behavior.BLOCKING,
+      parametersJsonSchema: {
+        type: "object",
+        properties: {
+          app: { type: "string", enum: ["gmail", "outlook", "notion", "todoist"] },
+          action: { type: "string", description: "An action name from the app's list." },
+          arguments: { type: "object", description: "The action's inputs by name." },
+          confirm: { type: "string", description: "The confirm id, only after they said yes to what you read back." },
+        },
+        required: ["app"],
       },
     },
   },
