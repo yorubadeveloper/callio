@@ -352,6 +352,10 @@ export interface ConnectedApp {
   account: string | null;
   /** Agents may change things there (send, add, tick off). Off until switched on. */
   can_write: boolean;
+  /** Needs a bigger plan to connect or use (Free covers one app). */
+  locked?: boolean;
+  /** Needs a paid plan to let agents change things. */
+  changes_locked?: boolean;
   connected_at: string | null;
 }
 

@@ -458,7 +458,7 @@ export default function PrivacyPage() {
         <p>
           Some providers above process data outside the EU/EEA. Where the European Commission has found a country’s
           protection adequate, we rely on that decision, including the Data Privacy Framework where the provider is
-          certified under it (Art. 45 GDPR). Otherwise, we use the European Commission’s Standard Contractual Clauses (Art. 46(2)(c)
+          certified under it (Art. 45 GDPR). Otherwise, unless the table below says so, we use the European Commission’s Standard Contractual Clauses (Art. 46(2)(c)
           GDPR), plus extra safeguards where needed. You can ask us for a copy of the relevant safeguards.
         </p>
         <div className="table-wrap">

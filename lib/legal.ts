@@ -177,7 +177,7 @@ export const LEGAL = {
       data: "Access tokens, a user ID, and the emails, events, pages and tasks your agents look up or send (logged for up to one year)",
       location: "United States",
       role: "Processor",
-      safeguard: "EU Standard Contractual Clauses",
+      safeguard: "Composio's published terms. EU Standard Contractual Clauses are not in place yet; connecting an app is optional",
       status: "active",
     },
     {

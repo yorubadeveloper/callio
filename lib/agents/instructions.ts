@@ -159,7 +159,7 @@ function connectedApps(apps: NonNullable<CallStart["apps"]>, chat: boolean): str
       .filter((x) => a.can_write || !x.changes)
       .map((x) => `- ${x.name} {${x.inputs}}: ${x.what}`)
       .join("\n");
-    return `${a.name} (${a.does}${a.can_write ? "" : ", read only: they can let you make changes under Connected apps"})\n${actions}`;
+    return `${a.name} (${a.does}${a.can_write ? "" : ", read only: changes need a paid plan and their switch under Connected apps"})\n${actions}`;
   });
   const waiting = chat
     ? apps.flatMap((a) =>

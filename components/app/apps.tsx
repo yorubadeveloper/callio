@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle,
@@ -81,7 +82,8 @@ export function Apps({ apps: initial, result }: { apps: ConnectedApp[]; result?:
   const disconnect = (app: ConnectedApp) =>
     run(app, "Couldn't disconnect. Try again.", async () => {
       await api(`/apps/${app.app}`, { method: "DELETE" });
-      put({ ...app, connected: false, needs_reconnect: false, can_write: false, account: null, connected_at: null });
+      // The others may open up again: Free covers one app.
+      setApps(await api<ConnectedApp[]>("/apps"));
       router.replace("/app/connections", { scroll: false });
     });
 
@@ -135,6 +137,11 @@ export function Apps({ apps: initial, result }: { apps: ConnectedApp[]; result?:
                     </p>
                   )}
                 </div>
+                {app.locked && !app.connected ? (
+                  <Link href="/app/billing" className={cn(btn.soft, "h-10 shrink-0 px-4 text-[14px]")}>
+                    Upgrade
+                  </Link>
+                ) : (
                 <button
                   type="button"
                   disabled={busy !== null}
@@ -145,15 +152,27 @@ export function Apps({ apps: initial, result }: { apps: ConnectedApp[]; result?:
                   {busy === app.app && <Spinner />}
                   {app.connected ? "Disconnect" : app.needs_reconnect ? "Reconnect" : "Connect"}
                 </button>
+                )}
               </div>
               {app.connected && (
                 <div className="mt-3 border-t border-line pt-3">
-                  <Switch
-                    checked={app.can_write}
-                    onChange={(next) => setWrite(app, next)}
-                    label={look.write}
-                    hint={look.hint}
-                  />
+                  {app.locked || app.changes_locked ? (
+                    <p className="text-[13px] text-ink-soft">
+                      {app.locked
+                        ? "Your plan covers one app, so agents can't use this one. "
+                        : "On the Free plan agents only read. "}
+                      <Link href="/app/billing" className="font-medium text-ink underline underline-offset-4">
+                        {app.locked ? "Upgrade to use it" : `Upgrade to ${look.write[0].toLowerCase()}${look.write.slice(1)}`}
+                      </Link>
+                    </p>
+                  ) : (
+                    <Switch
+                      checked={app.can_write}
+                      onChange={(next) => setWrite(app, next)}
+                      label={look.write}
+                      hint={look.hint}
+                    />
+                  )}
                 </div>
               )}
               {error?.app === app.app && (
