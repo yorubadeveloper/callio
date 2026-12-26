@@ -26,6 +26,7 @@ const ICONS: Record<string, Icon> = {
   check_sources: Pulse,
   use_connector_tool: Plugs,
   use_app: SquaresFour,
+  notes_settings: Bell,
   call_contact: PhoneOutgoing,
   follow_team: SoccerBall,
   unfollow_team: BellSlash,

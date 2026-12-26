@@ -375,6 +375,28 @@ export const TOOLS: Record<string, ToolMeta> = {
       },
     },
   },
+  notes_settings: {
+    kind: "other",
+    label: () => "Updating what I message you about",
+    done: (a) =>
+      a.stop ? `Won't message about ${str(a.stop)}` : a.want ? `Will look out for ${str(a.want)}` : "Updated what I message you about",
+    scheduling: FunctionResponseScheduling.WHEN_IDLE,
+    declaration: {
+      name: "notes_settings",
+      description:
+        "What you write to them about on your own. Use it when they say they don't want to hear about something, want more of it, want fewer or more messages, or want you to keep an eye on their inbox (or stop). Without arguments: how it's set and what you're keeping in mind.",
+      behavior: Behavior.BLOCKING,
+      parametersJsonSchema: {
+        type: "object",
+        properties: {
+          stop: { type: "string", description: "One thing they don't want messages about, in their words." },
+          want: { type: "string", description: "One thing they'd like to hear about." },
+          level: { type: "string", enum: ["off", "normal", "more"] },
+          watch_inbox: { type: "boolean", description: "Look at new mail on your own. Only when they clearly ask for it." },
+        },
+      },
+    },
+  },
   call_contact: {
     kind: "schedule",
     label: (a) => `Booking a call to ${str(a.contact)}`,

@@ -356,7 +356,25 @@ export interface ConnectedApp {
   locked?: boolean;
   /** Needs a paid plan to let agents change things. */
   changes_locked?: boolean;
+  /** Mail apps: agents look at new mail on their own. Null for the others. */
+  watching?: boolean | null;
+  watching_locked?: boolean | null;
   connected_at: string | null;
+}
+
+/** What agents keep in mind for them between conversations (GET /v1/companion). */
+export interface Companion {
+  loops: {
+    id: string;
+    kind: "plan" | "waiting" | "promise" | "goal";
+    what: string;
+    missing: string | null;
+    due_at: string | null;
+    created_at: string;
+  }[];
+  stop: string[];
+  want: string[];
+  inbox: string[];
 }
 
 /** The same app as the agent sees it. */
@@ -406,7 +424,7 @@ export type NudgeLevel = "off" | "normal" | "more";
 export interface Nudge {
   id: string;
   agent_id: string | null;
-  kind: "news" | "followup" | "question" | "checkin" | "birthday" | "holiday" | "prep";
+  kind: "news" | "followup" | "question" | "checkin" | "birthday" | "holiday" | "prep" | "note";
   text: string;
   /** What the agent found, for the call the note opens. */
   facts: string | null;

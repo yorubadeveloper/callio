@@ -15,6 +15,7 @@ import type { PersonalAgent } from "@/lib/agents/personalize";
 import type { ConnectedApp, Connector, MorningCall, User } from "@/lib/types";
 import { APP_LOOK, Apps } from "./apps";
 import { Follows } from "./follows";
+import { KeepingInMind } from "./keeping-in-mind";
 import { MorningCallCard } from "./morning-call";
 import { Sources } from "./sources";
 import { btn, PageTitle, Switch } from "./ui";
@@ -61,6 +62,7 @@ export function RoutinesView({
         back={{ href: "/app/you", label: "You" }}
       />
       <MorningCallCard morning={morning} agents={agents} connectors={connectors} user={user} />
+      <KeepingInMind timezone={user.timezone} locale={user.locale} />
       <section className="mt-8">
         <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Watching</h2>
         <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start">

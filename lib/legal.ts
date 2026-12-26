@@ -24,9 +24,9 @@ const TRANSFER_SAFEGUARD =
 
 export const LEGAL = {
   /** ISO date of the last change to any legal page. */
-  lastUpdated: "2026-12-22",
+  lastUpdated: "2026-12-27",
   /** Human-readable version of lastUpdated. */
-  lastUpdatedLabel: "22 December 2026",
+  lastUpdatedLabel: "27 December 2026",
 
   product: "Callio",
   domain: "callio.site",

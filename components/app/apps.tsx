@@ -87,9 +87,9 @@ export function Apps({ apps: initial, result }: { apps: ConnectedApp[]; result?:
       router.replace("/app/connections", { scroll: false });
     });
 
-  const setWrite = (app: ConnectedApp, can_write: boolean) => {
-    put({ ...app, can_write });
-    void api<ConnectedApp>(`/apps/${app.app}`, { method: "PATCH", body: { can_write } }).then(put, () => {
+  const save = (app: ConnectedApp, patch: { can_write?: boolean; watching?: boolean }) => {
+    put({ ...app, ...patch });
+    void api<ConnectedApp>(`/apps/${app.app}`, { method: "PATCH", body: patch }).then(put, () => {
       put(app);
       setError({ app: app.app, text: "Couldn't save that. Try again." });
     });
@@ -168,9 +168,28 @@ export function Apps({ apps: initial, result }: { apps: ConnectedApp[]; result?:
                   ) : (
                     <Switch
                       checked={app.can_write}
-                      onChange={(next) => setWrite(app, next)}
+                      onChange={(next) => save(app, { can_write: next })}
                       label={look.write}
                       hint={look.hint}
+                    />
+                  )}
+                </div>
+              )}
+              {app.connected && !app.locked && app.watching != null && (
+                <div className="mt-3 border-t border-line pt-3">
+                  {app.watching_locked ? (
+                    <p className="text-[13px] text-ink-soft">
+                      Agents can also spot what needs you in new mail.{" "}
+                      <Link href="/app/billing" className="font-medium text-ink underline underline-offset-4">
+                        Upgrade to use it
+                      </Link>
+                    </p>
+                  ) : (
+                    <Switch
+                      checked={app.watching}
+                      onChange={(next) => save(app, { watching: next })}
+                      label="Keep an eye on my inbox"
+                      hint="About once an hour, your agents see who new mail is from, the subject and first lines, and open one if it looks like it needs you. That goes to Google's Gemini to decide. You only hear when something does."
                     />
                   )}
                 </div>

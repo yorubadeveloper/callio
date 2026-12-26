@@ -245,11 +245,20 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Connected apps (optional).</strong> If you connect Gmail, Outlook, Notion or Todoist, your agents
-            can look things up there when you ask and for your briefings. They change or send something only if you
+            can look things up there when you ask and for your briefings. If you also switch on “Keep an eye on my
+            inbox”, they check for new mail about once an hour: Gemini gets the sender, subject and first lines, and the
+            whole email if one seems to need you. We keep those first lines for up to a day, and nothing once you switch
+            it off. They change or send something only if you
             switch that on, and mail and invitations only after you say yes to each one. The sign-in and requests run
             through Composio, which keeps the access tokens. We store which account is connected, and what your agent
             told you about it in your chats and call transcripts. We don&apos;t keep a copy of your mailbox or notes.
             Composio keeps logs of these requests, including their content, for up to one year.
+          </li>
+          <li>
+            <strong>What agents keep in mind.</strong> After a call or chat, Gemini picks out plans and things you&apos;re
+            waiting for, so an agent can message you when it matters. You can see and remove them under You, then
+            Routines. They go when they&apos;re done or after a few weeks. We also note for 30 days, in a few words and
+            without the content, why an agent wrote to you or stayed quiet.
           </li>
           <li>
             <strong>Technical logs.</strong> IP address, browser type, timestamps and error logs, which our hosting

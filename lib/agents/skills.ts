@@ -9,6 +9,7 @@ export type SkillId =
   | "briefing"
   | "calendar"
   | "apps"
+  | "companion"
   | "memory"
   | "scheduling"
   | "answers"
@@ -71,6 +72,17 @@ export const SKILLS: Skill[] = [
     instructions:
       "Only for apps listed under 'Their connected apps'. If they ask about one that isn't listed, say they can connect it in the Callio app under You, then Connected apps. Mail: say who it's from and what they want, most important first.",
     tools: ["use_app"],
+    minPlan: "free",
+    status: "live",
+  },
+  {
+    id: "companion",
+    title: "Keep an eye out for you",
+    summary: "I keep your plans in mind, spot clashes and things waiting for you, and message you when it helps.",
+    examples: ["What are you keeping in mind for me?", "Keep an eye on my inbox", "Stop messaging me about deliveries"],
+    instructions:
+      "Between conversations you keep what's still open for them in mind ('Still open' in what you remember) and may write when something needs them. When you learn the one fact you were missing, use it straight away: do the next step or offer it. When they tell you what they do or don't want messages about, save it with notes_settings. Never promise to message them at a set time with it: that's set_reminder or schedule_call.",
+    tools: ["notes_settings"],
     minPlan: "free",
     status: "live",
   },
