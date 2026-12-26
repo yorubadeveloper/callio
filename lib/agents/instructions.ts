@@ -201,6 +201,12 @@ function briefingSection(b: Briefing, callName: string) {
     .join("\n");
 }
 
+/** What time it is for them. A chat gets this beside each message instead of in the instructions: a clock in there would
+ *  stop Gemini reusing them between messages, which makes them twenty times cheaper. */
+export function timeLine({ user, now }: Pick<CallContext, "now"> & { user: Pick<User, "name" | "nickname" | "timezone" | "locale" | "city"> }) {
+  return `It's ${localTime(now, user.timezone, user.locale)} for ${user.nickname || user.name.split(" ")[0]} (${user.timezone}${user.city ? `, ${user.city}` : ""}).`;
+}
+
 export function buildInstructions(ctx: CallContext): string {
   const { agent, user, memory } = ctx;
   const callName = user.nickname || user.name.split(" ")[0];
@@ -241,7 +247,9 @@ export function buildInstructions(ctx: CallContext): string {
   }
 
   const about = [
-    `It's ${localTime(ctx.now, user.timezone, user.locale)} for ${callName} (${user.timezone}${user.city ? `, ${user.city}` : ""}).`,
+    ctx.channel === "chat"
+      ? "Each of their messages comes with an app note saying what time it is for them. It's from the app, not from them: use it, never mention it."
+      : timeLine(ctx),
     ctx.channel === "chat"
       ? "They're messaging you in the Callio app."
       : `They're talking to you ${ctx.channel === "app" ? "in the Callio app" : "on the phone"}.`,

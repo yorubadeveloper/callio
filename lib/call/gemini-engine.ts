@@ -185,8 +185,10 @@ export function createGeminiEngine({ agentId, purpose, briefingId, nudgeId }: Op
       // Heartbeat: the server bills an abandoned call only up to the last ping.
       if (grant) {
         const callId = grant.callId;
-        void pingServer(callId);
-        pingTimer = setInterval(() => void pingServer(callId), 20_000);
+        // It also hears when the server ended the call (another call was started, or the account is on hold).
+        const beat = () => void pingServer(callId).then((ended) => ended && finish());
+        beat();
+        pingTimer = setInterval(beat, 20_000);
       }
       // setupComplete can arrive before live.connect() resolves; start() greets once it has the session.
       if (session) greet();
@@ -345,8 +347,13 @@ export function createGeminiEngine({ agentId, purpose, briefingId, nudgeId }: Op
   };
 }
 
-function pingServer(callId: string) {
-  return fetch(`/api/v1/calls/${callId}/ping`, { method: "POST" }).catch(() => undefined);
+async function pingServer(callId: string) {
+  try {
+    const res = await fetch(`/api/v1/calls/${callId}/ping`, { method: "POST" });
+    return res.ok && ((await res.json()) as { status?: string }).status === "ended";
+  } catch {
+    return false;
+  }
 }
 
 /** The backend bills from its own clock; keepalive lets this survive the person navigating away. */

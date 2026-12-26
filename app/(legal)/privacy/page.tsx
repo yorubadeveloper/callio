@@ -403,7 +403,13 @@ export default function PrivacyPage() {
             <strong>When you delete your account:</strong> we delete your memory, transcripts, schedules and account
             data within {retention.deletionDays} days. Records we must keep by law, such as tax and accounting
             records, are kept for the legally required period (in Germany usually up to 10 years). Most purchase
-            records are kept by Stripe as merchant of record.
+            records are kept by Stripe as merchant of record. To stop free credits being claimed twice and bans being
+            dodged, we keep a scrambled fingerprint of your email and sign-in ID that we can&apos;t turn back into
+            either, with the free credits you had left: for a year, or for as long as a ban lasts.
+          </li>
+          <li>
+            <strong>Usage counts:</strong> what each AI request was for and how much it used, never what was said, for
+            90 days.
           </li>
           <li>
             <strong>Push subscriptions:</strong> until you turn off notifications or the browser invalidates them.

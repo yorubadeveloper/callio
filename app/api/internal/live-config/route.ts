@@ -5,6 +5,7 @@ import {
   buildErrandInstructions,
   buildInstructions,
   contactLanguages,
+  timeLine,
 } from "@/lib/agents/instructions";
 import { personalize } from "@/lib/agents/personalize";
 import {
@@ -52,6 +53,7 @@ export async function POST(req: Request) {
         now,
       }),
       tools: chatTools(start.user.plan),
+      now: timeLine({ user: start.user, now }),
     });
   }
   if (setup.kind === "errand") {

@@ -194,7 +194,7 @@ export const TOOLS: Record<string, ToolMeta> = {
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "get_weather",
-      description: "Current weather and today's forecast for a place.",
+      description: "Weather now and the forecast for a place. Always this for weather, never web_search.",
       behavior: Behavior.BLOCKING,
       parametersJsonSchema: {
         type: "object",
