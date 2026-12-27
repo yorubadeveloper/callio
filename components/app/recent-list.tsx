@@ -31,7 +31,7 @@ export function RecentRows({
               {a ? (
                 <AgentAvatar agent={a} halo={false} className="size-full" />
               ) : (
-                <span className="grid size-full place-items-center bg-tint-amber text-ink">
+                <span className="grid size-full place-items-center bg-ink/[0.06] text-ink">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
                     <path d={BELL} />
                   </svg>
@@ -66,13 +66,13 @@ export function RecentRows({
   );
 }
 
-/** The amber Coming up card: what's booked, soonest first. */
+/** The Coming up card: what's booked, soonest first. */
 export function ComingUpCard({ items, more, href = "/app/upcoming" }: { items: ComingUpItem[]; more?: number; href?: string }) {
   return (
-    <section className="flex flex-col gap-2.5 rounded-[28px] bg-tint-amber px-5 py-[18px]">
+    <section className="calm-card flex flex-col gap-2.5 rounded-[28px] px-5 py-[18px]">
       <div className="flex items-center justify-between">
-        <span className="calm-label text-on-amber">Coming up</span>
-        <Link href={href} className="-my-3 inline-flex min-h-11 items-center px-1 text-[13.5px] font-semibold text-on-amber underline-offset-4 hover:underline">
+        <span className="calm-label text-ink-soft">Coming up</span>
+        <Link href={href} className="-my-3 inline-flex min-h-11 items-center px-1 text-[13.5px] font-semibold text-ink-soft underline-offset-4 hover:underline">
           {more ? `All ${more}` : "Manage"}
         </Link>
       </div>

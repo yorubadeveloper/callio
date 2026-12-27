@@ -15,15 +15,19 @@
   --color-ink-soft: var(--ink-soft);
   --color-plate: var(--plate);
   --color-line: var(--line);
-  --color-coral: #F17660;
-  --color-amber: #F4BA6A;
-  --color-teal: #64B2AF;
-  --color-peri: #8896E3;
+  --color-coral: var(--accent-coral);
+  --color-amber: var(--accent-amber);
+  --color-teal: var(--accent-teal);
+  --color-peri: var(--accent-peri);
   /* v2 "Calm": light tints of the four brand colours for cards, and the ink they carry. */
   --color-tint-teal: var(--tint-teal);
   --color-tint-amber: var(--tint-amber);
   --color-tint-coral: var(--tint-coral);
   --color-tint-peri: var(--tint-peri);
+  --color-bold-teal: var(--bold-teal);
+  --color-bold-amber: var(--bold-amber);
+  --color-bold-coral: var(--bold-coral);
+  --color-bold-peri: var(--bold-peri);
   --color-ink-mid: var(--ink-mid);
   --color-on-coral: var(--on-coral);
   --color-on-amber: var(--on-amber);
@@ -380,30 +384,71 @@ html {
 
 /* ---------- v2 "Calm": the signed-in app ---------- */
 :root {
-  --tint-teal: #DDEFEE;
-  --tint-amber: #FCEBD2;
-  --tint-coral: #FDE3DC;
-  --tint-peri: #E3E7FA;
+  /* The logo's colours; the signed-in app (.calm) uses the stronger ones below. */
+  --accent-teal: #64B2AF;
+  --accent-amber: #F4BA6A;
+  --accent-coral: #F17660;
+  --accent-peri: #8896E3;
+  --tint-teal: #BFE6E1;
+  --tint-amber: #FBDFA8;
+  --tint-coral: #FBCDBF;
+  --tint-peri: #D0D7FB;
+  /* Each agent's full colour: its card on Home, send and call in its chat. Dark ink on it in both themes. */
+  --bold-teal: #54BFB5;
+  --bold-amber: #F5BA55;
+  --bold-coral: #F4866B;
+  --bold-peri: #909DF1;
   --ink-mid: #3D3B37;
-  --on-coral: #A23A26;
-  --on-amber: #8A5A17;
+  --on-coral: #8A2814;
+  --on-amber: #7A4A06;
   --on-teal: #24605D;
   --on-peri: #3B4699;
 }
 .dark {
-  --tint-teal: #1A2B29;
-  --tint-amber: #2D2417;
-  --tint-coral: #33201B;
-  --tint-peri: #1F2236;
-  --ink-mid: #CFCCC5;
-  --on-coral: #F4A08F;
-  --on-amber: #EBC283;
+  --tint-teal: #1C4A46;
+  --tint-amber: #54401C;
+  --tint-coral: #5F3224;
+  --tint-peri: #343D73;
+  --bold-teal: #4DB0A7;
+  --bold-amber: #E5A945;
+  --bold-coral: #EA775C;
+  --bold-peri: #8492EC;
+  --ink-mid: #DAD7D0;
+  --on-coral: #F7AE9F;
+  --on-amber: #F2C685;
   --on-teal: #8FD0CC;
   --on-peri: #B3BCF2;
 }
+/* On an agent's full colour everything is dark ink on light plates, in both themes. */
+.on-bold { --ink: #121212; --page: #FAF9F6; --on-coral: #121212; --on-amber: #121212; --on-teal: #121212; --on-peri: #121212; --ink-mid: rgb(18 18 18 / 0.8); --ink-soft: rgb(18 18 18 / 0.72); --plate: #FFFFFF; --line: rgb(18 18 18 / 0.1); color: var(--ink); }
+/* An agent's full colour, between flat and glass: light falling from the top, a touch more in one corner, and a thin
+   bright edge. .fill-glow adds a faint pool of the same colour under a big card. .soft-* is for their messages.
+   The phone app: `lit` in lib/theme.ts and `fill` in components/calm.tsx. */
+.fill-teal, .fill-amber, .fill-coral, .fill-peri {
+  background: radial-gradient(ellipse farthest-side at 8% 0%, rgb(255 255 255 / 0.18), transparent), linear-gradient(to bottom, var(--top) -30%, var(--mid) 48%, var(--deep) 112%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.16), var(--glow, 0 0 #0000);
+}
+.fill-glow { --glow: 0 14px 26px -14px color-mix(in srgb, var(--deep) 60%, transparent); }
+.soft-teal, .soft-amber, .soft-coral, .soft-peri { background: linear-gradient(to bottom, var(--top), var(--deep)); }
+.fill-teal { --top: #86DDD2; --mid: #50BFB4; --deep: #32A99E; }
+.soft-teal { --top: #D0F0EB; --deep: #B1E2DB; }
+.fill-amber { --top: #FFDA92; --mid: #F6BB54; --deep: #F0A335; }
+.soft-amber { --top: #FFEBC4; --deep: #FCD999; }
+.fill-coral { --top: #FFAF9A; --mid: #F58669; --deep: #EC6C4F; }
+.soft-coral { --top: #FFDBD0; --deep: #FBC0AF; }
+.fill-peri { --top: #B8C1FD; --mid: #909DF4; --deep: #7785EC; }
+.soft-peri { --top: #DFE4FF; --deep: #C2CBFB; }
+.dark .fill-teal { --top: #79CFC5; --mid: #49B2A8; --deep: #2F9C92; }
+.dark .soft-teal { --top: #245A55; --deep: #1A4642; }
+.dark .fill-amber { --top: #F6CC80; --mid: #E8AC48; --deep: #DC942F; }
+.dark .soft-amber { --top: #67501F; --deep: #4F3D18; }
+.dark .fill-coral { --top: #F8A18A; --mid: #EA785C; --deep: #DF6448; }
+.dark .soft-coral { --top: #743D2C; --deep: #582D20; }
+.dark .fill-peri { --top: #AAB4F6; --mid: #8592EE; --deep: #6E7CE2; }
+.dark .soft-peri { --top: #414C8C; --deep: #313A70; }
 /* The app's ground is a touch warmer and lighter than the landing page's. */
-.calm { --page: #FAF9F6; }
-.dark .calm { --page: #131210; --plate: #1E1D1A; --line: rgb(243 242 238 / 0.1); }
+.calm { --page: #FAF9F6; --accent-teal: var(--bold-teal); --accent-amber: var(--bold-amber); --accent-coral: var(--bold-coral); --accent-peri: var(--bold-peri); --ink-soft: #54524D; }
+.dark .calm { --ink-soft: #C6C2B9; --page: #131210; --plate: #1E1D1A; --line: rgb(243 242 238 / 0.1); }
 
 .calm-card {
   background: var(--plate);

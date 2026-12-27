@@ -32,7 +32,7 @@ export default async function YouPage({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="mx-auto flex max-w-[640px] flex-col gap-3">
-      <section className="flex flex-col gap-4 rounded-[30px] bg-tint-peri p-[18px]">
+      <section className="calm-card flex flex-col gap-4 rounded-[30px] p-[18px]">
         <Link href="/app/you/profile" className="flex items-center gap-3.5">
           <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-peri font-display text-[24px] text-[#121212]">
             {user.image ? (
@@ -49,9 +49,9 @@ export default async function YouPage({ searchParams }: { searchParams: Promise<
             </span>
           </span>
         </Link>
-        <div className="flex items-center justify-between gap-3 rounded-[22px] bg-plate/75 py-3 pl-4 pr-3">
+        <div className="flex items-center justify-between gap-3 rounded-[22px] bg-ink/[0.04] py-3 pl-4 pr-3">
           <span className="flex flex-col">
-            <span className="calm-label text-on-peri">{p.name} plan</span>
+            <span className="calm-label text-ink-soft">{p.name} plan</span>
             <span className="text-[17px] font-bold">
               {user.credits.total} credits{" "}
               <span className="text-[14px] font-medium text-ink-soft">≈ {user.credits.total} min</span>
@@ -67,8 +67,8 @@ export default async function YouPage({ searchParams }: { searchParams: Promise<
       </section>
 
       <div className="grid grid-cols-2 gap-3">
-        <Tile href="/app/memory" title="Memory" sub={`${memories.length} ${memories.length === 1 ? "thing" : "things"}`} tint="bg-tint-coral" d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z" />
-        <Tile href="/app/routines" title="Routines" sub={routines ? `${routines} running` : "Morning call, watching"} tint="bg-tint-amber" d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" />
+        <Tile href="/app/memory" title="Memory" sub={`${memories.length} ${memories.length === 1 ? "thing" : "things"}`} d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z" />
+        <Tile href="/app/routines" title="Routines" sub={routines ? `${routines} running` : "Morning call, watching"} d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" />
       </div>
 
       <div className="calm-card overflow-hidden rounded-[24px]">
@@ -100,10 +100,10 @@ function Row({ href, label, value }: { href: string; label: string; value?: stri
   );
 }
 
-function Tile({ href, title, sub, tint, d }: { href: string; title: string; sub: string; tint: string; d: string }) {
+function Tile({ href, title, sub, d }: { href: string; title: string; sub: string; d: string }) {
   return (
     <Link href={href} className="calm-card flex flex-col gap-2.5 rounded-[24px] p-3.5 transition-transform hover:-translate-y-0.5">
-      <span className={`grid size-10 place-items-center rounded-full text-ink ${tint}`}>
+      <span className="grid size-10 place-items-center rounded-full bg-ink/[0.06] text-ink">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d={d} />
         </svg>

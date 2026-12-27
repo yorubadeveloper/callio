@@ -45,7 +45,11 @@ async function forward(req: NextRequest, { params }: { params: Promise<{ path: s
     // Stream the body through untouched so JSON and screenshots both work.
     return new NextResponse(res.status === 204 ? null : res.body, {
       status: res.status,
-      headers: { "content-type": res.headers.get("content-type") ?? "application/json", "cache-control": "no-store" },
+      headers: {
+        "content-type": res.headers.get("content-type") ?? "application/json",
+        // A picture never changes, and only its owner gets it.
+        "cache-control": res.ok && path.startsWith("chat-images/") ? "private, max-age=604800, immutable" : "no-store",
+      },
     });
   } catch {
     return NextResponse.json({ detail: "Callio is having trouble right now. Try again in a moment." }, { status: 502 });

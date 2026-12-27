@@ -4,24 +4,29 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } f
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowUp, CaretDown, Phone, Plus, Trash, WarningCircle } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowUp, CaretDown, Microphone, Phone, Plus, Smiley, Trash, WarningCircle, X } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { AgentAvatar } from "@/components/agent/agent-avatar";
 import { MoreSheet } from "@/components/app/calm";
+import { BOLD, SOFT, toneOf, type Tone } from "@/components/app/calm-tokens";
 import { Sheet } from "@/components/app/ui";
 import { Markdown } from "@/components/app/markdown";
 import type { PersonalAgent } from "@/lib/agents/personalize";
 import { TOOLS } from "@/lib/agents/tools";
 import { toolGlyph } from "@/lib/tool-icons";
 import { api, ApiError } from "@/lib/api";
+import { MAX_PICTURES } from "@/lib/chat-limits";
+import { shrinkPicture, toBase64, type Picture } from "@/lib/media";
 import { clockTime, dayLabel } from "@/lib/format";
 import { CREDIT_COSTS } from "@/lib/pricing";
 import type { ChatMessage, ChatThread } from "@/lib/types";
 import { ChatList, UNTITLED } from "./chat-list";
+import { ReactionBadge, ReactionPicker } from "./reactions";
+import { useVoice, VoiceBar, VoiceMark, type Recording } from "./voice";
 
 const SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
 
-type Pending = ChatMessage & { pending?: true };
+type Pending = ChatMessage & { pending?: true; previews?: Picture[] };
 type Page = { messages: ChatMessage[]; has_more: boolean };
 
 const byActivity = (a: ChatThread, b: ChatThread) => b.last_message_at.localeCompare(a.last_message_at);
@@ -56,7 +61,13 @@ export function ChatRoom({
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [draft, setDraft] = useState(say ?? "");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<{ text: string; status: number; retry?: string } | null>(null);
+  const [error, setError] = useState<{ text: string; status: number; retry?: () => void } | null>(null);
+  const [pictures, setPictures] = useState<Picture[]>([]);
+  // A voice message being written out, before it's sent.
+  const [hearing, setHearing] = useState(false);
+  const files = useRef<HTMLInputElement>(null);
+  const fail = useCallback((text: string) => setError({ text, status: 0 }), []);
+  const voice = useVoice((r) => void sendVoice(r), fail);
   const [menu, setMenu] = useState<"closed" | "open" | "confirm">("closed");
   const [threads, setThreads] = useState<ChatThread[]>(initialThreads);
   const [threadId, setThreadId] = useState<string | null>(initialThreadId);
@@ -70,6 +81,10 @@ export function ChatRoom({
   const shown = useRef(initialThreadId);
   const titleTimers = useRef<number[]>([]);
   const empty = messages.length === 0;
+  const tone = toneOf(agent);
+  // A row that is only a reaction shows as the emoji on the other message; what the agent did on the way still shows.
+  const visible = messages.filter((m) => !m.silent || m.tools.length > 0);
+  const lastWords = visible.findLast((m) => !m.silent);
   const thread = threads.find((t) => t.id === threadId) ?? null;
 
   useEffect(() => () => titleTimers.current.forEach((t) => window.clearTimeout(t)), []);
@@ -106,6 +121,7 @@ export function ChatRoom({
     setMenu("closed");
     setError(null);
     if (id === threadId) return;
+    voice.cancel();
     show(id);
     stick.current = true;
     if (id === null) {
@@ -167,12 +183,49 @@ export function ChatRoom({
     el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
   }, [draft]);
 
-  async function send(text = draft) {
+  async function addPictures(list: Iterable<File>) {
+    const chosen = [...list].filter((f) => f.type.startsWith("image/"));
+    if (!chosen.length) return;
+    setError(null);
+    const room = MAX_PICTURES - pictures.length;
+    try {
+      const made = await Promise.all(chosen.slice(0, Math.max(room, 0)).map(shrinkPicture));
+      setPictures((p) => [...p, ...made].slice(0, MAX_PICTURES));
+      if (chosen.length > room) fail(`Up to ${MAX_PICTURES} pictures at a time.`);
+    } catch (err) {
+      fail(err instanceof Error ? err.message : "That picture couldn't be opened.");
+    }
+    input.current?.focus();
+  }
+
+  async function sendVoice(r: Recording) {
+    const chat = shown.current;
+    setHearing(true);
+    setError(null);
+    let text: string;
+    try {
+      ({ text } = await api<{ text: string }>("/voice-messages", { method: "POST", body: { audio: await toBase64(r.blob), mime: r.blob.type } }));
+    } catch (err) {
+      const status = err instanceof ApiError ? err.status : 0;
+      // Nobody should have to say it all again because the connection dropped.
+      if (shown.current === chat) setError({ text: err instanceof Error ? err.message : "That didn't go through.", status, retry: status === 422 ? undefined : () => void sendVoice(r) });
+      return;
+    } finally {
+      setHearing(false);
+    }
+    if (shown.current === chat) void send(text, { voice: r.seconds });
+  }
+
+  /** `reactionTo`: the emoji they put on the agent's question, sent as their answer to it. */
+  async function send(text = draft, { reactionTo, voice: seconds, shots = reactionTo ? [] : pictures }: { reactionTo?: string; voice?: number; shots?: Picture[] } = {}) {
     text = text.trim();
-    if (!text || busy) return;
+    if ((!text && !shots.length) || busy) return;
     setBusy(true);
     setError(null);
-    setDraft("");
+    if (!reactionTo) {
+      if (seconds === undefined) setDraft("");
+      setPictures([]);
+    }
     stick.current = true;
     const temp: Pending = {
       id: `pending-${Date.now()}`,
@@ -181,6 +234,9 @@ export function ChatRoom({
       tools: [],
       created_at: new Date().toISOString(),
       pending: true,
+      silent: Boolean(reactionTo),
+      voice: seconds,
+      previews: shots,
     };
     setMessages((m) => [...m, temp]);
     let target = threadId;
@@ -194,7 +250,7 @@ export function ChatRoom({
       }
       const res = await api<{ messages: ChatMessage[]; thread: ChatThread }>(
         `/agents/${agent.id}/chats/${target}/messages`,
-        { method: "POST", body: { text } },
+        { method: "POST", body: { text, reaction_to: reactionTo, voice: seconds, images: shots.length ? shots.map((s) => s.data) : undefined } },
       );
       setThreads((list) => [res.thread, ...list.filter((t) => t.id !== res.thread.id)].sort(byActivity));
       if (shown.current === target) setMessages((m) => [...m.filter((x) => x.id !== temp.id), ...res.messages]);
@@ -211,11 +267,31 @@ export function ChatRoom({
       if (shown.current !== target) return;
       setMessages((m) => m.filter((x) => x.id !== temp.id));
       const status = err instanceof ApiError ? err.status : 0;
-      setError({ text: err instanceof Error ? err.message : "Something went wrong. Try again.", status, retry: text });
-      setDraft((d) => d || text);
+      setError({ text: err instanceof Error ? err.message : "Something went wrong. Try again.", status, retry: seconds === undefined ? undefined : () => void send(text, { voice: seconds, shots }) });
+      if (reactionTo) return;
+      if (seconds === undefined) setDraft((d) => d || text);
+      setPictures((p) => (p.length ? p : shots));
     } finally {
       setBusy(false);
-      input.current?.focus();
+      if (!reactionTo) input.current?.focus();
+    }
+  }
+
+  async function react(m: ChatMessage, emoji: string | null) {
+    if (!threadId) return;
+    const put = (reaction: string | null | undefined) =>
+      setMessages((list) => list.map((x) => (x.id === m.id ? { ...x, reaction } : x)));
+    put(emoji);
+    try {
+      const res = await api<{ message: ChatMessage; answer: boolean }>(
+        `/agents/${agent.id}/chats/${threadId}/messages/${m.id}/reaction`,
+        { method: "PUT", body: { emoji } },
+      );
+      // A 👍 on "Want me to…?" is a yes: the agent gets on with it.
+      if (res.answer && emoji && shown.current === threadId) void send(emoji, { reactionTo: m.id });
+    } catch (err) {
+      put(m.reaction);
+      setError({ text: err instanceof Error ? err.message : "Couldn't add that. Try again.", status: 0 });
     }
   }
 
@@ -247,7 +323,15 @@ export function ChatRoom({
   );
 
   return (
-    <div ref={root} className="calm flex h-dvh flex-col bg-page font-body text-ink">
+    <div
+      ref={root}
+      onDragOver={(e) => e.dataTransfer.types.includes("Files") && e.preventDefault()}
+      onDrop={(e) => {
+        if (!e.dataTransfer.files.length) return;
+        e.preventDefault();
+        void addPictures(e.dataTransfer.files);
+      }}
+      className="calm flex h-dvh flex-col bg-page font-body text-ink">
       {/* header: back, who you're talking to (and which chat, tap to switch), call */}
       <header className="relative z-10 shrink-0 bg-page pt-[calc(env(safe-area-inset-top)+20px)] md:pt-7">
         <div className="mx-auto flex max-w-[720px] items-center gap-3 px-4 pb-2 sm:px-6">
@@ -281,7 +365,7 @@ export function ChatRoom({
           <Link
             href={`/call/${agent.id}`}
             aria-label={`Call ${agent.name}`}
-            className="grid size-12 shrink-0 place-items-center rounded-full bg-teal text-[20px] text-[#0E0E10] transition-transform hover:scale-105"
+            className={cn("grid size-12 shrink-0 place-items-center rounded-full text-[20px] text-[#0E0E10] transition-transform hover:scale-105", BOLD[tone])}
           >
             <Phone weight="fill" />
           </Link>
@@ -319,8 +403,8 @@ export function ChatRoom({
                 </button>
               )}
               <div className="flex flex-col gap-1.5">
-                {messages.map((m, i) => {
-                  const prev = messages[i - 1];
+                {visible.map((m, i) => {
+                  const prev = visible[i - 1];
                   const day = dayLabel(m.created_at, timezone, locale);
                   const newDay = !prev || dayLabel(prev.created_at, timezone, locale) !== day;
                   const grouped = !newDay && prev?.who === m.who;
@@ -331,7 +415,7 @@ export function ChatRoom({
                           {day}
                         </p>
                       )}
-                      <Bubble agent={agent} message={m} grouped={grouped} timezone={timezone} locale={locale} />
+                      <Bubble agent={agent} message={m} tone={tone} last={m === lastWords && !busy} grouped={grouped} timezone={timezone} locale={locale} onReact={(emoji) => void react(m, emoji)} />
                     </Fragment>
                   );
                 })}
@@ -365,10 +449,7 @@ export function ChatRoom({
                   error.retry && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setDraft("");
-                        void send(error.retry);
-                      }}
+                      onClick={error.retry}
                       className="shrink-0 font-semibold underline underline-offset-4"
                     >
                       Try again
@@ -378,6 +459,39 @@ export function ChatRoom({
               </motion.div>
             )}
           </AnimatePresence>
+          <input
+            ref={files}
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            aria-label="Pictures"
+            onChange={(e) => {
+              void addPictures(e.target.files ?? []);
+              e.target.value = "";
+            }}
+          />
+          {pictures.length > 0 && (
+            <ul className="mb-2 flex gap-2">
+              {pictures.map((p, i) => (
+                <li key={i} className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.url} alt={`Picture ${i + 1}`} className="size-[72px] rounded-2xl object-cover" />
+                  <button
+                    type="button"
+                    aria-label={`Remove picture ${i + 1}`}
+                    onClick={() => setPictures((list) => list.filter((x) => x !== p))}
+                    className="absolute -right-4 -top-4 grid size-11 place-items-center"
+                  >
+                    <span className="grid size-6 place-items-center rounded-full bg-ink text-[12px] text-page">
+                      <X weight="bold" />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {voice.on ? <VoiceBar voice={voice} /> : (
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -403,24 +517,46 @@ export function ChatRoom({
               value={draft}
               maxLength={4000}
               onChange={(e) => setDraft(e.target.value)}
+              onPaste={(e) => {
+                const pasted = [...e.clipboardData.files].filter((f) => f.type.startsWith("image/"));
+                if (!pasted.length) return;
+                e.preventDefault();
+                void addPictures(pasted);
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia("(hover: hover)").matches) {
                   e.preventDefault();
                   void send();
                 }
               }}
-              placeholder={`Message ${agent.name}`}
+              placeholder={hearing ? "Listening to your message…" : `Message ${agent.name}`}
               className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-1 py-2.5 text-[16px] leading-snug text-ink outline-none placeholder:text-ink-soft/70"
             />
+            {!draft.trim() && !pictures.length ? (
+              <button
+                type="button"
+                aria-label="Record a voice message"
+                disabled={busy || switching || hearing}
+                onClick={() => {
+                  setError(null);
+                  void voice.start();
+                }}
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-[20px] text-page transition-[transform,opacity] duration-200 hover:scale-105 active:scale-95 disabled:pointer-events-none disabled:opacity-25"
+              >
+                <Microphone weight="fill" />
+              </button>
+            ) : (
             <button
               type="submit"
               aria-label="Send"
-              disabled={busy || switching || !draft.trim()}
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-[19px] text-page transition-[transform,opacity] duration-200 hover:scale-105 active:scale-95 disabled:pointer-events-none disabled:opacity-25"
+              disabled={busy || switching || hearing}
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-[19px] text-page transition-[transform,opacity,background-color] duration-200 hover:scale-105 active:scale-95 disabled:pointer-events-none disabled:opacity-25"
             >
               <ArrowUp weight="bold" />
             </button>
+            )}
           </form>
+          )}
           <p className="mt-2 text-center text-[12px] text-ink-soft/80">
             {CREDIT_COSTS.chatRepliesPerCredit} replies per credit · {credits} credits left
           </p>
@@ -443,7 +579,7 @@ export function ChatRoom({
           </button>
         )}
       </Sheet>
-      <MoreSheet agent={agent} open={more} onClose={() => setMore(false)} />
+      <MoreSheet agent={agent} open={more} onClose={() => setMore(false)} onPicture={() => files.current?.click()} />
     </div>
   );
 }
@@ -481,18 +617,29 @@ function Welcome({ agent, onPick }: { agent: PersonalAgent; onPick: (text: strin
 function Bubble({
   agent,
   message: m,
+  tone,
+  last,
   grouped,
   timezone,
   locale,
+  onReact,
 }: {
   agent: PersonalAgent;
   message: Pending;
+  tone: Tone;
+  /** The newest message: its react button always shows, so touch screens have one too. */
+  last: boolean;
   grouped: boolean;
   timezone: string;
   locale: string;
+  onReact: (emoji: string | null) => void;
 }) {
   const reduce = useReducedMotion();
+  const [picking, setPicking] = useState(false);
+  const hold = useRef<number | undefined>(undefined);
   const mine = m.who === "you";
+  const canReact = !mine && !m.silent && !m.pending;
+  const letGo = () => window.clearTimeout(hold.current);
   return (
     <motion.div
       layout={reduce ? false : "position"}
@@ -501,17 +648,30 @@ function Bubble({
       transition={SPRING}
       className={cn("group flex flex-col", mine ? "items-end" : "items-start", !grouped && "mt-2")}
     >
-      <div
-        title={clockTime(m.created_at, timezone, locale)}
-        className={cn(
-          "max-w-[85%] break-words px-4 py-2.5 text-[16px] leading-[1.45] sm:max-w-[75%]",
-          mine
-            ? "whitespace-pre-wrap rounded-[22px] bg-tint-amber text-ink"
-            : "min-w-0 px-0 text-ink sm:max-w-[92%]",
-        )}
-      >
-        {mine ? <Linked text={m.text} /> : <Markdown text={m.text} />}
-      </div>
+      {mine && <Pictures message={m} />}
+      {!m.silent && m.text && (
+        <div
+          title={clockTime(m.created_at, timezone, locale)}
+          // Hold a message on a touch screen to react, like in any chat app.
+          onTouchStart={canReact ? () => (hold.current = window.setTimeout(() => setPicking(true), 450)) : undefined}
+          onTouchEnd={letGo}
+          onTouchMove={letGo}
+          onTouchCancel={letGo}
+          className={cn(
+            "relative max-w-[85%] break-words px-4 py-2.5 text-[16px] leading-[1.45] sm:max-w-[75%]",
+            mine ? cn("whitespace-pre-wrap rounded-[22px] text-ink", SOFT[tone]) : "min-w-0 px-0 text-ink sm:max-w-[92%]",
+          )}
+        >
+          {m.voice != null && <VoiceMark seconds={m.voice} className="mb-0.5" />}
+          {mine ? <Linked text={m.text} /> : <Markdown text={m.text} />}
+          {canReact && !last && !m.reaction && (
+            <ReactButton onClick={() => setPicking(true)} className="absolute -right-9 top-1.5 hidden opacity-0 focus-visible:opacity-100 group-hover:opacity-100 sm:grid" />
+          )}
+        </div>
+      )}
+      {mine && m.reaction && (
+        <ReactionBadge emoji={m.reaction} label={`${agent.name} reacted ${m.reaction}`} className="-mt-2 mr-3" />
+      )}
       {m.tools.length > 0 && (
         <ul className="mt-2 flex max-w-[85%] flex-col gap-1.5 pl-1">
           {m.tools.map((t, i) => (
@@ -519,7 +679,60 @@ function Bubble({
           ))}
         </ul>
       )}
+      {canReact && (m.reaction || last || picking) && (
+        <div className="relative mt-0.5 flex h-8 items-center">
+          {m.reaction ? (
+            <ReactionBadge emoji={m.reaction} label={`You reacted ${m.reaction}. Change it`} onClick={() => setPicking(true)} />
+          ) : (
+            last && <ReactButton onClick={() => setPicking(true)} className="-ml-1.5 grid" />
+          )}
+          <ReactionPicker
+            open={picking}
+            current={m.reaction ?? null}
+            onClose={() => setPicking(false)}
+            onPick={(emoji) => {
+              setPicking(false);
+              onReact(emoji === m.reaction ? null : emoji);
+            }}
+          />
+        </div>
+      )}
     </motion.div>
+  );
+}
+
+/** The pictures in one of their messages. Each opens full size. */
+function Pictures({ message: m }: { message: Pending }) {
+  const list = m.previews?.length ? m.previews : (m.images ?? []).map((i) => ({ ...i, url: `/api/v1/chat-images/${i.id}` }));
+  if (!list.length) return null;
+  return (
+    <div className={cn("mb-1 grid max-w-[75%] gap-1", list.length > 1 && "grid-cols-2")}>
+      {list.map((p, i) => (
+        <a key={p.url.slice(-40) + i} href={m.previews ? undefined : p.url} target="_blank" rel="noopener noreferrer">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={p.url}
+            alt="Picture you sent"
+            width={p.width}
+            height={p.height}
+            className={cn("rounded-[20px] object-cover", list.length > 1 ? "size-36" : "h-auto max-h-80 w-auto max-w-full")}
+          />
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function ReactButton({ onClick, className }: { onClick: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="React"
+      className={cn("size-8 place-items-center rounded-full text-[19px] text-ink-soft transition-[opacity,background-color] hover:bg-ink/[0.06] hover:text-ink", className)}
+    >
+      <Smiley />
+    </button>
   );
 }
 

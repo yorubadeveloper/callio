@@ -301,6 +301,14 @@ export interface ChatMessage {
   /** Tools the agent ran on the way to this reply. */
   tools: { name: string; args: Record<string, unknown>; ok: boolean }[];
   created_at: string;
+  /** The other side's emoji on this message. */
+  reaction?: string | null;
+  /** Only a reaction (the text is the emoji): hidden, the emoji shows on the other message. */
+  silent?: boolean;
+  /** They said it instead of typing: how long, in seconds. */
+  voice?: number | null;
+  /** Pictures they sent with it: /chat-images/<id>. */
+  images?: { id: string; width: number; height: number }[];
 }
 
 /** One chat (a topic) with an agent. The agent and its memory are shared by all of them. */

@@ -665,8 +665,24 @@ export function chatTools(plan: PlanId) {
   return toolsForPlan(plan)
     .flatMap((t) => t.functionDeclarations ?? [])
     .filter((d) => !CALL_ONLY.has(d.name!))
-    .map(({ name, description, parametersJsonSchema }) => ({ name, description, parametersJsonSchema }));
+    .map(({ name, description, parametersJsonSchema }) => ({ name, description, parametersJsonSchema }))
+    .concat(REACT);
 }
+
+/** Only in a text chat, and run by the backend's chat itself (services/chat.py). */
+const REACT = {
+  name: "react",
+  description:
+    "Put one emoji on the message they just sent. On its own it's your whole reply: use that when their message needs no words. To write as well, put your words in `message`. Not for questions or requests on its own.",
+  parametersJsonSchema: {
+    type: "object",
+    properties: {
+      emoji: { type: "string", description: "Exactly one emoji that fits what they said: ❤️ 😂 🎉 👍 😢 😮 🙏 or any other." },
+      message: { type: "string", description: "What you write along with it, if anything." },
+    },
+    required: ["emoji"],
+  },
+};
 
 /** The Live API tools for a call, limited to what the person's plan includes. */
 export function toolsForPlan(plan: PlanId): Tool[] {

@@ -30,20 +30,20 @@ export default async function RecentsPage({ searchParams }: { searchParams: Prom
       </h1>
 
       <div className="mt-5 grid grid-cols-2 gap-2.5">
-        <Link href="/app/upcoming" className="flex min-w-0 flex-col gap-1 rounded-[24px] bg-tint-amber p-4">
-          <span className="calm-label text-on-amber">Coming up · {comingUp.length}</span>
+        <Link href="/app/upcoming" className="calm-card flex min-w-0 flex-col gap-1 rounded-[24px] p-4">
+          <span className="calm-label text-ink-soft">Coming up · {comingUp.length}</span>
           <span className="truncate text-[16px] font-bold">{next ? next.label : "Nothing booked"}</span>
           <span className="truncate text-[14px] text-ink-mid">{next ? next.title : "Ask on a call"}</span>
         </Link>
         {needsYou.length ? (
-          <Link href={`/app/tasks/${needsYou[0].id}`} className="flex min-w-0 flex-col gap-1 rounded-[24px] bg-tint-coral p-4">
+          <Link href={`/app/tasks/${needsYou[0].id}`} className="on-bold flex min-w-0 flex-col gap-1 rounded-[24px] bg-bold-coral p-4">
             <span className="calm-label text-on-coral">Needs you · {needsYou.length}</span>
             <span className="truncate text-[16px] font-bold">{byId.get(needsYou[0].agent_id)?.name ?? "Your agent"}&apos;s question</span>
             <span className="truncate text-[14px] text-ink-mid">{needsYou[0].confirmation?.question ?? needsYou[0].goal}</span>
           </Link>
         ) : (
-          <Link href="/app/tasks" className="flex min-w-0 flex-col gap-1 rounded-[24px] bg-tint-peri p-4">
-            <span className="calm-label text-on-peri">Web tasks</span>
+          <Link href="/app/tasks" className="calm-card flex min-w-0 flex-col gap-1 rounded-[24px] p-4">
+            <span className="calm-label text-ink-soft">Web tasks</span>
             <span className="truncate text-[16px] font-bold">Nothing waiting</span>
             <span className="truncate text-[14px] text-ink-mid">Start one</span>
           </Link>

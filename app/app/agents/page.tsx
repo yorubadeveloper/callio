@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AgentAvatar } from "@/components/agent/agent-avatar";
 import { Icon } from "@/components/app/calm";
-import { MESSAGE_PATH, PHONE_PATH, tintFor } from "@/components/app/calm-tokens";
+import { BOLD, MESSAGE_PATH, PHONE_PATH, toneOf } from "@/components/app/calm-tokens";
 import { NewAgentButton } from "@/components/app/new-agent-button";
 import { personalize } from "@/lib/agents/personalize";
 import { soon } from "@/lib/format";
@@ -43,7 +43,7 @@ export default async function AgentsPage() {
 
       <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
         {people.map((a, i) => (
-          <section key={a.id} className={`flex flex-col gap-3.5 rounded-[28px] p-[18px] ${tintFor(i)}`}>
+          <section key={a.id} className={"calm-card flex flex-col gap-3.5 rounded-[28px] p-[18px]"}>
             <Link href={`/app/agents/${a.id}`} className="group flex items-center gap-3.5">
               <span className="size-16 shrink-0 overflow-hidden rounded-full">
                 <AgentAvatar agent={a} halo={false} className="size-full" />
@@ -59,13 +59,13 @@ export default async function AgentsPage() {
             <div className="flex gap-2">
               <Link
                 href={`/chat/${a.id}`}
-                className="flex h-[46px] flex-1 items-center justify-center gap-2 rounded-full bg-plate/75 text-[15px] font-bold"
+                className="flex h-[46px] flex-1 items-center justify-center gap-2 rounded-full bg-ink/[0.06] text-[15px] font-bold"
               >
                 <Icon d={MESSAGE_PATH} size={17} width={2} /> Message
               </Link>
               <Link
                 href={`/call/${a.id}`}
-                className="flex h-[46px] flex-1 items-center justify-center gap-2 rounded-full bg-teal text-[15px] font-bold text-[#0E0E10]"
+                className={`flex h-[46px] flex-1 items-center justify-center gap-2 rounded-full text-[15px] font-bold text-[#121212] ${BOLD[toneOf(a, i)]}`}
               >
                 <Icon d={PHONE_PATH} size={17} width={2.2} /> Call
               </Link>

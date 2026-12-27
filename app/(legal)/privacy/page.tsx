@@ -125,7 +125,7 @@ export default function PrivacyPage() {
           and text into speech instead. To give you the conversation you asked for, Callio sends them:
         </p>
         <ul>
-          <li>what you say on calls (live audio) and what you write in chats;</li>
+          <li>what you say on calls (live audio), and what you write, say in voice messages and show in pictures in chats;</li>
           <li>your profile: your name or nickname, “About you”, how you talk, interests, languages, city and time zone;</li>
           <li>what your agents remember about you, and summaries of earlier calls;</li>
           <li>
@@ -163,6 +163,18 @@ export default function PrivacyPage() {
           <li>
             Your agent may save short facts about you as “memory” (for example, your partner’s name or that you
             prefer morning calls). You can see and delete these.
+          </li>
+        </ul>
+        <h3>Pictures and voice messages in chats</h3>
+        <ul>
+          <li>
+            <strong>Voice messages.</strong> Our server passes the recording to Google once to write it out, then drops it. We
+            keep the text and how long it was, never the recording.
+          </li>
+          <li>
+            <strong>Pictures.</strong> We remove hidden details such as where a picture was taken, store it with your chat and
+            send it to Google so your agent can look at it. Deleting the chat deletes its pictures. Please only send
+            pictures of other people if they are fine with it.
           </li>
         </ul>
         <h3>Tools your agent can use</h3>
@@ -215,6 +227,10 @@ export default function PrivacyPage() {
           <li>
             <strong>Call content.</strong> Text transcripts of your calls, one-sentence summaries, call times and
             durations. Audio is processed by Google in real time but not stored by us.
+          </li>
+          <li>
+            <strong>Chat content.</strong> The messages and pictures you send your agents, and their replies. Voice messages
+            are kept as text.
           </li>
           <li>
             <strong>Memory.</strong> Facts your agents save about you, and any text you choose to import from

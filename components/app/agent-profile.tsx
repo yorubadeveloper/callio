@@ -31,7 +31,7 @@ export function AgentProfileView({
   plan,
   timezone,
   locale,
-  tint = "bg-tint-teal",
+  tint = "fill-teal",
 }: {
   agent: UserAgent;
   memories: Memory[];
@@ -63,7 +63,7 @@ export function AgentProfileView({
         </svg>
       </Link>
 
-      <section className={cn("mt-3 flex flex-col items-center gap-2 rounded-[30px] px-4 pb-[18px] pt-[22px] text-center", tint)}>
+      <section className={cn("on-bold fill-glow mt-3 flex flex-col items-center gap-2 rounded-[30px] px-4 pb-[18px] pt-[22px] text-center", tint)}>
         <span className="size-24 overflow-hidden rounded-full">
           <AgentAvatar agent={a} halo={false} className="size-full" />
         </span>
@@ -74,14 +74,14 @@ export function AgentProfileView({
         <div className="mt-1.5 flex flex-wrap justify-center gap-2">
           <Link
             href={`/call/${agent.id}`}
-            className="flex h-11 items-center gap-2 rounded-full bg-teal px-5 text-[15px] font-bold text-[#0E0E10]"
+            className="flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-bold text-white"
           >
             <Phone weight="fill" /> Call
           </Link>
-          <Link href={`/chat/${agent.id}`} className="flex h-11 items-center gap-2 rounded-full bg-plate/80 px-[18px] text-[15px] font-semibold">
+          <Link href={`/chat/${agent.id}`} className="flex h-11 items-center gap-2 rounded-full bg-plate px-[18px] text-[15px] font-semibold">
             <ChatCircleDots weight="fill" /> Message
           </Link>
-          <HearVoice voice={a.persona.voice} name={a.name} label="Voice" className="h-11 bg-plate/80 px-4 text-[15px]" />
+          <HearVoice voice={a.persona.voice} name={a.name} label="Voice" className="h-11 bg-plate px-4 text-[15px]" />
         </div>
       </section>
 
@@ -116,8 +116,8 @@ export function AgentProfileView({
       </div>
 
       {schedules.length > 0 && (
-        <section className="mt-3 flex flex-col gap-2 rounded-[24px] bg-tint-amber px-5 py-4">
-          <span className="calm-label text-on-amber">Coming up</span>
+        <section className="calm-card mt-3 flex flex-col gap-2 rounded-[24px] px-5 py-4">
+          <span className="calm-label text-ink-soft">Coming up</span>
           {schedules.slice(0, 3).map((s) => (
             <div key={s.id} className="flex justify-between gap-4 text-[15px]">
               <b className="min-w-0 truncate font-semibold">{s.briefing ? "Morning call" : s.text}</b>

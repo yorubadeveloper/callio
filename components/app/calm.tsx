@@ -9,7 +9,7 @@ import type { PersonalAgent } from "@/lib/agents/personalize";
 import type { Task } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { LinkPending } from "./link-pending";
-import { MESSAGE_PATH, PHONE_PATH, tintFor } from "./calm-tokens";
+import { BOLD, MESSAGE_PATH, PHONE_PATH, TINT, tintFor, toneOf } from "./calm-tokens";
 import { Sheet } from "./ui";
 
 export { MESSAGE_PATH, PHONE_PATH, tintFor };
@@ -37,21 +37,21 @@ export function Icon({ d, size = 22, width = 1.9, className }: { d: string; size
 }
 
 /** The big teal Call button with its slow liquid halo. */
-export function CallButton({ agent, size = 88, label }: { agent: Pick<PersonalAgent, "id" | "name">; size?: number; label?: string }) {
+export function CallButton({ agent, size = 88, label, ink = false }: { agent: Pick<PersonalAgent, "id" | "name">; size?: number; label?: string; /** Black, for an agent's full colour, where teal would sink in. */ ink?: boolean }) {
   return (
     <Link
       href={`/call/${agent.id}`}
       className="group flex flex-col items-center gap-3.5 text-[15px] font-bold text-ink"
     >
       <span className="relative grid place-items-center" style={{ width: size, height: size }}>
-        <span aria-hidden className="calm-halo absolute -inset-3 rounded-full bg-teal/35 dark:bg-teal/25" />
-        <span aria-hidden className="calm-halo-2 absolute -inset-[5px] rounded-full bg-teal/45 dark:bg-teal/35" />
+        <span aria-hidden className={cn("calm-halo absolute -inset-3 rounded-full", ink ? "bg-white/30" : "bg-teal/35 dark:bg-teal/25")} />
+        <span aria-hidden className={cn("calm-halo-2 absolute -inset-[5px] rounded-full", ink ? "bg-white/45" : "bg-teal/45 dark:bg-teal/35")} />
         <span
-          className="relative grid place-items-center rounded-full bg-teal text-[#0E0E10] transition-transform duration-200 group-hover:scale-[1.03] group-active:scale-95"
+          className={cn("relative grid place-items-center rounded-full transition-transform duration-200 group-hover:scale-[1.03] group-active:scale-95", ink ? "bg-[#121212] text-white" : "bg-teal text-[#0E0E10]")}
           style={{ width: size, height: size }}
         >
           <Icon d={PHONE_PATH} size={Math.round(size * 0.39)} width={2} />
-          <LinkPending veil={false} className="rounded-full bg-teal" />
+          <LinkPending veil={false} className={cn("rounded-full", ink ? "bg-[#121212]" : "bg-teal")} />
         </span>
       </span>
       <span className="max-w-[10rem] truncate">{label ?? `Call ${agent.name.split(" ")[0]}`}</span>
@@ -95,17 +95,34 @@ export function RoundAction({
 }
 
 /** "Ask Laura to…": the less common things, one tap from Home. */
-export function MoreSheet({ agent, open, onClose }: { agent: PersonalAgent; open: boolean; onClose: () => void }) {
+export function MoreSheet({ agent, open, onClose, onPicture }: { agent: PersonalAgent; open: boolean; onClose: () => void; onPicture?: () => void }) {
   const say = (text: string) => `/chat/${agent.id}?t=new&say=${encodeURIComponent(text)}`;
   const options = [
-    { label: "Call me later", href: say("Call me later today at "), d: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0-17M12 7.5V12l3 2", tint: "bg-tint-amber" },
-    { label: "Phone someone for me", href: "/app/contacts", d: PHONE_PATH, tint: "bg-tint-teal" },
-    { label: "Do something on the web", href: `/app/tasks?agent=${agent.id}`, d: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0-17M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5", tint: "bg-tint-peri" },
-    { label: "Remember something", href: say("Remember that "), d: "M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z", tint: "bg-tint-coral" },
+    { label: "Call me later", href: say("Call me later today at "), d: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0-17M12 7.5V12l3 2" },
+    { label: "Phone someone for me", href: "/app/contacts", d: PHONE_PATH },
+    { label: "Do something on the web", href: `/app/tasks?agent=${agent.id}`, d: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0-17M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5" },
+    { label: "Remember something", href: say("Remember that "), d: "M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z" },
   ];
   return (
     <Sheet open={open} onClose={onClose} title={`Ask ${agent.name} to…`}>
       <ul className="flex flex-col gap-1">
+        {onPicture && (
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onPicture();
+              }}
+              className="flex min-h-14 w-full items-center gap-3.5 rounded-[20px] px-2 py-2 text-left text-[16.5px] font-semibold transition-colors hover:bg-ink/[0.04]"
+            >
+              <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-ink", TINT[toneOf(agent)])}>
+                <Icon d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 5 5zM4 16.5l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9h.01" size={20} width={2} />
+              </span>
+              Look at a picture
+            </button>
+          </li>
+        )}
         {options.map((o) => (
           <li key={o.label}>
             <Link
@@ -113,7 +130,7 @@ export function MoreSheet({ agent, open, onClose }: { agent: PersonalAgent; open
               onClick={onClose}
               className="flex min-h-14 items-center gap-3.5 rounded-[20px] px-2 py-2 text-[16.5px] font-semibold transition-colors hover:bg-ink/[0.04]"
             >
-              <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-ink", o.tint)}>
+              <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-ink", TINT[toneOf(agent)])}>
                 <Icon d={o.d} size={20} width={2} />
               </span>
               {o.label}
@@ -176,7 +193,7 @@ export function AgentStage({
 
   if (!agent)
     return (
-      <section className="flex flex-col items-center gap-4 rounded-[36px] bg-tint-teal px-6 py-14 text-center">
+      <section className="on-bold flex flex-col items-center gap-4 rounded-[36px] fill-teal px-6 py-14 text-center">
         <h1 className="font-display text-[clamp(2rem,5vw,2.75rem)] leading-tight font-medium tracking-[-0.035em]">
           {greeting}
         </h1>
@@ -188,11 +205,12 @@ export function AgentStage({
     );
 
   return (
+    <>
     <section
       aria-label={agent.name}
       className={cn(
-        "flex min-w-0 flex-col items-center gap-2.5 rounded-[36px] px-5 pb-9 pt-5 transition-colors duration-500 sm:px-6",
-        tintFor(i),
+        "on-bold fill-glow flex min-w-0 flex-col items-center gap-2.5 rounded-[36px] px-5 pb-9 pt-5 sm:px-6",
+        BOLD[toneOf(agent, i)],
       )}
     >
       {(agents.length > 1 || canAdd) && (
@@ -239,11 +257,12 @@ export function AgentStage({
 
       <div className="mt-6 flex items-start gap-[30px] lg:gap-9">
         <RoundAction label="Message" d={MESSAGE_PATH} href={`/chat/${agent.id}`} />
-        <CallButton agent={agent} />
+        <CallButton agent={agent} ink />
         <RoundAction label="More" d="M12 5v14M5 12h14" strokeWidth={2} onClick={() => setMore(true)} />
       </div>
-      <MoreSheet agent={agent} open={more} onClose={() => setMore(false)} />
     </section>
+    <MoreSheet agent={agent} open={more} onClose={() => setMore(false)} />
+    </>
   );
 }
 
@@ -265,7 +284,7 @@ export function NeedsYou({ task, agent }: { task: Task; agent?: PersonalAgent })
     }
   };
   return (
-    <section className="flex flex-col gap-3 rounded-[28px] bg-tint-coral px-5 py-[18px]">
+    <section className="on-bold flex flex-col gap-3 rounded-[28px] bg-bold-coral px-5 py-[18px]">
       <span className="calm-label text-on-coral">Needs you</span>
       <div className="flex items-center gap-3">
         {agent && (
