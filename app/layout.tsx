@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree, Hanken_Grotesk, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { headers } from "next/headers";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { SessionProvider } from "@/components/providers/session-provider";
@@ -8,6 +9,8 @@ import { livePrices } from "@/lib/server/prices";
 import { Toaster } from "@/components/ui/sonner";
 import { Analytics } from "@/components/analytics/analytics";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
+import { appLanguage, tr } from "@/lib/i18n";
+import { textsVersion } from "@/lib/server/texts";
 
 const figtree = Figtree({
   subsets: ["latin"],
@@ -33,8 +36,9 @@ const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
 });
 
-const description =
-  "Personal AI voice agents with names, voices and memory. They call you with what matters, answer when you call, and get things done for you. Free to start.";
+const title = () => tr("Callio · Agents that pick up the phone");
+const description = () =>
+  tr("Personal AI voice agents with names, voices and memory. They call you with what matters, answer when you call, and get things done for you. Free to start.");
 
 // CSS width, height and pixel ratio of the iPhones with a launch screen in public/splash.
 const SPLASH: [number, number, number][] = [
@@ -53,10 +57,10 @@ const SPLASH: [number, number, number][] = [
 export const metadata: Metadata = {
   metadataBase: new URL("https://callio.site"),
   title: {
-    default: "Callio · Agents that pick up the phone",
+    get default() { return title(); },
     template: "%s · Callio",
   },
-  description,
+  get description() { return description(); },
   applicationName: "Callio",
   keywords: [
     "AI voice assistant",
@@ -73,15 +77,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Callio",
-    title: "Callio · Agents that pick up the phone",
-    description,
+    get title() { return title(); },
+    get description() { return description(); },
     url: "https://callio.site",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Callio · Agents that pick up the phone",
-    description,
+    get title() { return title(); },
+    get description() { return description(); },
   },
   robots: { index: true, follow: true },
   formatDetection: { telephone: false },
@@ -114,13 +118,23 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Reading the request keeps every page rendered per visitor, in their language.
+  await headers();
+  const language = appLanguage();
   const prices = await livePrices();
   return (
     <html
-      lang="en"
+      lang={language}
       suppressHydrationWarning
       className={`${instrument.variable} ${hanken.variable} ${jetbrains.variable}`}
     >
+      {language !== "en" && (
+        <head>
+          {/* Not async: the page's texts must be there before React starts. */}
+          {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+          <script src={`/i18n/${language}.js?v=${textsVersion(language)}`} />
+        </head>
+      )}
       <body className={`${figtree.className} antialiased`}>
         <SessionProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>

@@ -15,6 +15,7 @@ import { LogoMark } from "@/components/brand/logo";
 import { AgentFace } from "./agent-face";
 import { agent, CORAL, TEAL } from "./agents";
 import { LevelBars } from "./level-bars";
+import { tr } from "@/lib/i18n";
 
 /** Width the phone screens are designed at. Smaller phones scale the whole screen down instead of reflowing it. */
 const SCREEN_WIDTH = 272;
@@ -129,14 +130,12 @@ export function IncomingCallScreen() {
           </span>
         </div>
         <p className="mt-5 font-display text-[34px] leading-none font-medium tracking-[-0.03em]">Laura</p>
-        <p className="mt-2 text-[13px] text-[#5E5C57]">Morning brief · calling…</p>
-        <div className="mx-6 mt-6 rounded-2xl bg-white/70 px-4 py-3 text-[13px] leading-snug shadow-sm">
-          &ldquo;Morning! Traffic&apos;s up 18% this week, one deploy failed overnight, and it rains after four.&rdquo;
-        </div>
+        <p className="mt-2 text-[13px] text-[#5E5C57]">{tr("Morning brief · calling…")}</p>
+        <div className="mx-6 mt-6 rounded-2xl bg-white/70 px-4 py-3 text-[13px] leading-snug shadow-sm">{tr("“Morning! Traffic's up 18% this week, one deploy failed overnight, and it rains after four.”")}</div>
       </div>
       <div className="flex justify-between px-10 pb-[12%]">
-        <CallButton label="Decline" color={CORAL} icon={<PhoneDisconnect weight="fill" />} />
-        <CallButton label="Accept" color={TEAL} icon={<Phone weight="fill" />} nudge />
+        <CallButton label={tr("Decline")} color={CORAL} icon={<PhoneDisconnect weight="fill" />} />
+        <CallButton label={tr("Accept")} color={TEAL} icon={<Phone weight="fill" />} nudge />
       </div>
     </div>
   );
@@ -169,10 +168,10 @@ function CallButton({
 /* ---------- You call them ---------- */
 
 const IN_CALL_LINES = [
-  { who: "You", text: "Move my 3pm to tomorrow, and let Dana know." },
-  { who: "Maya", text: "Done. It's Thursday at 3, and I've emailed Dana." },
-  { who: "You", text: "Remind me to bring the contract." },
-  { who: "Maya", text: "I'll call you at 2:50 with it." },
+  { get who() { return tr("You"); }, get text() { return tr("Move my 3pm to tomorrow, and let Dana know."); } },
+  { who: "Maya", get text() { return tr("Done. It's Thursday at 3, and I've emailed Dana."); } },
+  { get who() { return tr("You"); }, get text() { return tr("Remind me to bring the contract."); } },
+  { who: "Maya", get text() { return tr("I'll call you at 2:50 with it."); } },
 ];
 
 export function InCallScreen({ active }: { active: boolean }) {
@@ -233,12 +232,10 @@ export function MessageCallScreen({ active }: { active: boolean }) {
       </div>
       <div className="flex flex-1 flex-col gap-2 px-3 pt-4 text-[14px] leading-snug">
         <Reveal active={active} delay={0.3} className="ml-auto max-w-[78%]">
-          <p className="rounded-[18px] rounded-br-md bg-[#121212] px-3.5 py-2 text-white">
-            Call Mum at 7 and tell her I&apos;m doing well. I&apos;ll visit in December.
-          </p>
+          <p className="rounded-[18px] rounded-br-md bg-[#121212] px-3.5 py-2 text-white">{tr("Call Mum at 7 and tell her I'm doing well. I'll visit in December.")}</p>
         </Reveal>
         <Reveal active={active} delay={1.0} className="max-w-[78%]">
-          <p className="rounded-[18px] rounded-bl-md bg-[#EFEEEA] px-3.5 py-2">Got it. I&apos;ll ring her at 7.</p>
+          <p className="rounded-[18px] rounded-bl-md bg-[#EFEEEA] px-3.5 py-2">{tr("Got it. I'll ring her at 7.")}</p>
         </Reveal>
         <Reveal active={active} delay={1.8} className="max-w-[82%]">
           <div className="rounded-[18px] rounded-bl-md bg-[#EFEEEA] p-2.5">
@@ -247,23 +244,21 @@ export function MessageCallScreen({ active }: { active: boolean }) {
                 <Phone weight="fill" className="text-[14px]" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[12px] font-semibold">Called Mum</p>
+                <p className="text-[12px] font-semibold">{tr("Called Mum")}</p>
                 <div className="mt-1 flex items-center gap-2">
                   <LevelBars color={TEAL} className="h-3" />
                   <span className="font-mono text-[11px] text-[#5E5C57]">1:48</span>
                 </div>
               </div>
             </div>
-            <p className="mt-2 text-[11px] text-[#5E5C57]">Message delivered</p>
+            <p className="mt-2 text-[11px] text-[#5E5C57]">{tr("Message delivered")}</p>
           </div>
         </Reveal>
         <Reveal active={active} delay={2.6} className="max-w-[80%]">
-          <p className="rounded-[18px] rounded-bl-md bg-[#EFEEEA] px-3.5 py-2">
-            She says well done, and to call her on Sunday. She sounded happy.
-          </p>
+          <p className="rounded-[18px] rounded-bl-md bg-[#EFEEEA] px-3.5 py-2">{tr("She says well done, and to call her on Sunday. She sounded happy.")}</p>
         </Reveal>
       </div>
-      <div className="mx-3 mb-9 rounded-full border border-black/10 px-4 py-2 text-[13px] text-[#9A9893]">Message Ada</div>
+      <div className="mx-3 mb-9 rounded-full border border-black/10 px-4 py-2 text-[13px] text-[#9A9893]">{tr("Message Ada")}</div>
     </div>
   );
 }
@@ -271,10 +266,10 @@ export function MessageCallScreen({ active }: { active: boolean }) {
 /* ---------- Routines ---------- */
 
 const NOTIFICATIONS = [
-  { name: "Kemi", title: "Gym check-in", body: "You said 6pm. Are you on your way?", when: "now" },
-  { name: "Ada", title: "Called Mum", body: "She says well done, and to call her on Sunday.", when: "40m ago" },
-  { name: "Theo", title: "Your site is back", body: "It was down for 6 minutes. All good now.", when: "3h ago" },
-  { name: "Laura", title: "Morning brief", body: "3 meetings, rain after four. Call lasted 1:52.", when: "7:30" },
+  { name: "Kemi", get title() { return tr("Gym check-in"); }, get body() { return tr("You said 6pm. Are you on your way?"); }, get when() { return tr("now"); } },
+  { name: "Ada", get title() { return tr("Called Mum"); }, get body() { return tr("She says well done, and to call her on Sunday."); }, get when() { return tr("40m ago"); } },
+  { name: "Theo", get title() { return tr("Your site is back"); }, get body() { return tr("It was down for 6 minutes. All good now."); }, get when() { return tr("3h ago"); } },
+  { name: "Laura", get title() { return tr("Morning brief"); }, get body() { return tr("3 meetings, rain after four. Call lasted 1:52."); }, when: "7:30" },
 ];
 
 export function LockScreen({ active }: { active: boolean }) {
@@ -285,7 +280,7 @@ export function LockScreen({ active }: { active: boolean }) {
       <div className="absolute inset-0 bg-black/15" />
       <StatusBar dark time="" />
       <div className="relative text-center">
-        <p className="text-[14px] font-medium text-white/85">Monday 26 October</p>
+        <p className="text-[14px] font-medium text-white/85">{tr("Monday 26 October")}</p>
         <p className="font-display text-[72px] leading-[1.05] font-medium tracking-[-0.04em]">18:05</p>
       </div>
       <div className="relative mt-auto flex flex-col gap-2 px-3 pb-10">

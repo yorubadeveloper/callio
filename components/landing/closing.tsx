@@ -6,7 +6,8 @@ import { motion, useInView } from "motion/react";
 import { LogoMark } from "@/components/brand/logo";
 import { StoreBadges } from "@/components/stores/store-badges";
 import type { StoreAvailability } from "@/lib/stores";
-import { EASE_OUT, SplitWords } from "./motion";
+import { EASE_OUT, SplitWords, headline } from "./motion";
+import { tr } from "@/lib/i18n";
 
 export function Closing({ stores }: { stores: StoreAvailability }) {
   const ref = useRef<HTMLElement>(null);
@@ -31,22 +32,18 @@ export function Closing({ stores }: { stores: StoreAvailability }) {
           show={inView}
           delay={0.15}
           stagger={0.1}
-          parts={[{ text: "Let's" }, { text: "talk", italic: true }]}
+          parts={headline(tr("Let's <i>talk</i>"))}
         />
       </h2>
-      <motion.p {...rise(0.45)} className="mt-6 max-w-md text-[15px] leading-relaxed text-ink-soft sm:text-lg">
-        Pick an agent and tap call. Your first conversation is free.
-      </motion.p>
+      <motion.p {...rise(0.45)} className="mt-6 max-w-md text-[15px] leading-relaxed text-ink-soft sm:text-lg">{tr("Pick an agent and tap call. Your first conversation is free.")}</motion.p>
       <motion.div {...rise(0.6)}>
         <Link
           href="/signin"
           className="mt-8 inline-flex rounded-full bg-ink px-7 py-3.5 text-base font-semibold text-page transition-transform duration-300 hover:-translate-y-0.5"
-        >
-          Start free
-        </Link>
+        >{tr("Start free")}</Link>
       </motion.div>
       <motion.div {...rise(0.75)} className="mt-10 flex flex-col items-center gap-3">
-        <p className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Or get the app</p>
+        <p className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("Or get the app")}</p>
         <StoreBadges stores={stores} className="justify-center" />
       </motion.div>
     </section>

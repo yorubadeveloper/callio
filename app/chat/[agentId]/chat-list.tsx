@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { Check, PencilSimple, Plus, Trash, X } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type { ChatThread } from "@/lib/types";
+import { dateLocale, tr } from "@/lib/i18n";
 
-export const UNTITLED = "New chat";
+export const untitled = () => tr("New chat");
 
 /** "now", "5m", "3h", "Yesterday", "Tue", "12 Oct": how long ago a chat was last used. */
 function ago(iso: string, timezone: string, locale: string, now = new Date()) {
@@ -16,9 +17,9 @@ function ago(iso: string, timezone: string, locale: string, now = new Date()) {
   const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: timezone }).format(d);
   const days = Math.round((Date.parse(day(now)) - Date.parse(day(date))) / 86_400_000);
   if (days === 0) return `${Math.round(minutes / 60)}h`;
-  if (days === 1) return "Yesterday";
-  if (days < 7) return new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: timezone }).format(date);
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: timezone }).format(date);
+  if (days === 1) return tr("Yesterday");
+  if (days < 7) return new Intl.DateTimeFormat(dateLocale(locale), { weekday: "short", timeZone: timezone }).format(date);
+  return new Intl.DateTimeFormat(dateLocale(locale), { day: "numeric", month: "short", timeZone: timezone }).format(date);
 }
 
 /** This agent's chats, newest activity first, with New chat, rename and delete (confirmed in place). */
@@ -57,15 +58,11 @@ export function ChatList({
             current === null ? "bg-ink text-page" : "bg-ink/[0.06] text-ink hover:bg-ink/10",
           )}
         >
-          <Plus weight="bold" />
-          New chat
-        </button>
+          <Plus weight="bold" />{tr("New chat")}</button>
       </div>
-      <nav aria-label={`Chats with ${agentName}`} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4">
+      <nav aria-label={tr("Chats with {0}", agentName)} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4">
         {threads.length === 0 ? (
-          <p className="px-3 py-6 text-center text-[14px] text-ink-soft">
-            Your chats with {agentName} will show up here, one per topic.
-          </p>
+          <p className="px-3 py-6 text-center text-[14px] text-ink-soft">{tr("Your chats with {0} will show up here, one per topic.", agentName)}</p>
         ) : (
           <ul className="flex flex-col gap-0.5">
             {threads.map((t) => (
@@ -80,9 +77,9 @@ export function ChatList({
                     }}
                   />
                 ) : confirming === t.id ? (
-                  <div className="rounded-2xl bg-coral/10 px-3 py-2.5" role="group" aria-label="Confirm delete">
-                    <p className="truncate text-[14px] font-medium text-ink">Delete “{t.title ?? UNTITLED}”?</p>
-                    <p className="mt-0.5 text-[12.5px] text-ink-soft">{agentName} still remembers what you shared.</p>
+                  <div className="rounded-2xl bg-coral/10 px-3 py-2.5" role="group" aria-label={tr("Confirm delete")}>
+                    <p className="truncate text-[14px] font-medium text-ink">{tr("Delete “{0}”?", t.title ?? untitled())}</p>
+                    <p className="mt-0.5 text-[12.5px] text-ink-soft">{tr("{0} still remembers what you shared.", agentName)}</p>
                     <div className="mt-2 flex gap-2">
                       <button
                         type="button"
@@ -92,16 +89,12 @@ export function ChatList({
                           void onDelete(t.id);
                         }}
                         className="h-8 rounded-full bg-[#B0412C] px-3.5 text-[13px] font-semibold text-white transition-opacity hover:opacity-90 dark:bg-coral dark:text-[#0E0E10]"
-                      >
-                        Delete
-                      </button>
+                      >{tr("Delete")}</button>
                       <button
                         type="button"
                         onClick={() => setConfirming(null)}
                         className="h-8 rounded-full px-3 text-[13px] font-semibold text-ink-soft transition-colors hover:bg-ink/[0.06]"
-                      >
-                        Cancel
-                      </button>
+                      >{tr("Cancel")}</button>
                     </div>
                   </div>
                 ) : (
@@ -124,7 +117,7 @@ export function ChatList({
                           !t.title && "text-ink-soft",
                         )}
                       >
-                        {t.title ?? UNTITLED}
+                        {t.title ?? untitled()}
                       </span>
                       <span
                         suppressHydrationWarning
@@ -136,7 +129,7 @@ export function ChatList({
                     <div className="absolute right-1.5 flex gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:static [@media(hover:none)]:opacity-100">
                       <button
                         type="button"
-                        aria-label={`Rename ${t.title ?? UNTITLED}`}
+                        aria-label={tr("Rename {0}", t.title ?? untitled())}
                         onClick={() => setEditing(t.id)}
                         className="grid size-8 place-items-center rounded-full text-[16px] text-ink-soft transition-colors hover:bg-ink/[0.08] hover:text-ink"
                       >
@@ -144,7 +137,7 @@ export function ChatList({
                       </button>
                       <button
                         type="button"
-                        aria-label={`Delete ${t.title ?? UNTITLED}`}
+                        aria-label={tr("Delete {0}", t.title ?? untitled())}
                         onClick={() => setConfirming(t.id)}
                         className="grid size-8 place-items-center rounded-full text-[16px] text-ink-soft transition-colors hover:bg-coral/15 hover:text-[#B0412C] dark:hover:text-coral"
                       >
@@ -190,9 +183,7 @@ function RenameRow({
       }}
       className="flex items-center gap-1 rounded-2xl bg-plate py-1 pl-3 pr-1 ring-1 ring-ink/25"
     >
-      <label htmlFor="chat-rename" className="sr-only">
-        Chat name
-      </label>
+      <label htmlFor="chat-rename" className="sr-only">{tr("Chat name")}</label>
       <input
         id="chat-rename"
         ref={field}
@@ -206,12 +197,12 @@ function RenameRow({
           }
         }}
         onBlur={save}
-        placeholder={UNTITLED}
+        placeholder={untitled()}
         className="min-w-0 flex-1 bg-transparent py-1.5 text-[14.5px] text-ink outline-none placeholder:text-ink-soft/70"
       />
       <button
         type="submit"
-        aria-label="Save name"
+        aria-label={tr("Save name")}
         onMouseDown={(e) => e.preventDefault()}
         className="grid size-8 place-items-center rounded-full text-[16px] text-ink transition-colors hover:bg-ink/[0.08]"
       >
@@ -219,7 +210,7 @@ function RenameRow({
       </button>
       <button
         type="button"
-        aria-label="Cancel"
+        aria-label={tr("Cancel")}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => {
           done.current = true;

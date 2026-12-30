@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { ConnectionsView } from "@/components/app/connections";
 import { currentUser, userBackend } from "@/lib/server/backend";
 import type { ConnectedApp, Connector } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Connected apps" };
+export const metadata: Metadata = { get title() { return tr("Connected apps"); } };
 
 export default async function ConnectionsPage({
   searchParams,

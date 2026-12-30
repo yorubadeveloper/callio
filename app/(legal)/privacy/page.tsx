@@ -395,6 +395,7 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>A session cookie</strong> that keeps you signed in.</li>
           <li><strong>Your theme and cookie choices</strong>, saved in your browser’s local storage.</li>
+          <li><strong>Your language</strong>, if you pick one yourself: a cookie that lasts a year.</li>
         </ul>
         <p>
           <strong>Analytics, only if you allow it.</strong> When you tap “Allow” in the cookie banner, we load Google

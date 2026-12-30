@@ -3,33 +3,35 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { LogoMark, Wordmark } from "@/components/brand/logo";
 import { CookieSettingsButton } from "@/components/analytics/analytics";
 import { StoreBadges } from "@/components/stores/store-badges";
+import { LanguageSelect } from "@/components/layout/language-select";
 import { LEGAL } from "@/lib/legal";
 import { storeAvailability } from "@/lib/server/stores";
+import { appLanguage, tr } from "@/lib/i18n";
 
 const COLUMNS = [
   {
-    title: "Product",
+    get title() { return tr("Product"); },
     links: [
-      { href: "/#how", label: "How it works" },
-      { href: "/#agents", label: "Agents" },
-      { href: "/#pricing", label: "Pricing" },
+      { href: "/#how", get label() { return tr("How it works"); } },
+      { href: "/#agents", get label() { return tr("Agents"); } },
+      { href: "/#pricing", get label() { return tr("Pricing"); } },
       { href: "/#faq", label: "FAQ" },
     ],
   },
   {
-    title: "Company",
+    get title() { return tr("Company"); },
     links: [
-      { href: "/contact", label: "Contact" },
+      { href: "/contact", get label() { return tr("Contact"); } },
       { href: `mailto:${LEGAL.operator.email}`, label: LEGAL.operator.email },
     ],
   },
   {
-    title: "Legal",
+    get title() { return tr("Legal"); },
     links: [
-      { href: "/terms", label: "Terms" },
-      { href: "/privacy", label: "Privacy" },
-      { href: "/refunds", label: "Refunds" },
-      { href: "/acceptable-use", label: "Acceptable use" },
+      { href: "/terms", get label() { return tr("Terms"); } },
+      { href: "/privacy", get label() { return tr("Privacy"); } },
+      { href: "/refunds", get label() { return tr("Refunds"); } },
+      { href: "/acceptable-use", get label() { return tr("Acceptable use"); } },
     ],
   },
 ];
@@ -40,17 +42,14 @@ export async function SiteFooter() {
     <footer className="relative overflow-hidden border-t border-line">
       <div className="mx-auto grid grid-cols-1 max-w-6xl gap-12 px-5 pb-10 pt-16 sm:px-8 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:pt-20">
         <div className="max-w-xs">
-          <Link href="/" aria-label="Callio home" className="text-[22px] text-ink">
+          <Link href="/" aria-label={tr("Callio home")} className="text-[22px] text-ink">
             <Wordmark />
           </Link>
-          <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
-            Personal AI agents with names, voices and memory. They call when it matters and pick up when you ring.
-          </p>
+          <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">{tr("Personal AI agents with names, voices and memory. They call when it matters and pick up when you ring.")}</p>
           <Link
             href="/demo/laura"
             className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-plate px-4 py-2.5 text-[14px] font-semibold text-ink ring-1 ring-line transition-colors hover:ring-ink/30"
-          >
-            Try a sample call <ArrowUpRight weight="bold" />
+          >{tr("Try a sample call")}{" "}<ArrowUpRight weight="bold" />
           </Link>
           <StoreBadges stores={stores} size="sm" className="mt-6" />
         </div>
@@ -74,7 +73,8 @@ export async function SiteFooter() {
       </div>
 
       <div className="mx-auto flex max-w-6xl flex-col gap-3 border-t border-line px-5 py-6 text-[13px] text-ink-soft sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p>© {new Date().getFullYear()} Callio. All agents are AI, and they&apos;ll always tell you so.</p>
+        <p>{tr("© {0} Callio. All agents are AI, and they'll always tell you so.", new Date().getFullYear())}</p>
+        <LanguageSelect language={appLanguage()} />
         <CookieSettingsButton className="self-start text-left transition-colors hover:text-ink sm:self-auto" />
         <p className="flex items-center gap-1.5">
           <LogoMark className="size-3.5" /> callio.site

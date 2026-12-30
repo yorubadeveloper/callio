@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils";
 import { AgentFace } from "./agent-face";
 import { AGENTS } from "./agents";
 import { LevelBars } from "./level-bars";
-import { AfterIntro, EASE_OUT, SplitWords, useIntroDone } from "./motion";
+import { AfterIntro, EASE_OUT, SplitWords, headline, useIntroDone } from "./motion";
+import { tr } from "@/lib/i18n";
 
 // A rotary dial: ten holes 30° apart, clockwise from 3 o'clock round to 6 o'clock,
 // leaving the gap at bottom-right where the finger stop sits.
@@ -98,7 +99,7 @@ export function DialHero() {
                   <motion.button
                     type="button"
                     onClick={() => setPicked(i)}
-                    aria-label={`${a.name}, ${a.role}`}
+                    aria-label={`${a.name}, ${tr(a.role)}`}
                     className="group absolute -translate-x-1/2 -translate-y-1/2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-plate"
                     style={{ ...polar(holeAngle(i), HOLE_RADIUS), width: `${HOLE_SIZE}%`, height: `${HOLE_SIZE}%` }}
                     initial={reduce ? false : { opacity: 0, scale: 0.3 }}
@@ -132,16 +133,14 @@ export function DialHero() {
             <SplitWords
               show={done}
               delay={0.45}
-              parts={[{ text: "Agents that" }, { text: "pick up", italic: true }, { text: "the phone" }]}
+              parts={headline(tr("Agents that <i>pick up</i> the phone"))}
             />
           </h1>
           <AfterIntro delay={0.95}>
             <Link
               href="/signin"
               className="mt-4 inline-flex rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-page transition-transform duration-300 hover:-translate-y-0.5 sm:mt-6 sm:px-6 sm:py-3 sm:text-base"
-            >
-              Start free
-            </Link>
+            >{tr("Start free")}</Link>
           </AfterIntro>
         </div>
       </motion.div>
@@ -163,7 +162,7 @@ export function DialHero() {
               </span>
               <span className="text-sm text-ink">
                 <span className="font-semibold">{caller.name}</span>
-                <span className="text-ink-soft"> is calling · {caller.role}</span>
+                <span className="text-ink-soft">{" "}{tr("is calling · {0}", tr(caller.role))}</span>
               </span>
               <LevelBars color={caller.face.skin} />
             </motion.div>
@@ -172,9 +171,9 @@ export function DialHero() {
       </AfterIntro>
 
       <AfterIntro delay={1.3} className="mt-6 flex items-center gap-3 text-sm text-ink-soft">
-        <span>Talk in</span>
-        <Channel icon={<DeviceMobileSpeaker weight="fill" />} label="The app" />
-        <Channel icon={<Phone weight="fill" />} label="Phone" />
+        <span>{tr("Talk in")}</span>
+        <Channel icon={<DeviceMobileSpeaker weight="fill" />} label={tr("The app")} />
+        <Channel icon={<Phone weight="fill" />} label={tr("Phone")} />
       </AfterIntro>
     </section>
   );

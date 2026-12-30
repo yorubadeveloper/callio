@@ -2,6 +2,7 @@ import { Behavior, FunctionResponseScheduling, type FunctionDeclaration, type To
 import type { PlanId } from "@/lib/pricing";
 import type { CallAction } from "@/lib/call/types";
 import { planAllows, SKILLS } from "./skills";
+import { tr } from "@/lib/i18n";
 
 // Function tools the agent can call mid-conversation. Each one carries how the
 // call screen should describe it and how its result re-enters the conversation:
@@ -25,7 +26,7 @@ const appName = (v: unknown) => (str(v) ? str(v)[0].toUpperCase() + str(v).slice
 export const TOOLS: Record<string, ToolMeta> = {
   remember: {
     kind: "memory",
-    label: (a) => `Remembered: ${str(a.fact)}`,
+    label: (a) => tr("Remembered: {0}", str(a.fact)),
     scheduling: FunctionResponseScheduling.SILENT,
     declaration: {
       name: "remember",
@@ -40,7 +41,7 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   forget: {
     kind: "memory",
-    label: (a) => `Forgot: ${str(a.about)}`,
+    label: (a) => tr("Forgot: {0}", str(a.about)),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "forget",
@@ -55,8 +56,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   schedule_call: {
     kind: "schedule",
-    label: (a) => `Scheduling a call: ${str(a.purpose)}`,
-    done: (a) => `Scheduled a call: ${str(a.purpose)}`,
+    label: (a) => tr("Scheduling a call: {0}", str(a.purpose)),
+    done: (a) => tr("Scheduled a call: {0}", str(a.purpose)),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "schedule_call",
@@ -82,7 +83,7 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   set_reminder: {
     kind: "schedule",
-    label: (a) => `Reminder: ${str(a.text)}`,
+    label: (a) => tr("Reminder: {0}", str(a.text)),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "set_reminder",
@@ -100,7 +101,7 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   list_upcoming: {
     kind: "schedule",
-    label: () => "Checking what's coming up",
+    label: () => tr("Checking what's coming up"),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "list_upcoming",
@@ -111,8 +112,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   cancel_upcoming: {
     kind: "schedule",
-    label: (a) => `Cancelling: ${str(a.what)}`,
-    done: (a) => `Cancelled: ${str(a.what)}`,
+    label: (a) => tr("Cancelling: {0}", str(a.what)),
+    done: (a) => tr("Cancelled: {0}", str(a.what)),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "cancel_upcoming",
@@ -127,7 +128,7 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   get_calendar_events: {
     kind: "calendar",
-    label: () => "Checking your calendar",
+    label: () => tr("Checking your calendar"),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "get_calendar_events",
@@ -143,8 +144,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   create_calendar_event: {
     kind: "calendar",
-    label: (a) => `Adding to your calendar: ${str(a.title)}`,
-    done: (a) => `Added to your calendar: ${str(a.title)}`,
+    label: (a) => tr("Adding to your calendar: {0}", str(a.title)),
+    done: (a) => tr("Added to your calendar: {0}", str(a.title)),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "create_calendar_event",
@@ -167,8 +168,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   move_calendar_event: {
     kind: "calendar",
-    label: (a) => `Moving ${str(a.query) || "your event"}`,
-    done: (a) => `Moved ${str(a.query) || "your event"}`,
+    label: (a) => tr("Moving {0}", str(a.query) || tr("your event")),
+    done: (a) => tr("Moved {0}", str(a.query) || tr("your event")),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "move_calendar_event",
@@ -189,8 +190,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   get_weather: {
     kind: "search",
-    label: (a) => `Checking the weather${a.place ? ` in ${str(a.place)}` : ""}`,
-    done: (a) => `Checked the weather${a.place ? ` in ${str(a.place)}` : ""}`,
+    label: (a) => a.place ? tr("Checking the weather in {0}", str(a.place)) : tr("Checking the weather"),
+    done: (a) => a.place ? tr("Checked the weather in {0}", str(a.place)) : tr("Checked the weather"),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "get_weather",
@@ -204,8 +205,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   web_search: {
     kind: "search",
-    label: (a) => `Looking up ${str(a.query)}`,
-    done: (a) => `Looked up ${str(a.query)}`,
+    label: (a) => tr("Looking up {0}", str(a.query)),
+    done: (a) => tr("Looked up {0}", str(a.query)),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "web_search",
@@ -221,8 +222,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   start_computer_task: {
     kind: "task",
-    label: (a) => `Working on: ${str(a.goal)}`,
-    done: (a) => `Started: ${str(a.goal)}`,
+    label: (a) => tr("Working on: {0}", str(a.goal)),
+    done: (a) => tr("Started: {0}", str(a.goal)),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "start_computer_task",
@@ -247,7 +248,7 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   get_task_status: {
     kind: "task",
-    label: () => "Checking on the task",
+    label: () => tr("Checking on the task"),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "get_task_status",
@@ -263,7 +264,7 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   answer_task: {
     kind: "task",
-    label: () => "Passing on your answer",
+    label: () => tr("Passing on your answer"),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "answer_task",
@@ -283,7 +284,7 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   send_recap: {
     kind: "recap",
-    label: () => "Sending you a written recap",
+    label: () => tr("Sending you a written recap"),
     scheduling: FunctionResponseScheduling.SILENT,
     declaration: {
       name: "send_recap",
@@ -298,7 +299,7 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   get_briefing: {
     kind: "search",
-    label: () => "Putting your briefing together",
+    label: () => tr("Putting your briefing together"),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "get_briefing",
@@ -313,8 +314,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   check_sources: {
     kind: "search",
-    label: (a) => (a.source ? `Checking ${str(a.source)}` : "Checking your sites and servers"),
-    done: (a) => (a.source ? `Checked ${str(a.source)}` : "Checked your sites and servers"),
+    label: (a) => (a.source ? tr("Checking {0}", str(a.source)) : tr("Checking your sites and servers")),
+    done: (a) => (a.source ? tr("Checked {0}", str(a.source)) : tr("Checked your sites and servers")),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "check_sources",
@@ -334,8 +335,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   use_connector_tool: {
     kind: "search",
-    label: (a) => (a.tool ? `Asking ${str(a.connector)}` : `Looking at what ${str(a.connector)} can do`),
-    done: (a) => (a.tool ? `Asked ${str(a.connector)}` : `Looked at what ${str(a.connector)} can do`),
+    label: (a) => (a.tool ? tr("Asking {0}", str(a.connector)) : tr("Looking at what {0} can do", str(a.connector))),
+    done: (a) => (a.tool ? tr("Asked {0}", str(a.connector)) : tr("Looked at what {0} can do", str(a.connector))),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "use_connector_tool",
@@ -355,8 +356,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   use_app: {
     kind: "search",
-    label: (a) => (a.confirm ? `Finishing up in ${appName(a.app)}` : `Looking in ${appName(a.app)}`),
-    done: (a) => (a.confirm ? `Done in ${appName(a.app)}` : `Used ${appName(a.app)}`),
+    label: (a) => (a.confirm ? tr("Finishing up in {0}", appName(a.app)) : tr("Looking in {0}", appName(a.app))),
+    done: (a) => (a.confirm ? tr("Done in {0}", appName(a.app)) : tr("Used {0}", appName(a.app))),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "use_app",
@@ -377,7 +378,7 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   notes_settings: {
     kind: "other",
-    label: () => "Updating what I message you about",
+    label: () => tr("Updating what I message you about"),
     done: (a) =>
       a.stop ? `Won't message about ${str(a.stop)}` : a.want ? `Will look out for ${str(a.want)}` : "Updated what I message you about",
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
@@ -399,8 +400,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   call_contact: {
     kind: "schedule",
-    label: (a) => `Booking a call to ${str(a.contact)}`,
-    done: (a) => `Booked a call to ${str(a.contact)}`,
+    label: (a) => tr("Booking a call to {0}", str(a.contact)),
+    done: (a) => tr("Booked a call to {0}", str(a.contact)),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "call_contact",
@@ -428,8 +429,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   call_business: {
     kind: "schedule",
-    label: (a) => `Calling ${str(a.business)}`,
-    done: (a) => `Calling ${str(a.business)} now`,
+    label: (a) => tr("Calling {0}", str(a.business)),
+    done: (a) => tr("Calling {0} now", str(a.business)),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "call_business",
@@ -459,7 +460,7 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   stop_calls: {
     kind: "other",
-    label: () => "They asked not to be called again",
+    label: () => tr("They asked not to be called again"),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "stop_calls",
@@ -470,8 +471,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   follow_team: {
     kind: "schedule",
-    label: (a) => `Following ${str(a.team)}`,
-    done: (a) => `Following ${str(a.team)}`,
+    label: (a) => tr("Following {0}", str(a.team)),
+    done: (a) => tr("Following {0}", str(a.team)),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "follow_team",
@@ -495,8 +496,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   unfollow_team: {
     kind: "schedule",
-    label: (a) => `Stopping updates on ${str(a.team)}`,
-    done: (a) => `Stopped updates on ${str(a.team)}`,
+    label: (a) => tr("Stopping updates on {0}", str(a.team)),
+    done: (a) => tr("Stopped updates on {0}", str(a.team)),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "unfollow_team",
@@ -511,8 +512,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   list_follows: {
     kind: "schedule",
-    label: () => "Checking the teams you follow",
-    done: () => "Checked the teams you follow",
+    label: () => tr("Checking the teams you follow"),
+    done: () => tr("Checked the teams you follow"),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "list_follows",
@@ -523,8 +524,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   watch: {
     kind: "schedule",
-    label: (a) => `Keeping an eye on ${str(a.what)}`,
-    done: (a) => `Watching ${str(a.what)}`,
+    label: (a) => tr("Keeping an eye on {0}", str(a.what)),
+    done: (a) => tr("Watching {0}", str(a.what)),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "watch",
@@ -562,8 +563,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   list_watches: {
     kind: "schedule",
-    label: () => "Checking what I'm keeping an eye on",
-    done: () => "Checked what I'm keeping an eye on",
+    label: () => tr("Checking what I'm keeping an eye on"),
+    done: () => tr("Checked what I'm keeping an eye on"),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "list_watches",
@@ -574,8 +575,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   stop_watch: {
     kind: "schedule",
-    label: (a) => `Stopping the watch on ${str(a.what)}`,
-    done: (a) => `Stopped watching ${str(a.what)}`,
+    label: (a) => tr("Stopping the watch on {0}", str(a.what)),
+    done: (a) => tr("Stopped watching {0}", str(a.what)),
     scheduling: FunctionResponseScheduling.WHEN_IDLE,
     declaration: {
       name: "stop_watch",
@@ -590,7 +591,7 @@ export const TOOLS: Record<string, ToolMeta> = {
   },
   end_call: {
     kind: "other",
-    label: () => "Wrapping up",
+    label: () => tr("Wrapping up"),
     scheduling: FunctionResponseScheduling.SILENT,
     declaration: {
       name: "end_call",

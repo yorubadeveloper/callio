@@ -14,18 +14,20 @@ import { Spinner } from "@/components/brand/logo-loader";
 import { KIND } from "./sources";
 import { SelectMenu } from "./select-menu";
 import { btn, Chip, Field, inputClass, Segmented, Sheet } from "./ui";
+import { rich } from "@/lib/rich";
+import { tr } from "@/lib/i18n";
 
 // The morning call: one call a day that covers what the person connected, plus their day, news and weather.
 // The briefing is written on the server a few minutes before it rings, so the call starts with everything ready.
 
 const REPEAT = [
-  { value: "daily" as const, label: "Every day" },
-  { value: "weekdays" as const, label: "Weekdays" },
+  { value: "daily" as const, get label() { return tr("Every day"); } },
+  { value: "weekdays" as const, get label() { return tr("Weekdays"); } },
 ];
 
 const LEVEL: Record<BriefingItem["level"], { label: string; tint: string }> = {
-  act: { label: "Needs you", tint: "bg-coral/25" },
-  watch: { label: "Worth knowing", tint: "bg-amber/35" },
+  act: { get label() { return tr("Needs you"); }, tint: "bg-coral/25" },
+  watch: { get label() { return tr("Worth knowing"); }, tint: "bg-amber/35" },
   info: { label: "FYI", tint: "bg-ink/[0.07]" },
 };
 
@@ -44,9 +46,9 @@ export function MorningCallCard({
   const agent = agents.find((a) => a.id === morning.agent_id);
   const covered = [
     ...connectors.filter((c) => c.in_briefing).map((c) => c.name),
-    morning.prefs.calendar && user.integrations?.google_calendar?.connected && "Calendar",
-    morning.prefs.weather && user.city && "Weather",
-    morning.prefs.news && "News",
+    morning.prefs.calendar && user.integrations?.google_calendar?.connected && tr("Calendar"),
+    morning.prefs.weather && user.city && tr("Weather"),
+    morning.prefs.news && tr("News"),
   ].filter(Boolean) as string[];
 
   return (
@@ -60,13 +62,17 @@ export function MorningCallCard({
           {agent ? <AgentFace agent={agent} className="size-full" /> : <SunHorizon weight="fill" />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-[24px] leading-tight font-medium tracking-[-0.03em]">Your morning call</p>
+          <p className="font-display text-[24px] leading-tight font-medium tracking-[-0.03em]">{tr("Your morning call")}</p>
           {morning.enabled && agent ? (
             <>
               <p className="mt-1 text-[15px] text-ink-soft">
-                {agent.name} calls {morning.repeat === "weekdays" ? "every weekday" : "every day"} at{" "}
-                <span className="font-mono text-ink">{morning.time}</span>
-                {morning.next_at && <> · next {when(morning.next_at, user.timezone, user.locale).toLowerCase()}</>}
+                {rich(
+                  morning.repeat === "weekdays"
+                    ? tr("{0} calls every weekday at <t>{1}</t>", agent.name, morning.time)
+                    : tr("{0} calls every day at <t>{1}</t>", agent.name, morning.time),
+                  { t: (t) => <span className="font-mono text-ink">{t}</span> },
+                )}
+                {morning.next_at && <>{" "}{tr("· next {0}", when(morning.next_at, user.timezone, user.locale).toLowerCase())}</>}
               </p>
               {covered.length > 0 && (
                 <p className="mt-2 flex flex-wrap gap-1.5">
@@ -79,10 +85,7 @@ export function MorningCallCard({
               )}
             </>
           ) : (
-            <p className="mt-1 text-[15px] text-ink-soft">
-              One call each morning with what matters today: your sites and servers, your day, the news and the
-              weather. You can ask follow-ups, so it&apos;s a conversation, not a report.
-            </p>
+            <p className="mt-1 text-[15px] text-ink-soft">{tr("One call each morning with what matters today: your sites and servers, your day, the news and the weather. You can ask follow-ups, so it's a conversation, not a report.")}</p>
           )}
         </div>
         <button
@@ -91,10 +94,10 @@ export function MorningCallCard({
           disabled={agents.length === 0}
           className={cn(morning.enabled ? btn.soft : btn.primary, "shrink-0")}
         >
-          {morning.enabled ? "Edit" : agents.length === 0 ? "Create an agent first" : "Set it up"}
+          {morning.enabled ? tr("Edit") : agents.length === 0 ? tr("Create an agent first") : tr("Set it up")}
         </button>
       </div>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Your morning call" wide>
+      <Sheet open={open} onClose={() => setOpen(false)} title={tr("Your morning call")} wide>
         <MorningForm morning={morning} agents={agents} connectors={connectors} user={user} onDone={() => setOpen(false)} />
       </Sheet>
     </section>
@@ -154,7 +157,7 @@ function MorningForm({
       router.refresh();
       onDone();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't save. Try again.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't save. Try again."));
     } finally {
       setBusy(null);
     }
@@ -168,7 +171,7 @@ function MorningForm({
       await api("/briefing", { method: "PUT", body: { enabled: morning.enabled, prefs, topics } });
       setPreview(await api<Briefing>("/briefing/preview", { method: "POST" }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't write a preview. Try again.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't write a preview. Try again."));
     } finally {
       setBusy(null);
     }
@@ -177,18 +180,18 @@ function MorningForm({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Field label="Who calls">
+        <Field label={tr("Who calls")}>
           {(id) => (
             <SelectMenu
               id={id}
-              label="Who calls"
+              label={tr("Who calls")}
               value={agentId}
               onChange={setAgentId}
-              options={agents.map((a) => ({ value: a.id, label: a.name, description: a.role }))}
+              options={agents.map((a) => ({ value: a.id, label: a.name, description: tr(a.role) }))}
             />
           )}
         </Field>
-        <Field label="When">
+        <Field label={tr("When")}>
           {(id) => (
             <input
               id={id}
@@ -201,13 +204,11 @@ function MorningForm({
           )}
         </Field>
       </div>
-      <Segmented label="How often" value={repeat} options={REPEAT} onChange={setRepeat} />
+      <Segmented label={tr("How often")} value={repeat} options={REPEAT} onChange={setRepeat} />
 
       <div>
-        <p className="text-[14px] font-semibold">What it covers</p>
-        <p className="mt-0.5 text-[13px] text-ink-soft">
-          Only what&apos;s worth hearing makes it in. A quiet, healthy day gets one line.
-        </p>
+        <p className="text-[14px] font-semibold">{tr("What it covers")}</p>
+        <p className="mt-0.5 text-[13px] text-ink-soft">{tr("Only what's worth hearing makes it in. A quiet, healthy day gets one line.")}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {connectors.map((c) => {
             const Icon = KIND[c.kind].icon;
@@ -230,27 +231,24 @@ function MorningForm({
             );
           })}
           <Chip selected={prefs.calendar && calendarOn} onClick={() => setPrefs({ ...prefs, calendar: !prefs.calendar })}>
-            <CalendarBlank weight="fill" /> Calendar
-          </Chip>
+            <CalendarBlank weight="fill" />{" "}{tr("Calendar")}</Chip>
           <Chip selected={prefs.weather} onClick={() => setPrefs({ ...prefs, weather: !prefs.weather })}>
-            <CloudSun weight="fill" /> Weather
-          </Chip>
+            <CloudSun weight="fill" />{" "}{tr("Weather")}</Chip>
           <Chip selected={prefs.news} onClick={() => setPrefs({ ...prefs, news: !prefs.news })}>
-            <Newspaper weight="fill" /> News
-          </Chip>
+            <Newspaper weight="fill" />{" "}{tr("News")}</Chip>
         </div>
         {(!calendarOn || !user.city || connectors.length === 0) && (
           <ul className="mt-3 space-y-1 text-[13px] text-ink-soft">
-            {connectors.length === 0 && <li>Add your sites, servers or Analytix below to hear how they&apos;re doing.</li>}
-            {!calendarOn && <li>Connect Google Calendar below to hear about your day.</li>}
-            {!user.city && <li>Add your city on the You page for the weather.</li>}
+            {connectors.length === 0 && <li>{tr("Add your sites, servers or Analytix below to hear how they're doing.")}</li>}
+            {!calendarOn && <li>{tr("Connect Google Calendar below to hear about your day.")}</li>}
+            {!user.city && <li>{tr("Add your city on the You page for the weather.")}</li>}
           </ul>
         )}
       </div>
 
       {prefs.news && (
         <div>
-          <p className="text-[14px] font-semibold">News about</p>
+          <p className="text-[14px] font-semibold">{tr("News about")}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <AnimatePresence initial={false}>
               {topics.map((t) => (
@@ -266,7 +264,7 @@ function MorningForm({
                   <button
                     type="button"
                     onClick={() => setTopics(topics.filter((x) => x !== t))}
-                    aria-label={`Remove ${t}`}
+                    aria-label={tr("Remove {0}", t)}
                     className="grid size-8 place-items-center rounded-full hover:bg-ink/10"
                   >
                     <X weight="bold" className="size-3.5" />
@@ -277,7 +275,7 @@ function MorningForm({
             {topics.length < 12 && (
               <span className="inline-flex items-center gap-1">
                 <input
-                  aria-label="Add a topic"
+                  aria-label={tr("Add a topic")}
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   onKeyDown={(e) => {
@@ -287,11 +285,11 @@ function MorningForm({
                     }
                   }}
                   maxLength={40}
-                  placeholder={topics.length ? "Add another" : "AI, startups, Lagos…"}
+                  placeholder={topics.length ? tr("Add another") : tr("AI, startups, Lagos…")}
                   className="h-10 w-40 rounded-full bg-page px-4 text-[14px] ring-1 ring-line outline-none focus:ring-2 focus:ring-ink"
                 />
                 {draft.trim() && (
-                  <button type="button" onClick={addTopic} aria-label="Add topic" className={cn(btn.icon, "size-10")}>
+                  <button type="button" onClick={addTopic} aria-label={tr("Add topic")} className={cn(btn.icon, "size-10")}>
                     <Plus weight="bold" />
                   </button>
                 )}
@@ -299,7 +297,7 @@ function MorningForm({
             )}
           </div>
           {topics.length === 0 && (
-            <p className="mt-2 text-[13px] text-ink-soft">With no topics, you&apos;ll hear tech and big world news.</p>
+            <p className="mt-2 text-[13px] text-ink-soft">{tr("With no topics, you'll hear tech and big world news.")}</p>
           )}
         </div>
       )}
@@ -307,8 +305,8 @@ function MorningForm({
       <div className="rounded-[24px] bg-page/70 p-4 ring-1 ring-line">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[14px] font-semibold">What it would say right now</p>
-            <p className="mt-0.5 text-[13px] text-ink-soft">Checks everything for real. Takes about 20 seconds.</p>
+            <p className="text-[14px] font-semibold">{tr("What it would say right now")}</p>
+            <p className="mt-0.5 text-[13px] text-ink-soft">{tr("Checks everything for real. Takes about 20 seconds.")}</p>
           </div>
           <button
             type="button"
@@ -316,7 +314,7 @@ function MorningForm({
             disabled={busy !== null}
             className={cn(btn.soft, "h-10 shrink-0 px-4 text-[14px]")}
           >
-            {busy === "preview" && <Spinner />} {preview ? "Again" : "Preview"}
+            {busy === "preview" && <Spinner />} {preview ? tr("Again") : tr("Preview")}
           </button>
         </div>
         <AnimatePresence initial={false}>
@@ -344,7 +342,7 @@ function MorningForm({
                 ))}
               </ol>
               {preview.unreachable.length > 0 && (
-                <p className="mt-3 text-[13px] text-ink-soft">Couldn&apos;t reach: {preview.unreachable.join(", ")}</p>
+                <p className="mt-3 text-[13px] text-ink-soft">{tr("Couldn't reach: {0}", preview.unreachable.join(", "))}</p>
               )}
             </motion.div>
           )}
@@ -359,8 +357,7 @@ function MorningForm({
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         {morning.enabled && (
           <button type="button" onClick={() => save(false)} disabled={busy !== null} className={btn.danger}>
-            {busy === "off" && <Spinner />} Turn off
-          </button>
+            {busy === "off" && <Spinner />}{" "}{tr("Turn off")}</button>
         )}
         <button
           type="button"
@@ -368,7 +365,7 @@ function MorningForm({
           disabled={busy !== null || !agentId || !time}
           className={btn.primary}
         >
-          {busy === "save" && <Spinner />} {morning.enabled ? "Save" : "Start my morning calls"}
+          {busy === "save" && <Spinner />} {morning.enabled ? tr("Save") : tr("Start my morning calls")}
         </button>
       </div>
     </div>

@@ -1,14 +1,15 @@
+import { dateLocale, tr } from "@/lib/i18n";
 // Follows (teams with match updates) and notification settings, as the backend returns them
 // (voice-bot docs/api-contract.md, "Follows (match updates) and notification settings").
 
 export type FollowMoment = "preview" | "kickoff" | "halftime" | "fulltime" | "goals";
 
 export const MOMENTS: { value: FollowMoment; label: string }[] = [
-  { value: "preview", label: "Before the match" },
-  { value: "kickoff", label: "Kick-off" },
-  { value: "halftime", label: "Half-time" },
-  { value: "fulltime", label: "Full-time" },
-  { value: "goals", label: "Every goal" },
+  { value: "preview", get label() { return tr("Before the match"); } },
+  { value: "kickoff", get label() { return tr("Kick-off"); } },
+  { value: "halftime", get label() { return tr("Half-time"); } },
+  { value: "fulltime", get label() { return tr("Full-time"); } },
+  { value: "goals", get label() { return tr("Every goal"); } },
 ];
 
 export const DEFAULT_MOMENTS: FollowMoment[] = ["preview", "kickoff", "halftime", "fulltime"];
@@ -84,16 +85,16 @@ export function matchLine(follow: Pick<Follow, "name" | "next_match">, locale?: 
   const m = follow.next_match;
   if (!m) return null;
   const score = `${m.home} ${m.home_goals ?? 0}–${m.away_goals ?? 0} ${m.away}`;
-  if (m.status === "live") return `Live · ${score}${m.minute ? ` · ${m.minute}'` : ""}`;
-  if (m.status === "halftime") return `Half-time · ${score}`;
-  if (m.status === "finished") return `Full-time · ${score}`;
+  if (m.status === "live") return tr("Live") + ` · ${score}${m.minute ? ` · ${m.minute}'` : ""}`;
+  if (m.status === "halftime") return tr("Half-time · {0}", score);
+  if (m.status === "finished") return tr("Full-time · {0}", score);
   if (m.status !== "scheduled") return null;
   // Searched names differ a little ("Arsenal FC" vs "Arsenal"): match on the first word.
   const first = follow.name.toLowerCase().split(" ")[0];
   const home = m.home.toLowerCase().includes(first) || !m.away.toLowerCase().includes(first);
   const when =
     m.time_known === false
-      ? new Date(m.kickoff).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })
-      : new Date(m.kickoff).toLocaleString(locale, { weekday: "short", hour: "2-digit", minute: "2-digit" });
-  return `${when} ${home ? "v" : "at"} ${home ? m.away : m.home}`;
+      ? new Date(m.kickoff).toLocaleDateString(dateLocale(locale), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })
+      : new Date(m.kickoff).toLocaleString(dateLocale(locale), { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  return home ? tr("{0} v {1}", when, m.away) : tr("{0} at {1}", when, m.home);
 }

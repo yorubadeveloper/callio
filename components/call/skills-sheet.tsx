@@ -5,6 +5,7 @@ import { X } from "@phosphor-icons/react";
 import type { AgentProfile } from "@/lib/agents/catalog";
 import { SKILLS } from "@/lib/agents/skills";
 import { plan } from "@/lib/pricing";
+import { tr } from "@/lib/i18n";
 
 /** "What can I ask?" — the agent's skills, its specialities first, with things to say. */
 export function SkillsSheet({ open, onClose, agent }: { open: boolean; onClose: () => void; agent: AgentProfile }) {
@@ -23,7 +24,7 @@ export function SkillsSheet({ open, onClose, agent }: { open: boolean; onClose: 
         >
           <motion.section
             role="dialog"
-            aria-label={`What you can ask ${agent.name}`}
+            aria-label={tr("What you can ask {0}", agent.name)}
             onClick={(e) => e.stopPropagation()}
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
@@ -32,13 +33,11 @@ export function SkillsSheet({ open, onClose, agent }: { open: boolean; onClose: 
             className="max-h-[80dvh] w-full overflow-y-auto rounded-t-[32px] bg-[#1A1A1D] px-6 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-5 lg:max-w-xl lg:rounded-[32px] lg:pb-6"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-[24px] font-medium tracking-[-0.03em]">
-                Things you can ask {agent.name}
-              </h2>
+              <h2 className="font-display text-[24px] font-medium tracking-[-0.03em]">{tr("Things you can ask {0}", agent.name)}</h2>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close"
+                aria-label={tr("Close")}
                 className="grid size-10 place-items-center rounded-full bg-white/10"
               >
                 <X />
@@ -48,20 +47,20 @@ export function SkillsSheet({ open, onClose, agent }: { open: boolean; onClose: 
               {ordered.map((s) => (
                 <li key={s.id}>
                   <div className="flex items-center gap-2">
-                    <p className="text-[16px] font-semibold">{s.title}</p>
+                    <p className="text-[16px] font-semibold">{tr(s.title)}</p>
                     {s.status === "soon" ? (
-                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-white/60">Soon</span>
+                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-white/60">{tr("Soon")}</span>
                     ) : s.minPlan !== "free" ? (
                       <span className="rounded-full bg-amber/20 px-2 py-0.5 text-[11px] text-amber">
                         {plan(s.minPlan).name}
                       </span>
                     ) : null}
                   </div>
-                  <p className="mt-1 text-[14px] text-white/60">{s.summary}</p>
+                  <p className="mt-1 text-[14px] text-white/60">{tr(s.summary)}</p>
                   <div className="mt-2.5 flex flex-wrap gap-2">
                     {s.examples.map((e) => (
                       <span key={e} className="rounded-full bg-white/8 px-3 py-1.5 text-[13px] text-white/85">
-                        “{e}”
+                        “{tr(e)}”
                       </span>
                     ))}
                   </div>

@@ -24,6 +24,7 @@ import { TimezoneSelect } from "./select-menu";
 import { btn, Chip, Field, inputClass, PageTitle, Segmented, Sheet } from "./ui";
 import { Spinner } from "@/components/brand/logo-loader";
 import { StoreBadges, useStores } from "@/components/stores/store-badges";
+import { tr } from "@/lib/i18n";
 
 export function YouView({ user: initial }: { user: User }) {
   const router = useRouter();
@@ -64,10 +65,10 @@ export function YouView({ user: initial }: { user: User }) {
       });
       setUser(next);
       setSaved(JSON.stringify(form));
-      setMessage("Saved. Your agents will use this from your next call.");
+      setMessage(tr("Saved. Your agents will use this from your next call."));
       router.refresh();
     } catch (err) {
-      setMessage(err instanceof ApiError ? err.message : "Couldn't save. Try again.");
+      setMessage(err instanceof ApiError ? err.message : tr("Couldn't save. Try again."));
     } finally {
       setBusy(false);
     }
@@ -82,11 +83,11 @@ export function YouView({ user: initial }: { user: User }) {
 
   return (
     <>
-      <PageTitle title="Your profile" subtitle={`Signed in as ${user.email}`} back={{ href: "/app/you", label: "You" }} />
+      <PageTitle title={tr("Your profile")} subtitle={tr("Signed in as {0}", user.email)} back={{ href: "/app/you", label: tr("You") }} />
 
       <div className="max-w-2xl">
         <section className="space-y-6">
-                    <Field label="What they call you">
+                    <Field label={tr("What they call you")}>
             {(id) => (
               <input
                 id={id}
@@ -98,24 +99,22 @@ export function YouView({ user: initial }: { user: User }) {
             )}
           </Field>
           <div>
-            <p className="text-[14px] font-semibold">How they refer to you</p>
-            <p className="mb-2 mt-0.5 text-[13px] text-ink-soft">
-              When your agent talks about you, like on a call to your mum.
-            </p>
+            <p className="text-[14px] font-semibold">{tr("How they refer to you")}</p>
+            <p className="mb-2 mt-0.5 text-[13px] text-ink-soft">{tr("When your agent talks about you, like on a call to your mum.")}</p>
             <Segmented<Pronouns>
-              label="How they refer to you"
+              label={tr("How they refer to you")}
               value={form.pronouns}
               onChange={(pronouns) => set({ pronouns })}
               options={[
-                { value: "he", label: "He" },
-                { value: "she", label: "She" },
-                { value: "they", label: "They" },
+                { value: "he", label: tr("He") },
+                { value: "she", label: tr("She") },
+                { value: "they", label: tr("They") },
               ]}
             />
           </div>
           <Field
-            label="About you"
-            hint="A few lines in your own words: what you do, who matters, what you're working on."
+            label={tr("About you")}
+            hint={tr("A few lines in your own words: what you do, who matters, what you're working on.")}
           >
             {(id) => (
               <textarea
@@ -129,8 +128,8 @@ export function YouView({ user: initial }: { user: User }) {
             )}
           </Field>
           <Field
-            label="How you talk"
-            hint="So they can match you. For example: “Short and direct, dry humour, no corporate speak.”"
+            label={tr("How you talk")}
+            hint={tr("So they can match you. For example: “Short and direct, dry humour, no corporate speak.”")}
           >
             {(id) => (
               <textarea
@@ -145,35 +144,35 @@ export function YouView({ user: initial }: { user: User }) {
           </Field>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <p className="mb-2 text-[14px] font-semibold">Tone</p>
+              <p className="mb-2 text-[14px] font-semibold">{tr("Tone")}</p>
               <Segmented<Tone>
-                label="Tone"
+                label={tr("Tone")}
                 value={form.tone}
                 onChange={(tone) => set({ tone })}
                 options={[
-                  { value: "casual", label: "Casual" },
-                  { value: "balanced", label: "Balanced" },
-                  { value: "formal", label: "Formal" },
+                  { value: "casual", label: tr("Casual") },
+                  { value: "balanced", label: tr("Balanced") },
+                  { value: "formal", label: tr("Formal") },
                 ]}
               />
             </div>
             <div>
-              <p className="mb-2 text-[14px] font-semibold">Detail</p>
+              <p className="mb-2 text-[14px] font-semibold">{tr("Detail")}</p>
               <Segmented<Detail>
-                label="Detail"
+                label={tr("Detail")}
                 value={form.detail}
                 onChange={(detail) => set({ detail })}
                 options={[
-                  { value: "brief", label: "Brief" },
-                  { value: "normal", label: "Normal" },
-                  { value: "detailed", label: "Detailed" },
+                  { value: "brief", label: tr("Brief") },
+                  { value: "normal", label: tr("Normal") },
+                  { value: "detailed", label: tr("Detailed") },
                 ]}
               />
             </div>
           </div>
           <div>
-            <p className="text-[14px] font-semibold">Interests</p>
-            <p className="mt-0.5 text-[13px] text-ink-soft">Used for briefings and small talk.</p>
+            <p className="text-[14px] font-semibold">{tr("Interests")}</p>
+            <p className="mt-0.5 text-[13px] text-ink-soft">{tr("Used for briefings and small talk.")}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {form.interests.map((i) => (
                 <button
@@ -181,7 +180,7 @@ export function YouView({ user: initial }: { user: User }) {
                   type="button"
                   onClick={() => set({ interests: form.interests.filter((x) => x !== i) })}
                   className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-ink px-3.5 text-[14px] font-medium text-page"
-                  aria-label={`Remove ${i}`}
+                  aria-label={tr("Remove {0}", i)}
                 >
                   {i} <X />
                 </button>
@@ -196,14 +195,14 @@ export function YouView({ user: initial }: { user: User }) {
                   value={interest}
                   onChange={(e) => setInterest(e.target.value)}
                   onBlur={addInterest}
-                  placeholder="Add one…"
+                  placeholder={tr("Add one…")}
                   className="h-10 w-36 rounded-full bg-ink/[0.06] px-4 text-[14px] outline-none focus:ring-2 focus:ring-ink"
                 />
               </form>
             </div>
           </div>
           <div>
-            <p className="text-[14px] font-semibold">Languages</p>
+            <p className="text-[14px] font-semibold">{tr("Languages")}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {LANGUAGES.map((l) => (
                 <Chip
@@ -224,7 +223,7 @@ export function YouView({ user: initial }: { user: User }) {
               ))}
             </div>
           </div>
-          <Field label="Where you are">
+          <Field label={tr("Where you are")}>
             {(id) => (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <CityInput
@@ -249,7 +248,7 @@ export function YouView({ user: initial }: { user: User }) {
                 className="sticky bottom-[calc(env(safe-area-inset-bottom)+88px)] z-20 flex items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-page shadow-[0_20px_50px_-20px_rgb(0_0_0/0.6)] lg:bottom-6"
               >
                 <span className="min-w-0 flex-1 truncate text-[15px] font-medium">
-                  {message && !busy ? message : "Unsaved changes"}
+                  {message && !busy ? message : tr("Unsaved changes")}
                 </span>
                 <button
                   type="button"
@@ -257,8 +256,7 @@ export function YouView({ user: initial }: { user: User }) {
                   disabled={busy}
                   className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-page px-5 text-[15px] font-semibold text-ink"
                 >
-                  {busy && <Spinner />} Save
-                </button>
+                  {busy && <Spinner />}{" "}{tr("Save")}</button>
               </motion.div>
             ) : (
               message && (
@@ -278,7 +276,7 @@ export function YouView({ user: initial }: { user: User }) {
 export function NotificationsSettings({ user }: { user: User }) {
   return (
     <section>
-      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Notifications</h2>
+      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("Notifications")}</h2>
       <div className="mt-3 space-y-3">
         <NotificationSetup />
         <Nudges initial={user.nudges ?? "normal"} />
@@ -305,24 +303,21 @@ function Nudges({ initial }: { initial: NudgeLevel }) {
   };
   return (
     <div className="rounded-[24px] calm-card p-5">
-      <p className="text-[15px] font-semibold">Your agents reaching out</p>
-      <p className="mt-1 text-[13px] text-ink-soft">
-        News on what you&apos;re into, how things went, a curious question, or a hello when it&apos;s been a while. Only
-        while you&apos;re awake.
-      </p>
+      <p className="text-[15px] font-semibold">{tr("Your agents reaching out")}</p>
+      <p className="mt-1 text-[13px] text-ink-soft">{tr("News on what you're into, how things went, a curious question, or a hello when it's been a while. Only while you're awake.")}</p>
       <div className="mt-4">
         <Segmented<NudgeLevel>
-          label="How often your agents reach out"
+          label={tr("How often your agents reach out")}
           value={level}
           onChange={(v) => void pick(v)}
           options={[
-            { value: "off", label: "Off" },
-            { value: "normal", label: "Sometimes" },
-            { value: "more", label: "Often" },
+            { value: "off", label: tr("Off") },
+            { value: "normal", label: tr("Sometimes") },
+            { value: "more", label: tr("Often") },
           ]}
         />
       </div>
-      {error && <p className="mt-2 text-[13px] text-coral">Couldn&apos;t save that. Try again.</p>}
+      {error && <p className="mt-2 text-[13px] text-coral">{tr("Couldn't save that. Try again.")}</p>}
     </div>
   );
 }
@@ -331,12 +326,12 @@ function Nudges({ initial }: { initial: NudgeLevel }) {
 export function Legal() {
   return (
     <section>
-      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Legal</h2>
+      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("Legal")}</h2>
       <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
         {LEGAL.pages.map(({ href, label }) => (
           <li key={href}>
             <Link href={href} className="text-ink-soft underline-offset-4 hover:text-ink hover:underline">
-              {label}
+              {tr(label)}
             </Link>
           </li>
         ))}
@@ -363,11 +358,11 @@ export function Account() {
 
   return (
     <section>
-      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Account</h2>
+      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("Account")}</h2>
       <ul className="mt-3 divide-y divide-line overflow-hidden rounded-[24px] calm-card">
         {[
-          { label: "Download my data", icon: DownloadSimple, onClick: download, danger: false },
-          { label: "Delete account", icon: Trash, onClick: () => setConfirm(true), danger: true },
+          { label: tr("Download my data"), icon: DownloadSimple, onClick: download, danger: false },
+          { label: tr("Delete account"), icon: Trash, onClick: () => setConfirm(true), danger: true },
         ].map((item) => (
           <li key={item.label}>
             <button
@@ -383,16 +378,11 @@ export function Account() {
           </li>
         ))}
       </ul>
-      <Sheet open={confirm} onClose={() => setConfirm(false)} title="Delete your account?">
-        <p className="text-[15px] text-ink-soft">
-          This deletes your agents, memory, call history and schedules. Unused credits are lost. If you have a paid
-          plan, cancel it first. This can&apos;t be undone.
-        </p>
+      <Sheet open={confirm} onClose={() => setConfirm(false)} title={tr("Delete your account?")}>
+        <p className="text-[15px] text-ink-soft">{tr("This deletes your agents, memory, call history and schedules. Unused credits are lost. If you have a paid plan, cancel it first. This can't be undone.")}</p>
         {error && <p className="mt-4 text-[14px]">{error}</p>}
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <button type="button" onClick={() => setConfirm(false)} className={btn.soft}>
-            Keep it
-          </button>
+          <button type="button" onClick={() => setConfirm(false)} className={btn.soft}>{tr("Keep it")}</button>
           <button
             type="button"
             disabled={busy}
@@ -402,14 +392,13 @@ export function Account() {
                 await api("/me", { method: "DELETE" });
                 await signOut({ redirectTo: "/" });
               } catch (err) {
-                setError(err instanceof ApiError ? err.message : "Couldn't delete. Try again.");
+                setError(err instanceof ApiError ? err.message : tr("Couldn't delete. Try again."));
                 setBusy(false);
               }
             }}
             className={btn.danger}
           >
-            {busy && <Spinner />} Delete
-          </button>
+            {busy && <Spinner />}{" "}{tr("Delete")}</button>
         </div>
       </Sheet>
     </section>
@@ -421,11 +410,9 @@ export function GetTheApp() {
   const stores = useStores();
   return (
     <section>
-      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Get the app</h2>
+      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("Get the app")}</h2>
       <div className="mt-3 rounded-[24px] calm-card p-5">
-        <p className="text-[15px] text-ink-soft">
-          Your agents, calls and chats come with you. Sign in with the same Google account.
-        </p>
+        <p className="text-[15px] text-ink-soft">{tr("Your agents, calls and chats come with you. Sign in with the same Google account.")}</p>
         <StoreBadges stores={stores} size="sm" className="mt-4" />
       </div>
     </section>

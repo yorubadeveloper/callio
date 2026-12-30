@@ -5,14 +5,15 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AgentFace } from "@/components/landing/agent-face";
 import { AGENTS } from "@/components/landing/agents";
 import { LevelBars } from "@/components/landing/level-bars";
+import { tr } from "@/lib/i18n";
 
 const LINES: Record<string, string> = {
-  Laura: "Morning! Your 10 o'clock moved to 11, and it'll rain after four.",
-  Maya: "Your call with Dana is in ten. Last time you promised her the deck.",
-  Kemi: "You said you'd run at six. Still on?",
-  Ada: "Called your mum. She's in good spirits and asked about Sunday.",
-  Theo: "Booked: table for four, Friday at eight, under your name.",
-  Mateo: "¿Listo para practicar? Ten minutes, I promise.",
+  get Laura() { return tr("Morning! Your 10 o'clock moved to 11, and it'll rain after four."); },
+  get Maya() { return tr("Your call with Dana is in ten. Last time you promised her the deck."); },
+  get Kemi() { return tr("You said you'd run at six. Still on?"); },
+  get Ada() { return tr("Called your mum. She's in good spirits and asked about Sunday."); },
+  get Theo() { return tr("Booked: table for four, Friday at eight, under your name."); },
+  get Mateo() { return tr("¿Listo para practicar? Ten minutes, I promise."); },
 };
 const ORDER = Object.keys(LINES);
 
@@ -68,12 +69,11 @@ export function IncomingCalls({ compact = false }: { compact?: boolean }) {
             </span>
             <div className="min-w-0">
               <p className="font-display text-[26px] leading-none font-medium tracking-[-0.03em]">{agent.name}</p>
-              <p className="mt-1.5 flex items-center gap-2 text-[13px] text-white/55">
-                {agent.role} · calling <LevelBars color={agent.face.skin} className="h-3" />
+              <p className="mt-1.5 flex items-center gap-2 text-[13px] text-white/55">{tr("{0} · calling", tr(agent.role))}{" "}<LevelBars color={agent.face.skin} className="h-3" />
               </p>
             </div>
           </div>
-          <p className="mt-5 text-[17px] leading-snug text-white/90">&ldquo;{LINES[agent.name]}&rdquo;</p>
+          <p className="mt-5 text-[17px] leading-snug text-white/90">{tr("“{0}”", LINES[agent.name])}</p>
         </motion.div>
       </AnimatePresence>
       <div className="mt-6 flex justify-center gap-1.5">

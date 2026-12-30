@@ -21,25 +21,26 @@ import { Sources } from "./sources";
 import { btn, PageTitle, Switch } from "./ui";
 import { Watches } from "./watches";
 import { Spinner } from "@/components/brand/logo-loader";
+import { tr } from "@/lib/i18n";
 
 const RESULT: Record<string, { tone: "good" | "bad"; text: string }> = {
-  connected: { tone: "good", text: "Google Calendar connected. Your agents can see and update your schedule now." },
+  connected: { tone: "good", get text() { return tr("Google Calendar connected. Your agents can see and update your schedule now."); } },
   missing_scope: {
     tone: "bad",
-    text: "Calendar access wasn't granted. Try again and leave the calendar box ticked on Google's screen.",
+    get text() { return tr("Calendar access wasn't granted. Try again and leave the calendar box ticked on Google's screen."); },
   },
-  error: { tone: "bad", text: "Couldn't connect Google Calendar. Try again in a moment." },
-  cancelled: { tone: "bad", text: "No problem. You can connect your calendar whenever you like." },
+  error: { tone: "bad", get text() { return tr("Couldn't connect Google Calendar. Try again in a moment."); } },
+  cancelled: { tone: "bad", get text() { return tr("No problem. You can connect your calendar whenever you like."); } },
 };
 
 const SOON: { name: string; what: string; icon: Icon; tint: string }[] = [
   {
     name: "WhatsApp",
-    what: "Call your agent from WhatsApp, anywhere in the world.",
+    get what() { return tr("Call your agent from WhatsApp, anywhere in the world."); },
     icon: WhatsappLogo,
     tint: "bg-teal/25",
   },
-  { name: "Spotify", what: "Play something to match your mood after a call.", icon: SpotifyLogo, tint: "bg-teal/20" },
+  { name: "Spotify", get what() { return tr("Play something to match your mood after a call."); }, icon: SpotifyLogo, tint: "bg-teal/20" },
 ];
 
 /** Routines: the morning call, and what agents keep an eye on (pages, prices, news, websites, teams). */
@@ -57,14 +58,14 @@ export function RoutinesView({
   return (
     <>
       <PageTitle
-        title="Routines"
-        subtitle="Your morning call, and what your agents keep an eye on for you."
-        back={{ href: "/app/you", label: "You" }}
+        title={tr("Routines")}
+        subtitle={tr("Your morning call, and what your agents keep an eye on for you.")}
+        back={{ href: "/app/you", label: tr("You") }}
       />
       <MorningCallCard morning={morning} agents={agents} connectors={connectors} user={user} />
       <KeepingInMind timezone={user.timezone} locale={user.locale} />
       <section className="mt-8">
-        <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Watching</h2>
+        <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("Watching")}</h2>
         <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start">
           <Watches />
           <Follows />
@@ -97,14 +98,14 @@ export function ConnectionsView({
   return (
     <>
       <PageTitle
-        title="Connected apps"
-        subtitle="What your agents can see and use. Read-only unless you switch it on."
-        back={{ href: "/app/you", label: "You" }}
+        title={tr("Connected apps")}
+        subtitle={tr("What your agents can see and use. Read-only unless you switch it on.")}
+        back={{ href: "/app/you", label: tr("You") }}
       />
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Sources connectors={connectors} timezone={user.timezone} locale={user.locale} />
         <section>
-          <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Apps</h2>
+          <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("Apps")}</h2>
           <div className="mt-3 grid gap-3">
             <GoogleCalendar user={user} result={result} />
             <Apps apps={apps} result={appResult} />
@@ -113,7 +114,7 @@ export function ConnectionsView({
       </div>
       <div className="mt-8">
         <section>
-          <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Coming soon</h2>
+          <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("Coming soon")}</h2>
           <ul className="mt-3 flex flex-wrap gap-2">
             {soon.map((app) => (
               <li
@@ -128,14 +129,10 @@ export function ConnectionsView({
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-[13px] text-ink-soft">
-            Anything with an MCP server can be added as a custom connector. Want something else?{" "}
-            <a
+          <p className="mt-4 text-[13px] text-ink-soft">{tr("Anything with an MCP server can be added as a custom connector. Want something else?")}{" "}<a
               href="mailto:hello@callio.site?subject=Connection%20request"
               className="font-semibold text-ink underline-offset-4 hover:underline"
-            >
-              Tell us
-            </a>
+            >{tr("Tell us")}</a>
             .
           </p>
         </section>
@@ -158,7 +155,7 @@ function GoogleCalendar({ user, result }: { user: User; result?: string }) {
       await api<User>("/me", { method: "PATCH", body: { calendar_prep: next } });
     } catch {
       setPrep(!next);
-      setError("Couldn't save that. Try again.");
+      setError(tr("Couldn't save that. Try again."));
     }
   };
 
@@ -172,7 +169,7 @@ function GoogleCalendar({ user, result }: { user: User; result?: string }) {
       });
       window.location.assign(url);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't start connecting. Try again.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't start connecting. Try again."));
       setBusy(false);
     }
   };
@@ -185,7 +182,7 @@ function GoogleCalendar({ user, result }: { user: User; result?: string }) {
       router.replace("/app/connections");
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't disconnect. Try again.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't disconnect. Try again."));
     } finally {
       setBusy(false);
     }
@@ -213,12 +210,12 @@ function GoogleCalendar({ user, result }: { user: User; result?: string }) {
             <p className="text-[15px] font-semibold">Google Calendar</p>
             {calendar?.connected ? (
               <p className="flex items-center gap-1.5 truncate text-[13px] text-ink-soft">
-                <CheckCircle weight="fill" className="shrink-0 text-teal" /> {calendar.account_email ?? "Connected"}
+                <CheckCircle weight="fill" className="shrink-0 text-teal" /> {calendar.account_email ?? tr("Connected")}
               </p>
             ) : calendar?.needs_reconnect ? (
-              <p className="text-[13px] text-ink-soft">Google stopped our access. Connect again.</p>
+              <p className="text-[13px] text-ink-soft">{tr("Google stopped our access. Connect again.")}</p>
             ) : (
-              <p className="text-[13px] text-ink-soft">Your day in briefings; move meetings by voice.</p>
+              <p className="text-[13px] text-ink-soft">{tr("Your day in briefings; move meetings by voice.")}</p>
             )}
           </div>
           <button
@@ -228,7 +225,7 @@ function GoogleCalendar({ user, result }: { user: User; result?: string }) {
             className={cn(calendar?.connected ? btn.soft : btn.primary, "h-10 shrink-0 px-4 text-[14px]")}
           >
             {busy && <Spinner />}
-            {calendar?.connected ? "Disconnect" : calendar?.needs_reconnect ? "Reconnect" : "Connect"}
+            {calendar?.connected ? tr("Disconnect") : calendar?.needs_reconnect ? tr("Reconnect") : tr("Connect")}
           </button>
         </div>
         {calendar?.connected && (
@@ -236,16 +233,13 @@ function GoogleCalendar({ user, result }: { user: User; result?: string }) {
             <Switch
               checked={prep}
               onChange={(next) => void togglePrep(next)}
-              label="Get me ready for what's coming"
-              hint="Interviews, trips, first meetings: your agent looks them up and sends you notes."
+              label={tr("Get me ready for what's coming")}
+              hint={tr("Interviews, trips, first meetings: your agent looks them up and sends you notes.")}
             />
           </div>
         )}
         {error && <p className="mt-3 text-[14px] text-[#B0412C] dark:text-coral">{error}</p>}
-        <p className="mt-3 text-[12px] leading-relaxed text-ink-soft">
-          Read for your briefings, when you ask, and to spot what&apos;s worth preparing for. Disconnecting removes
-          our access at once.
-        </p>
+        <p className="mt-3 text-[12px] leading-relaxed text-ink-soft">{tr("Read for your briefings, when you ask, and to spot what's worth preparing for. Disconnecting removes our access at once.")}</p>
       </div>
     </div>
   );

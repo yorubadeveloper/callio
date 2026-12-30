@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Plus } from "@phosphor-icons/react";
 import { MORE_REACTIONS, QUICK_REACTIONS } from "@/lib/reactions";
 import { cn } from "@/lib/utils";
+import { tr } from "@/lib/i18n";
 
 const POP = { type: "spring", stiffness: 520, damping: 22 } as const;
 
@@ -62,7 +63,7 @@ export function ReactionPicker({
       key={emoji}
       type="button"
       onClick={() => onPick(emoji)}
-      aria-label={emoji === current ? `Remove ${emoji}` : `React ${emoji}`}
+      aria-label={emoji === current ? tr("Remove {0}", emoji) : tr("React {0}", emoji)}
       aria-pressed={emoji === current}
       className={cn(
         "grid size-10 place-items-center rounded-full text-[23px] leading-none transition-transform duration-150 hover:scale-125 active:scale-95",
@@ -79,7 +80,7 @@ export function ReactionPicker({
         <motion.div
           ref={box}
           role="dialog"
-          aria-label="Pick a reaction"
+          aria-label={tr("Pick a reaction")}
           initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.8, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.12 } }}
@@ -94,7 +95,7 @@ export function ReactionPicker({
             <button
               type="button"
               onClick={() => setAll((x) => !x)}
-              aria-label={all ? "Fewer emoji" : "More emoji"}
+              aria-label={all ? tr("Fewer emoji") : tr("More emoji")}
               aria-expanded={all}
               className={cn("grid size-10 place-items-center rounded-full bg-ink/[0.06] text-[16px] text-ink-soft transition-transform hover:bg-ink/10", all && "rotate-45")}
             >

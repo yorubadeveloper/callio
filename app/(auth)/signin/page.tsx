@@ -7,18 +7,19 @@ import { AgentAvatar } from "@/components/agent/agent-avatar";
 import { Wordmark } from "@/components/brand/logo";
 import { AGENT_PROFILES } from "@/lib/agents/catalog";
 import { currentUser } from "@/lib/server/backend";
+import { tr } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "Sign in",
-  description: "Sign in to Callio with Google and meet your first agent.",
+  get title() { return tr("Sign in"); },
+  get description() { return tr("Sign in to Callio with Google and meet your first agent."); },
 };
 
 // Auth.js error codes, in words people understand.
 const ERRORS: Record<string, string> = {
-  AccessDenied: "That Google account couldn't be used. Try one with a verified email.",
-  Configuration: "Sign-in is having a moment on our side. Try again in a minute.",
-  OAuthCallbackError: "Google didn't finish signing you in. Try again.",
-  Default: "Something went wrong signing in. Try again.",
+  get AccessDenied() { return tr("That Google account couldn't be used. Try one with a verified email."); },
+  get Configuration() { return tr("Sign-in is having a moment on our side. Try again in a minute."); },
+  get OAuthCallbackError() { return tr("Google didn't finish signing you in. Try again."); },
+  get Default() { return tr("Something went wrong signing in. Try again."); },
 };
 
 export default async function SignInPage({
@@ -45,7 +46,7 @@ export default async function SignInPage({
   return (
     <div className="calm flex min-h-dvh flex-col bg-page font-body text-ink">
       <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col px-4 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-[calc(env(safe-area-inset-top)+20px)]">
-        <Link href="/" className="self-start py-2 text-xl" aria-label="Callio home">
+        <Link href="/" className="self-start py-2 text-xl" aria-label={tr("Callio home")}>
           <Wordmark />
         </Link>
 
@@ -65,12 +66,8 @@ export default async function SignInPage({
         </section>
 
         <div className="mt-8 flex flex-col gap-2.5 px-2">
-          <h1 className="font-display text-[36px] leading-[1.05] font-medium tracking-[-0.035em]">
-            Agents that pick up the phone
-          </h1>
-          <p className="text-[16.5px] leading-[1.45] text-ink-soft">
-            They call you, answer when you call, and remember what matters.
-          </p>
+          <h1 className="font-display text-[36px] leading-[1.05] font-medium tracking-[-0.035em]">{tr("Agents that pick up the phone")}</h1>
+          <p className="text-[16.5px] leading-[1.45] text-ink-soft">{tr("They call you, answer when you call, and remember what matters.")}</p>
         </div>
 
         {error && (
@@ -82,20 +79,10 @@ export default async function SignInPage({
         <div className="mt-auto flex flex-col gap-2.5 pt-8">
           <GoogleSignInButton next={destination} />
           {devLoginEnabled && <DevSignInButton next={destination} />}
-          <p className="mt-1.5 text-center text-[13px] text-ink-soft">
-            By continuing you agree to the{" "}
-            <Link href="/terms" className="text-ink underline underline-offset-4">
-              Terms
-            </Link>{" "}
-            and{" "}
-            <Link href="/privacy" className="text-ink underline underline-offset-4">
-              Privacy policy
-            </Link>
+          <p className="mt-1.5 text-center text-[13px] text-ink-soft">{tr("By continuing you agree to the")}{" "}<Link href="/terms" className="text-ink underline underline-offset-4">{tr("Terms")}</Link>{" "}{tr("and")}{" "}<Link href="/privacy" className="text-ink underline underline-offset-4">{tr("Privacy policy")}</Link>
             .
           </p>
-          <Link href="/demo/laura" className="py-2 text-center text-[14.5px] font-semibold text-ink-soft hover:text-ink">
-            Hear a sample call first
-          </Link>
+          <Link href="/demo/laura" className="py-2 text-center text-[14.5px] font-semibold text-ink-soft hover:text-ink">{tr("Hear a sample call first")}</Link>
         </div>
       </div>
     </div>

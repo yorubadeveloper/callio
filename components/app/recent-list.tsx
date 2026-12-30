@@ -4,6 +4,7 @@ import type { PersonalAgent } from "@/lib/agents/personalize";
 import type { ComingUpItem, RecentItem } from "@/lib/server/recents";
 import { cn } from "@/lib/utils";
 import { NoteLink } from "./note-link";
+import { tr } from "@/lib/i18n";
 
 const PHONE =
   "M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z";
@@ -51,7 +52,7 @@ export function RecentRows({
             {it.callBack && a && (
               <Link
                 href={`/call/${a.id}`}
-                aria-label={`Call ${a.name} back`}
+                aria-label={tr("Call {0} back", a.name)}
                 className="relative z-[1] grid size-[38px] shrink-0 place-items-center rounded-full bg-tint-teal text-ink transition-transform hover:scale-105"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
@@ -71,9 +72,9 @@ export function ComingUpCard({ items, more, href = "/app/upcoming" }: { items: C
   return (
     <section className="calm-card flex flex-col gap-2.5 rounded-[28px] px-5 py-[18px]">
       <div className="flex items-center justify-between">
-        <span className="calm-label text-ink-soft">Coming up</span>
+        <span className="calm-label text-ink-soft">{tr("Coming up")}</span>
         <Link href={href} className="-my-3 inline-flex min-h-11 items-center px-1 text-[13.5px] font-semibold text-ink-soft underline-offset-4 hover:underline">
-          {more ? `All ${more}` : "Manage"}
+          {more ? tr("All {0}", more) : tr("Manage")}
         </Link>
       </div>
       {items.length ? (
@@ -84,7 +85,7 @@ export function ComingUpCard({ items, more, href = "/app/upcoming" }: { items: C
           </div>
         ))
       ) : (
-        <p className="text-[15px] text-ink-mid">Nothing booked. On a call, say “call me tomorrow at 8”.</p>
+        <p className="text-[15px] text-ink-mid">{tr("Nothing booked. On a call, say “call me tomorrow at 8”.")}</p>
       )}
     </section>
   );

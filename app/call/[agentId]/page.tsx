@@ -4,8 +4,9 @@ import { personalize } from "@/lib/agents/personalize";
 import { currentUser, userBackend } from "@/lib/server/backend";
 import type { Nudge, UserAgent } from "@/lib/types";
 import { CallRoom } from "./call-room";
+import { tr } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Call", robots: { index: false, follow: false } };
+export const metadata: Metadata = { get title() { return tr("Call"); }, robots: { index: false, follow: false } };
 
 export default async function CallPage({
   params,

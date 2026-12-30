@@ -16,21 +16,22 @@ import { btn, Field, inputClass } from "./ui";
 import { UpgradeSheet } from "./upgrade";
 import { WatchOfferCard } from "./watches";
 import { Spinner } from "@/components/brand/logo-loader";
+import { tr } from "@/lib/i18n";
 
 export const TASK_STATUS: Record<Task["status"], string> = {
-  queued: "Waiting to start",
-  running: "Working on it",
-  needs_confirmation: "Needs your OK",
-  done: "Done",
-  failed: "Couldn't finish",
-  cancelled: "Stopped",
+  get queued() { return tr("Waiting to start"); },
+  get running() { return tr("Working on it"); },
+  get needs_confirmation() { return tr("Needs your OK"); },
+  get done() { return tr("Done"); },
+  get failed() { return tr("Couldn't finish"); },
+  get cancelled() { return tr("Stopped"); },
 };
 
-const IDEAS = [
-  "Find a table for 4 near me on Friday at 8pm",
-  "Compare the three cheapest flights to Lagos next month",
-  "Check if my library books can be renewed",
-  "Find the opening hours of the nearest pharmacy",
+const ideas = () => [
+  tr("Find a table for 4 near me on Friday at 8pm"),
+  tr("Compare the three cheapest flights to Lagos next month"),
+  tr("Check if my library books can be renewed"),
+  tr("Find the opening hours of the nearest pharmacy"),
 ];
 
 export function NewTask({
@@ -67,7 +68,7 @@ export function NewTask({
       });
       router.push(`/app/tasks/${task.id}`);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't start the task.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't start the task."));
       setBusy(false);
     }
   };
@@ -76,21 +77,17 @@ export function NewTask({
     <section className="rounded-[28px] calm-card p-5 sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="font-display text-[22px] font-medium tracking-[-0.03em]">Give an agent a job</h2>
-          <p className="mt-1 text-[14px] text-ink-soft">
-            They use a real browser to do it and report back. You approve anything that commits you. From{" "}
-            {CREDIT_COSTS.computerTaskFrom} credits.
-          </p>
+          <h2 className="font-display text-[22px] font-medium tracking-[-0.03em]">{tr("Give an agent a job")}</h2>
+          <p className="mt-1 text-[14px] text-ink-soft">{tr("They use a real browser to do it and report back. You approve anything that commits you. From {0} credits.", CREDIT_COSTS.computerTaskFrom)}</p>
         </div>
         {!allowed && (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber/25 px-2.5 py-1 text-[12px] font-semibold">
-            <LockSimple weight="bold" /> Plus
-          </span>
+            <LockSimple weight="bold" />{" "}{tr("Plus")}</span>
         )}
       </div>
 
       <div className="mt-5 space-y-4">
-        <Field label="What should they do?">
+        <Field label={tr("What should they do?")}>
           {(id) => (
             <textarea
               id={id}
@@ -99,12 +96,12 @@ export function NewTask({
               rows={2}
               maxLength={500}
               className={cn(inputClass, "resize-none")}
-              placeholder="Find a table for 4 near me on Friday at 8pm"
+              placeholder={tr("Find a table for 4 near me on Friday at 8pm")}
             />
           )}
         </Field>
         <div className="flex flex-wrap gap-2">
-          {IDEAS.map((i) => (
+          {ideas().map((i) => (
             <button
               key={i}
               type="button"
@@ -115,7 +112,7 @@ export function NewTask({
             </button>
           ))}
         </div>
-        <Field label="Anything to keep in mind?" hint="Budget, times, names, places to avoid.">
+        <Field label={tr("Anything to keep in mind?")} hint={tr("Budget, times, names, places to avoid.")}>
           {(id) => (
             <input
               id={id}
@@ -128,7 +125,7 @@ export function NewTask({
         </Field>
         {agents.length > 1 && (
           <div>
-            <p className="text-[14px] font-semibold">Who&apos;s doing it</p>
+            <p className="text-[14px] font-semibold">{tr("Who's doing it")}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {agents.map((a) => (
                 <button
@@ -159,14 +156,14 @@ export function NewTask({
         className={cn(btn.primary, "mt-6 w-full sm:w-auto")}
       >
         {busy ? <Spinner /> : allowed ? <Monitor weight="fill" /> : <LockSimple weight="bold" />}
-        {allowed ? "Start task" : "Unlock computer tasks"}
+        {allowed ? tr("Start task") : tr("Unlock computer tasks")}
       </button>
       <UpgradeSheet
         open={upgrade}
         onClose={() => setUpgrade(false)}
         plan="plus"
-        title="Computer tasks"
-        reason="Your agents can use a real browser to book, fill in forms, compare prices and look things up for you, then tell you what they did. It's included in Plus."
+        title={tr("Computer tasks")}
+        reason={tr("Your agents can use a real browser to book, fill in forms, compare prices and look things up for you, then tell you what they did. It's included in Plus.")}
       />
     </section>
   );
@@ -220,7 +217,7 @@ export function TaskLive({ task: initial, agent }: { task: Task; agent: Personal
       {/* eslint-disable-next-line @next/next/no-img-element -- live screenshots, not static assets */}
       <img
         src={`/api/v1/tasks/${task.id}/screenshot?f=${frame}`}
-        alt="What the agent's browser shows"
+        alt={tr("What the agent's browser shows")}
         className="aspect-[16/10] w-full bg-[#1A1A1D] object-cover object-top"
         onError={(e) => (e.currentTarget.style.visibility = "hidden")}
         onLoad={(e) => (e.currentTarget.style.visibility = "visible")}
@@ -234,12 +231,10 @@ export function TaskLive({ task: initial, agent }: { task: Task; agent: Personal
         <li key={s.n} className="relative">
           <span className="absolute -left-[23px] top-1.5 size-3 rounded-full bg-ink ring-4 ring-page" />
           <p className="text-[15px] leading-snug">{s.detail}</p>
-          <p className="text-[12px] text-ink-soft">
-            Step {s.n} · {s.action}
-          </p>
+          <p className="text-[12px] text-ink-soft">{tr("Step {0} · {1}", s.n, s.action)}</p>
         </li>
       ))}
-      {task.steps.length === 0 && <li className="text-[15px] text-ink-soft">Opening a browser…</li>}
+      {task.steps.length === 0 && <li className="text-[15px] text-ink-soft">{tr("Opening a browser…")}</li>}
     </ol>
   );
 
@@ -252,13 +247,11 @@ export function TaskLive({ task: initial, agent }: { task: Task; agent: Personal
           </span>
         )}
         <div className="min-w-0">
-          <p className="text-[13px] text-ink-soft">
-            {TASK_STATUS[task.status]} · {task.credits} credits{active ? " so far" : ""}
-          </p>
+          <p className="text-[13px] text-ink-soft">{tr("{0} · {1} credits{2}", TASK_STATUS[task.status], task.credits, active ? tr(" so far") : "")}</p>
           <h1 className="font-display text-[clamp(22px,3vw,30px)] leading-tight font-medium tracking-[-0.03em]">
             {task.goal}
           </h1>
-          {task.constraints && <p className="mt-1 text-[14px] text-ink-soft">Keeping in mind: {task.constraints}</p>}
+          {task.constraints && <p className="mt-1 text-[14px] text-ink-soft">{tr("Keeping in mind: {0}", task.constraints)}</p>}
         </div>
       </header>
 
@@ -266,7 +259,7 @@ export function TaskLive({ task: initial, agent }: { task: Task; agent: Personal
         <Waiting
           question={task.confirmation.question}
           kind={task.confirmation.kind ?? "confirm"}
-          name={agent?.name ?? "Your agent"}
+          name={agent?.name ?? tr("Your agent")}
           busy={busy}
           onAnswer={(body) => act("confirm", body)}
         />
@@ -276,9 +269,7 @@ export function TaskLive({ task: initial, agent }: { task: Task; agent: Personal
         <>
           <Report task={task} />
           <details className="group mt-6 rounded-[24px] calm-card">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
-              How {agent?.name ?? "your agent"} got there · {task.steps.length} steps
-              <span aria-hidden className="text-ink-soft transition-transform group-open:rotate-45">+</span>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">{tr("How {0} got there · {1} steps", agent?.name ?? tr("your agent"), task.steps.length)}<span aria-hidden className="text-ink-soft transition-transform group-open:rotate-45">+</span>
             </summary>
             <div className="grid grid-cols-1 gap-6 px-5 pb-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
               {browser}
@@ -297,15 +288,12 @@ export function TaskLive({ task: initial, agent }: { task: Task; agent: Personal
               onClick={() => act("cancel")}
               className="mt-6 inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink hover:underline"
             >
-              <Prohibit /> Stop task
-            </button>
+              <Prohibit />{" "}{tr("Stop task")}</button>
           </div>
         </div>
       )}
 
-      <Link href="/app/tasks" className="mt-8 inline-block text-[14px] font-semibold underline-offset-4 hover:underline">
-        All tasks
-      </Link>
+      <Link href="/app/tasks" className="mt-8 inline-block text-[14px] font-semibold underline-offset-4 hover:underline">{tr("All tasks")}</Link>
     </div>
   );
 }
@@ -328,7 +316,7 @@ function Waiting({
   return (
     <div className="mt-6 rounded-[24px] bg-amber/20 p-5 ring-1 ring-amber/50">
       <p className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-wider">
-        <WarningCircle weight="fill" /> {kind === "question" ? `${name} has a question` : `${name} needs your OK`}
+        <WarningCircle weight="fill" /> {kind === "question" ? tr("{0} has a question", name) : tr("{0} needs your OK", name)}
       </p>
       <p className="mt-2 text-[17px] leading-snug">{question}</p>
       {kind === "question" ? (
@@ -344,27 +332,19 @@ function Waiting({
             onChange={(e) => setAnswer(e.target.value)}
             rows={2}
             maxLength={1000}
-            aria-label="Your answer"
+            aria-label={tr("Your answer")}
             className={cn(inputClass, "resize-none bg-page")}
-            placeholder="Your answer"
+            placeholder={tr("Your answer")}
           />
           <div className="grid grid-cols-2 gap-3">
-            <button type="button" disabled={busy} onClick={() => onAnswer({ approve: false })} className={btn.soft}>
-              Stop the task
-            </button>
-            <button type="submit" disabled={busy || !answer.trim()} className={btn.primary}>
-              Send
-            </button>
+            <button type="button" disabled={busy} onClick={() => onAnswer({ approve: false })} className={btn.soft}>{tr("Stop the task")}</button>
+            <button type="submit" disabled={busy || !answer.trim()} className={btn.primary}>{tr("Send")}</button>
           </div>
         </form>
       ) : (
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <button type="button" disabled={busy} onClick={() => onAnswer({ approve: false })} className={btn.soft}>
-            No, stop
-          </button>
-          <button type="button" disabled={busy} onClick={() => onAnswer({ approve: true })} className={btn.primary}>
-            Yes, go ahead
-          </button>
+          <button type="button" disabled={busy} onClick={() => onAnswer({ approve: false })} className={btn.soft}>{tr("No, stop")}</button>
+          <button type="button" disabled={busy} onClick={() => onAnswer({ approve: true })} className={btn.primary}>{tr("Yes, go ahead")}</button>
         </div>
       )}
     </div>
@@ -387,7 +367,7 @@ function Report({ task }: { task: Task }) {
   return (
     <section className={cn("mt-6 rounded-[28px] p-5 ring-1 sm:p-7", ok ? "bg-plate ring-line" : "bg-coral/10 ring-coral/30")}>
       <p className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-wider text-ink-soft">
-        {ok ? <Check weight="bold" /> : <WarningCircle weight="fill" />} {ok ? "Result" : TASK_STATUS[task.status]}
+        {ok ? <Check weight="bold" /> : <WarningCircle weight="fill" />} {ok ? tr("Result") : TASK_STATUS[task.status]}
       </p>
       {summary && <p className="mt-3 max-w-3xl text-[19px] leading-snug sm:text-[21px]">{summary}</p>}
 
@@ -426,7 +406,7 @@ function Report({ task }: { task: Task }) {
 
       {report && report.notes.length > 0 && (
         <div className="mt-6">
-          <p className="text-[13px] font-semibold text-ink-soft">Good to know</p>
+          <p className="text-[13px] font-semibold text-ink-soft">{tr("Good to know")}</p>
           <ul className="mt-2 space-y-1.5 text-[14px] leading-relaxed">
             {report.notes.map((n, i) => (
               <li key={i} className="flex gap-2">

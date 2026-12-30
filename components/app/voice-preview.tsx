@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { Pause, SpeakerHigh } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { VOICES, voiceSample } from "@/lib/agents/voices";
+import { tr } from "@/lib/i18n";
 
 // One shared player, so tapping another voice stops the last one. Samples are recorded with the same Live
 // model the calls use (scripts/generate-voice-samples.ts), so they sound like the real thing.
@@ -90,7 +91,7 @@ export function VoicePicker({ value, onChange }: { value: string; onChange: (id:
             key={v.id}
             type="button"
             aria-pressed={selected}
-            aria-label={`${v.id}, ${v.hint}, ${v.pitch} voice. Plays a sample.`}
+            aria-label={tr("{0}, {1}, {2} voice. Plays a sample.", v.id, v.hint, v.pitch)}
             onClick={() => {
               onChange(v.id);
               playVoice(v.id);
@@ -111,7 +112,7 @@ export function VoicePicker({ value, onChange }: { value: string; onChange: (id:
             <span className="min-w-0">
               <span className="block truncate text-[14px] font-semibold leading-tight">{v.id}</span>
               <span className={cn("block text-[12px] leading-tight", selected ? "text-page/70" : "text-ink-soft")}>
-                {v.hint} · {v.pitch}
+                {tr(v.hint)} · {tr(v.pitch)}
               </span>
             </span>
           </button>
@@ -127,7 +128,7 @@ export function HearVoice({
   name,
   className,
   labelClassName,
-  label = "Hear voice",
+  label = tr("Hear voice"),
 }: {
   voice: string;
   name: string;
@@ -141,14 +142,14 @@ export function HearVoice({
     <button
       type="button"
       onClick={() => playVoice(voice)}
-      aria-label={isPlaying ? `Stop ${name}'s voice` : `Hear ${name}'s voice`}
+      aria-label={isPlaying ? tr("Stop {0}'s voice", name) : tr("Hear {0}'s voice", name)}
       className={cn(
         "relative inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink/[0.06] px-4 text-[14px] font-semibold text-ink transition-colors hover:bg-ink/10",
         className,
       )}
     >
       {isPlaying ? <Pause weight="fill" /> : <SpeakerHigh weight="fill" />}
-      <span className={labelClassName}>{isPlaying ? "Playing" : label}</span>
+      <span className={labelClassName}>{isPlaying ? tr("Playing") : label}</span>
     </button>
   );
 }

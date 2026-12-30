@@ -7,6 +7,7 @@ import { Plus } from "@phosphor-icons/react";
 import { AgentFace } from "./agent-face";
 import { agent, AMBER, CORAL, PERI, TEAL } from "./agents";
 import { EASE_OUT, SplitWords } from "./motion";
+import { tr } from "@/lib/i18n";
 
 const TEMPLATES = [
   { name: "Laura", color: TEAL },
@@ -24,11 +25,9 @@ export function Templates() {
   return (
     <section id="agents" className="mx-auto max-w-6xl px-4 py-24 sm:px-6 md:py-32">
       <h2 ref={headingRef} className="font-display text-[clamp(2rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.035em] text-ink">
-        <SplitWords show={headingInView} parts={[{ text: "Start with an agent" }]} />
+        <SplitWords show={headingInView} parts={[{ text: tr("Start with an agent") }]} />
       </h2>
-      <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-lg">
-        Pick one, change its name and voice if you like, and choose when it calls.
-      </p>
+      <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-lg">{tr("Pick one, change its name and voice if you like, and choose when it calls.")}</p>
 
       <ul className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TEMPLATES.map(({ name, color }, i) => {
@@ -49,17 +48,17 @@ export function Templates() {
                 </span>
                 <Link
                   href="/signin"
-                  aria-label={`Add ${a.name}, ${a.role}`}
+                  aria-label={tr("Add {0}, {1}", a.name, tr(a.role))}
                   className="grid size-10 place-items-center rounded-full bg-[#121212] text-white transition-transform group-hover:rotate-90"
                 >
                   <Plus weight="bold" />
                 </Link>
               </div>
               <p className="mt-6 font-display text-[30px] leading-none font-medium tracking-[-0.03em]">{a.name}</p>
-              <p className="mt-1.5 text-[14px] font-semibold">{a.role}</p>
-              <p className="mt-3 flex-1 text-[15px] leading-snug text-[#121212]/80">{a.pitch}</p>
+              <p className="mt-1.5 text-[14px] font-semibold">{tr(a.role)}</p>
+              <p className="mt-3 flex-1 text-[15px] leading-snug text-[#121212]/80">{tr(a.pitch)}</p>
               <p className="mt-5 self-start rounded-full bg-[#121212]/10 px-3 py-1 font-mono text-[12px]">
-                {a.schedule}
+                {tr(a.schedule)}
               </p>
             </motion.li>
           );

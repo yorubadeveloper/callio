@@ -6,8 +6,9 @@ import { personalize } from "@/lib/agents/personalize";
 import { duration, when } from "@/lib/format";
 import { currentUser, userBackend } from "@/lib/server/backend";
 import type { Call, UserAgent } from "@/lib/types";
+import { dateLocale, tr, trn } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Calls" };
+export const metadata: Metadata = { get title() { return tr("Calls"); } };
 
 export default async function CallsPage() {
   const user = (await currentUser())!;
@@ -15,7 +16,7 @@ export default async function CallsPage() {
   const [calls, agents] = await Promise.all([call<Call[]>("/v1/calls?limit=100"), call<UserAgent[]>("/v1/agents")]);
   const byId = new Map(agents.map((a) => [a.id, personalize(a)]));
   const day = (iso: string) =>
-    new Intl.DateTimeFormat(user.locale, {
+    new Intl.DateTimeFormat(dateLocale(user.locale), {
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -28,11 +29,9 @@ export default async function CallsPage() {
 
   return (
     <>
-      <PageTitle title="Calls" back={{ href: "/app/recents", label: "Recents" }} />
+      <PageTitle title={tr("Calls")} back={{ href: "/app/recents", label: tr("Recents") }} />
       {calls.length === 0 && (
-        <p className="rounded-[28px] calm-card p-6 text-[15px] text-ink-soft">
-          No calls yet. Pick an agent on the home screen and say hello.
-        </p>
+        <p className="rounded-[28px] calm-card p-6 text-[15px] text-ink-soft">{tr("No calls yet. Pick an agent on the home screen and say hello.")}</p>
       )}
       <div className="space-y-8">
         {[...groups.entries()].map(([label, items]) => (
@@ -54,13 +53,13 @@ export default async function CallsPage() {
                       )}
                       <span className="min-w-0 flex-1">
                         <span className="block text-[15px] font-semibold leading-snug">
-                          {c.summary ?? (c.contact_name ? `Called ${c.contact_name}` : `Call with ${a?.name ?? "your agent"}`)}
+                          {c.summary ?? (c.contact_name ? tr("Called {0}", c.contact_name) : tr("Call with {0}", a?.name ?? tr("your agent")))}
                         </span>
                         <span className="block text-[13px] text-ink-soft">
-                          {a?.name ?? "Deleted agent"}
+                          {a?.name ?? tr("Deleted agent")}
                           {c.contact_name ? ` → ${c.contact_name}` : ""}
-                          {c.channel === "phone" ? " · phone" : ""} · {when(c.started_at, user.timezone, user.locale)} ·{" "}
-                          {duration(c.seconds)} · {c.credits} {c.credits === 1 ? "credit" : "credits"}
+                          {c.channel === "phone" ? tr(" · phone") : ""} · {when(c.started_at, user.timezone, user.locale)} ·{" "}
+                          {duration(c.seconds)} · {trn(c.credits, "{0} credit", "{0} credits")}
                         </span>
                       </span>
                     </Link>

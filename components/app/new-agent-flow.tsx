@@ -12,6 +12,7 @@ import type { UserAgent } from "@/lib/types";
 import { AgentEditor, AgentPreview, draftFromTemplate, type AgentDraft } from "./agent-editor";
 import { btn } from "./ui";
 import { Spinner } from "@/components/brand/logo-loader";
+import { tr } from "@/lib/i18n";
 
 /** Pick who they start as, then make them yours. */
 export function NewAgentFlow({ initialTemplate }: { initialTemplate?: string }) {
@@ -40,7 +41,7 @@ export function NewAgentFlow({ initialTemplate }: { initialTemplate?: string }) 
       router.push(`/app/agents/${agent.id}`);
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't create the agent. Try again.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't create the agent. Try again."));
       setBusy(false);
     }
   };
@@ -54,12 +55,8 @@ export function NewAgentFlow({ initialTemplate }: { initialTemplate?: string }) 
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
         >
-          <h1 className="font-display text-[clamp(2rem,6vw,2.75rem)] leading-[1.02] font-medium tracking-[-0.04em]">
-            Who should they start as?
-          </h1>
-          <p className="mt-2 text-[15px] text-ink-soft">
-            A general assistant, or someone with a job. Everyone can do everything, and you can change it all next.
-          </p>
+          <h1 className="font-display text-[clamp(2rem,6vw,2.75rem)] leading-[1.02] font-medium tracking-[-0.04em]">{tr("Who should they start as?")}</h1>
+          <p className="mt-2 text-[15px] text-ink-soft">{tr("A general assistant, or someone with a job. Everyone can do everything, and you can change it all next.")}</p>
           <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {AGENT_CHOICES.map((a) => (
               <li key={a.name}>
@@ -72,8 +69,8 @@ export function NewAgentFlow({ initialTemplate }: { initialTemplate?: string }) 
                     <AgentFace agent={a} className="size-full" />
                   </span>
                   <span>
-                    <span className="block text-[16px] font-semibold">{a.role}</span>
-                    <span className="mt-1 block text-[14px] leading-snug text-ink-soft">{a.pitch}</span>
+                    <span className="block text-[16px] font-semibold">{tr(a.role)}</span>
+                    <span className="mt-1 block text-[14px] leading-snug text-ink-soft">{tr(a.pitch)}</span>
                   </span>
                 </button>
               </li>
@@ -93,7 +90,7 @@ export function NewAgentFlow({ initialTemplate }: { initialTemplate?: string }) 
               type="button"
               onClick={() => setDraft(null)}
               className={cn(btn.icon, "-ml-2 mb-2")}
-              aria-label="Pick someone else"
+              aria-label={tr("Pick someone else")}
             >
               <ArrowLeft />
             </button>
@@ -103,7 +100,7 @@ export function NewAgentFlow({ initialTemplate }: { initialTemplate?: string }) 
                 <p className="font-display text-[26px] leading-none font-medium tracking-[-0.03em]">
                   {draft.name || agentProfile(draft.template)!.name}
                 </p>
-                <p className="mt-1 text-[14px] text-ink-soft">{agentProfile(draft.template)!.role}</p>
+                <p className="mt-1 text-[14px] text-ink-soft">{tr(agentProfile(draft.template)!.role)}</p>
               </div>
             </div>
             <AgentEditor draft={draft} onChange={setDraft} />
@@ -115,8 +112,7 @@ export function NewAgentFlow({ initialTemplate }: { initialTemplate?: string }) 
                 disabled={busy}
                 className={cn(btn.primary, "w-full sm:w-auto sm:min-w-56")}
               >
-                {busy && <Spinner />} Create {draft.name || agentProfile(draft.template)!.name}
-              </button>
+                {busy && <Spinner />}{" "}{tr("Create {0}", draft.name || agentProfile(draft.template)!.name)}</button>
             </div>
           </div>
           <aside className="hidden lg:block">
@@ -126,7 +122,7 @@ export function NewAgentFlow({ initialTemplate }: { initialTemplate?: string }) 
                 {draft.name || agentProfile(draft.template)!.name}
               </p>
               <p className="mt-2 text-[14px] text-ink-soft">
-                {agentProfile(draft.template)!.role} · {draft.voice}
+                {tr(agentProfile(draft.template)!.role)} · {draft.voice}
               </p>
             </div>
           </aside>

@@ -3,8 +3,9 @@ import { MemoryBoard } from "@/components/app/memory-board";
 import { personalize } from "@/lib/agents/personalize";
 import { userBackend } from "@/lib/server/backend";
 import type { Memory, UserAgent } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Memory" };
+export const metadata: Metadata = { get title() { return tr("Memory"); } };
 
 export default async function MemoryPage({ searchParams }: { searchParams: Promise<{ import?: string }> }) {
   const call = await userBackend();

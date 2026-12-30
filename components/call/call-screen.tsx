@@ -28,11 +28,12 @@ import { useCallAvatarState } from "@/components/agent/agent-avatar";
 import { CallSummary } from "./call-summary";
 import { SkillsSheet } from "./skills-sheet";
 import { Spinner } from "@/components/brand/logo-loader";
+import { tr } from "@/lib/i18n";
 
 const STATUS_LINE: Record<CallSnapshot["activity"], string> = {
-  listening: "Listening",
-  speaking: "Speaking",
-  thinking: "Working on it",
+  get listening() { return tr("Listening"); },
+  get speaking() { return tr("Speaking"); },
+  get thinking() { return tr("Working on it"); },
 };
 
 export function CallScreen({
@@ -101,22 +102,21 @@ export function CallScreen({
       <header className="relative z-10 flex items-center justify-between px-4 pt-[calc(env(safe-area-inset-top)+20px)] lg:px-7 lg:pt-7">
         <Link
           href={home}
-          aria-label={demo ? "Back to Callio" : "Back to your agents"}
+          aria-label={demo ? tr("Back to Callio") : tr("Back to your agents")}
           className="grid size-12 place-items-center rounded-full bg-white/12 text-xl transition-colors hover:bg-white/20"
         >
           <CaretDown />
         </Link>
         <span className="flex items-center gap-1.5 text-[13px] text-white/60">
-          <LogoMark className="size-4" /> {demo ? "Demo call" : "Callio call"}
+          <LogoMark className="size-4" /> {demo ? tr("Demo call") : tr("Callio call")}
         </span>
         <button
           type="button"
           onClick={() => setSkillsOpen(true)}
-          aria-label="Ideas: what can I ask?"
+          aria-label={tr("Ideas: what can I ask?")}
           className="flex h-12 items-center gap-2 rounded-full bg-white/12 px-4 text-[14px] font-semibold transition-colors hover:bg-white/20"
         >
-          <Lightbulb className="text-[18px]" /> Ideas
-        </button>
+          <Lightbulb className="text-[18px]" />{" "}{tr("Ideas")}</button>
       </header>
 
       {/* agent, with the transcript beside it on wide screens */}
@@ -139,7 +139,7 @@ export function CallScreen({
           <h1 className="mt-7 font-display text-[clamp(2.2rem,9vw,3rem)] leading-none font-medium tracking-[-0.04em]">
             {agent.name}
           </h1>
-          <StatusLine snap={snap} role={incoming ? "Incoming call…" : agent.role} />
+          <StatusLine snap={snap} role={incoming ? tr("Incoming call…") : tr(agent.role)} />
 
           <Actions snap={snap} />
         </div>
@@ -149,7 +149,7 @@ export function CallScreen({
         </div>
         {status === "live" && captionsOn && (
           <aside className="hidden h-[min(560px,62dvh)] w-[380px] flex-col rounded-[28px] bg-white/[0.06] p-6 ring-1 ring-white/10 backdrop-blur-xl lg:flex">
-            <p className="text-[12px] font-medium uppercase tracking-wider text-white/45">Live transcript</p>
+            <p className="text-[12px] font-medium uppercase tracking-wider text-white/45">{tr("Live transcript")}</p>
             <Captions snap={snap} name={agent.name} full />
           </aside>
         )}
@@ -174,7 +174,7 @@ export function CallScreen({
         ) : inCall ? (
           <div className="mx-auto flex max-w-sm items-end justify-between">
             <Control
-              label={snap.muted ? "Unmute" : "Mute"}
+              label={snap.muted ? tr("Unmute") : tr("Mute")}
               active={snap.muted}
               onClick={press(() => engine.setMuted(!snap.muted))}
               icon={snap.muted ? <MicrophoneSlash weight="fill" /> : <Microphone weight="fill" />}
@@ -182,14 +182,14 @@ export function CallScreen({
             />
             {engine.audio && (
               <Control
-                label="Speaker"
+                label={tr("Speaker")}
                 active={snap.speaker}
                 onClick={press(() => void onSpeaker())}
                 icon={snap.speaker ? <SpeakerHigh weight="fill" /> : <SpeakerLow weight="fill" />}
               />
             )}
             <Control
-              label="Captions"
+              label={tr("Captions")}
               active={captionsOn}
               onClick={press(() => setCaptionsOn((v) => !v))}
               icon={<ChatText weight="fill" />}
@@ -232,12 +232,12 @@ function StatusLine({ snap, role }: { snap: CallSnapshot; role: string }) {
     snap.status === "idle"
       ? role
       : snap.status === "connecting"
-        ? "Calling…"
+        ? tr("Calling…")
         : snap.status === "live"
           ? STATUS_LINE[snap.activity]
           : snap.status === "ended"
-            ? "Call ended"
-            : "Couldn't connect";
+            ? tr("Call ended")
+            : tr("Couldn't connect");
   return (
     <div className="mt-3 flex h-6 items-center gap-2 text-[15px] text-white/65">
       <AnimatePresence mode="wait" initial={false}>
@@ -330,7 +330,7 @@ function Captions({ snap, name, full = false }: { snap: CallSnapshot; name: stri
           className={cn("text-[17px] leading-snug", c.who === "agent" ? "text-white" : "text-white/55")}
         >
           <span className="mr-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">
-            {c.who === "agent" ? name : "You"}
+            {c.who === "agent" ? name : tr("You")}
           </span>
           {c.text}
         </motion.p>
@@ -392,23 +392,23 @@ function Control({
 function IncomingCall({ agentName, onAnswer }: { agentName: string; onAnswer: () => void }) {
   return (
     <div className="mx-auto flex max-w-sm items-start justify-between px-6">
-      <Link href="/app" onClick={() => haptic("tap")} className="flex flex-col items-center gap-2" aria-label="Decline">
+      <Link href="/app" onClick={() => haptic("tap")} className="flex flex-col items-center gap-2" aria-label={tr("Decline")}>
         <span className="grid size-[72px] place-items-center rounded-full bg-[#E5484D] text-[30px] text-white shadow-[0_12px_40px_-10px_#E5484D] transition-transform active:scale-95">
           <PhoneDisconnect weight="fill" />
         </span>
-        <span className="text-[13px] text-white/65">Decline</span>
+        <span className="text-[13px] text-white/65">{tr("Decline")}</span>
       </Link>
       <button
         type="button"
         onClick={onAnswer}
         className="flex flex-col items-center gap-2"
-        aria-label={`Answer ${agentName}`}
+        aria-label={tr("Answer {0}", agentName)}
       >
         <span className="relative grid size-[72px] place-items-center rounded-full bg-teal text-[30px] text-[#0E0E10] shadow-[0_12px_40px_-10px_#64B2AF] transition-transform active:scale-95">
           <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-teal/40 motion-reduce:hidden" />
           <Phone weight="fill" className="relative" />
         </span>
-        <span className="text-[13px] text-white/65">Answer</span>
+        <span className="text-[13px] text-white/65">{tr("Answer")}</span>
       </button>
     </div>
   );
@@ -452,28 +452,22 @@ function StartCall({
         className="flex w-full items-center justify-center gap-3 rounded-full bg-teal py-4 text-[17px] font-semibold text-[#0E0E10] shadow-[0_12px_40px_-10px_#64B2AF] transition-transform active:scale-[0.98] disabled:opacity-40"
       >
         <Phone weight="fill" className="text-[22px]" />{" "}
-        {demo ? `Hear a call with ${agentName}` : note ? `Call ${agentName} about it` : `Call ${agentName}`}
+        {demo ? tr("Hear a call with {0}", agentName) : note ? tr("Call {0} about it", agentName) : tr("Call {0}", agentName)}
       </button>
       {replyHref && (
         <Link
           href={replyHref}
           className="flex w-full items-center justify-center rounded-full bg-white/12 py-4 text-[17px] font-semibold text-white transition-colors hover:bg-white/20"
-        >
-          Reply in chat
-        </Link>
+        >{tr("Reply in chat")}</Link>
       )}
       <p className="text-center text-[13px] text-white/50">
         {demo ? (
-          "Turn your sound on. A 30-second sample call, no microphone needed."
+          tr("Turn your sound on. A 30-second sample call, no microphone needed.")
         ) : empty ? (
-          <>
-            You&apos;re out of credits.{" "}
-            <Link href="/app/billing" className="text-white underline underline-offset-4">
-              Top up to keep talking
-            </Link>
+          <>{tr("You're out of credits.")}{" "}<Link href="/app/billing" className="text-white underline underline-offset-4">{tr("Top up to keep talking")}</Link>
           </>
         ) : (
-          `${CREDIT_COSTS.onlineMinute} credit a minute · ${credits} credits left`
+          tr("{0} credit a minute · {1} credits left", CREDIT_COSTS.onlineMinute, credits)
         )}
       </p>
     </div>
@@ -508,7 +502,7 @@ function OutputSheet({
         >
           <motion.section
             role="dialog"
-            aria-label="Audio output"
+            aria-label={tr("Audio output")}
             onClick={(e) => e.stopPropagation()}
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
@@ -516,7 +510,7 @@ function OutputSheet({
             transition={{ type: "spring", stiffness: 260, damping: 30 }}
             className="w-full rounded-t-[32px] bg-[#1A1A1D] px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] pt-5 lg:max-w-sm lg:rounded-[32px] lg:pb-5"
           >
-            <h2 className="px-1 font-display text-[22px] font-medium tracking-[-0.03em]">Audio output</h2>
+            <h2 className="px-1 font-display text-[22px] font-medium tracking-[-0.03em]">{tr("Audio output")}</h2>
             <ul className="mt-4 space-y-1">
               {outputs.map((o) => {
                 const selected = (current ?? "default") === o.id;
@@ -547,8 +541,8 @@ function OutputSheet({
               onClick={() => onSpeaker(!speaker)}
               className="mt-3 flex w-full items-center justify-between rounded-2xl bg-white/6 px-4 py-3.5 text-[15px]"
             >
-              <span>{speaker ? "Full volume" : "Quiet, like holding the phone"}</span>
-              <span className="text-[13px] text-white/50">Tap to switch</span>
+              <span>{speaker ? tr("Full volume") : tr("Quiet, like holding the phone")}</span>
+              <span className="text-[13px] text-white/50">{tr("Tap to switch")}</span>
             </button>
           </motion.section>
         </motion.div>

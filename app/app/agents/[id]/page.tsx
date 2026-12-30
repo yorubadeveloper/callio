@@ -5,8 +5,9 @@ import { personalize } from "@/lib/agents/personalize";
 import { BOLD, toneOf } from "@/components/app/calm-tokens";
 import { currentUser, userBackend } from "@/lib/server/backend";
 import type { Memory, Schedule, UserAgent } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Agent" };
+export const metadata: Metadata = { get title() { return tr("Agent"); } };
 
 export default async function AgentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

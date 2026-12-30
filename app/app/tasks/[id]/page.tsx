@@ -4,8 +4,9 @@ import { TaskLive } from "@/components/app/tasks";
 import { personalize } from "@/lib/agents/personalize";
 import { userBackend } from "@/lib/server/backend";
 import type { Task, UserAgent } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Task" };
+export const metadata: Metadata = { get title() { return tr("Task"); } };
 
 export default async function TaskPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

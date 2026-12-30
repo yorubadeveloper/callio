@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { CaretDown, Check, MagnifyingGlass, X } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { btn, inputClass } from "./ui";
+import { tr } from "@/lib/i18n";
 
 // Custom dropdowns for the app. On larger screens the list opens as a popover under the field; on phones it
 // slides up as a sheet with big rows, like a native picker. Full keyboard support either way.
@@ -153,9 +154,9 @@ export function SelectMenu({
   options,
   onChange,
   label,
-  placeholder = "Choose",
+  placeholder = tr("Choose"),
   searchable = false,
-  searchPlaceholder = "Search",
+  searchPlaceholder = tr("Search"),
   renderValue,
   className,
 }: {
@@ -303,7 +304,7 @@ export function SelectMenu({
           onHover={() => setActive(i)}
         />
       ))}
-      {!filtered.length && <p className="px-3 py-6 text-center text-[14px] text-ink-soft">Nothing matches that.</p>}
+      {!filtered.length && <p className="px-3 py-6 text-center text-[14px] text-ink-soft">{tr("Nothing matches that.")}</p>}
     </div>
   );
 
@@ -365,7 +366,7 @@ export function SelectMenu({
                   <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-line" />
                   <div className="flex items-center justify-between gap-4 px-5 pt-2 pb-3">
                     <h2 className="font-display text-[22px] leading-tight font-medium tracking-[-0.03em]">{label}</h2>
-                    <button type="button" onClick={() => close()} aria-label="Close" className={btn.icon}>
+                    <button type="button" onClick={() => close()} aria-label={tr("Close")} className={btn.icon}>
                       <X />
                     </button>
                   </div>
@@ -402,7 +403,7 @@ function zoneLabel(zone: string) {
   const parts = zone.split("/");
   return {
     label: parts.at(-1)!.replaceAll("_", " "),
-    description: parts.length > 1 ? parts.slice(0, -1).join(" · ").replaceAll("_", " ") : "Coordinated Universal Time",
+    description: parts.length > 1 ? parts.slice(0, -1).join(" · ").replaceAll("_", " ") : tr("Coordinated Universal Time"),
   };
 }
 
@@ -467,9 +468,9 @@ export function TimezoneSelect({
       value={value}
       options={options}
       onChange={onChange}
-      label="Time zone"
+      label={tr("Time zone")}
       searchable
-      searchPlaceholder="Search a city or region"
+      searchPlaceholder={tr("Search a city or region")}
       renderValue={(o) => (
         <span className="flex min-w-0 items-baseline gap-2">
           <span className="truncate">{o?.label ?? value}</span>

@@ -3,8 +3,9 @@ import { UpcomingView } from "@/components/app/upcoming";
 import { personalize } from "@/lib/agents/personalize";
 import { currentUser, userBackend } from "@/lib/server/backend";
 import type { AppNotification, Schedule, UserAgent } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Upcoming" };
+export const metadata: Metadata = { get title() { return tr("Upcoming"); } };
 
 export default async function UpcomingPage() {
   const user = (await currentUser())!;

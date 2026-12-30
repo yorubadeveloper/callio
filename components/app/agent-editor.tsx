@@ -12,6 +12,7 @@ import { VOICES } from "@/lib/agents/voices";
 import type { AgentLook, PersonalityId } from "@/lib/types";
 import { Field, inputClass } from "./ui";
 import { VoicePicker } from "./voice-preview";
+import { tr } from "@/lib/i18n";
 
 export interface AgentDraft {
   template: string;
@@ -95,7 +96,7 @@ export function AgentEditor({
 
   return (
     <div className="space-y-8">
-      <Field label="Name" hint={`Call them anything. "${base.name}" is just where they started.`}>
+      <Field label={tr("Name")} hint={tr("Call them anything. \"{0}\" is just where they started.", base.name)}>
         {(id) => (
           <div className="relative">
             <input
@@ -112,15 +113,13 @@ export function AgentEditor({
               onClick={() => set({ name: pickName(draft.voice, draft.name || base.name) })}
               className="group absolute inset-y-1.5 right-1.5 inline-flex items-center gap-1.5 rounded-xl px-3 text-[14px] font-medium text-ink transition-colors hover:bg-ink/[0.06] active:scale-[0.97]"
             >
-              <DiceFive size={20} weight="fill" className="text-coral transition-transform duration-300 group-active:rotate-180" />
-              Pick for me
-            </button>
+              <DiceFive size={20} weight="fill" className="text-coral transition-transform duration-300 group-active:rotate-180" />{tr("Pick for me")}</button>
           </div>
         )}
       </Field>
 
       {role && (
-        <Field label="Role" hint="What they focus on. They can still do everything, and they keep your chats and memories.">
+        <Field label={tr("Role")} hint={tr("What they focus on. They can still do everything, and they keep your chats and memories.")}>
           {(id) => (
             <select
               id={id}
@@ -130,7 +129,7 @@ export function AgentEditor({
             >
               {AGENT_CHOICES.map((a) => (
                 <option key={a.name} value={a.name.toLowerCase()}>
-                  {a.role}
+                  {tr(a.role)}
                 </option>
               ))}
             </select>
@@ -139,12 +138,12 @@ export function AgentEditor({
       )}
 
       <div>
-        <p className="text-[14px] font-semibold text-ink">Personality</p>
+        <p className="text-[14px] font-semibold text-ink">{tr("Personality")}</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <PersonalityOption
             selected={draft.personality === null}
             onClick={() => set({ personality: null })}
-            label={`${base.name}'s own`}
+            label={tr("{0}'s own", base.name)}
             hint={base.persona.personality.split(",")[0]}
           />
           {(Object.keys(PERSONALITIES) as PersonalityId[]).map((p) => (
@@ -152,16 +151,16 @@ export function AgentEditor({
               key={p}
               selected={draft.personality === p}
               onClick={() => set({ personality: p })}
-              label={PERSONALITIES[p].label}
-              hint={PERSONALITIES[p].hint}
+              label={tr(PERSONALITIES[p].label)}
+              hint={tr(PERSONALITIES[p].hint)}
             />
           ))}
         </div>
       </div>
 
       <div>
-        <p className="text-[14px] font-semibold text-ink">Voice</p>
-        <p className="mt-0.5 text-[13px] text-ink-soft">Tap a voice to hear it.</p>
+        <p className="text-[14px] font-semibold text-ink">{tr("Voice")}</p>
+        <p className="mt-0.5 text-[13px] text-ink-soft">{tr("Tap a voice to hear it.")}</p>
         <div className="mt-3">
           <VoicePicker value={draft.voice} onChange={(voice) => set({ voice })} />
         </div>
@@ -169,7 +168,7 @@ export function AgentEditor({
 
       <div>
         <div className="flex items-center justify-between">
-          <p className="text-[14px] font-semibold text-ink">Look</p>
+          <p className="text-[14px] font-semibold text-ink">{tr("Look")}</p>
           <button
             type="button"
             onClick={() =>
@@ -184,19 +183,18 @@ export function AgentEditor({
             }
             className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[14px] font-medium text-ink hover:bg-ink/[0.06]"
           >
-            <Shuffle /> Shuffle
-          </button>
+            <Shuffle />{" "}{tr("Shuffle")}</button>
         </div>
         <div className="mt-3 space-y-4">
-          <Swatches label="Face" colors={SKINS} value={draft.look.skin} onPick={(skin) => setLook({ skin })} />
+          <Swatches label={tr("Face")} colors={SKINS} value={draft.look.skin} onPick={(skin) => setLook({ skin })} />
           <div>
-            <p className="text-[13px] text-ink-soft">Hair</p>
+            <p className="text-[13px] text-ink-soft">{tr("Hair")}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {HAIRS.map((h) => (
                 <button
                   key={h}
                   type="button"
-                  aria-label={`Hair: ${h}`}
+                  aria-label={tr("Hair: {0}", h)}
                   aria-pressed={draft.look.hair === h}
                   onClick={() => setLook({ hair: h })}
                   className={cn(
@@ -210,13 +208,13 @@ export function AgentEditor({
             </div>
           </div>
           <Swatches
-            label="Hair colour"
+            label={tr("Hair colour")}
             colors={HAIR_COLORS}
             value={draft.look.hairColor}
             onPick={(hairColor) => setLook({ hairColor })}
           />
-          <Swatches label="Background" colors={TILES} value={draft.look.tile} onPick={(tile) => setLook({ tile })} />
-          <Swatches label="Top" colors={SHIRTS} value={draft.look.shirt} onPick={(shirt) => setLook({ shirt })} />
+          <Swatches label={tr("Background")} colors={TILES} value={draft.look.tile} onPick={(tile) => setLook({ tile })} />
+          <Swatches label={tr("Top")} colors={SHIRTS} value={draft.look.shirt} onPick={(shirt) => setLook({ shirt })} />
           <button
             type="button"
             aria-pressed={draft.look.glasses}
@@ -226,14 +224,13 @@ export function AgentEditor({
               draft.look.glasses ? "bg-ink text-page" : "bg-ink/[0.06] text-ink hover:bg-ink/10",
             )}
           >
-            <Eyeglasses weight="bold" /> Glasses
-          </button>
+            <Eyeglasses weight="bold" />{" "}{tr("Glasses")}</button>
         </div>
       </div>
 
       <Field
-        label="Anything they should know?"
-        hint="Your own rules for this agent. For example: “Call me boss”, “Mix in some Yoruba”, “Never mention the weather”."
+        label={tr("Anything they should know?")}
+        hint={tr("Your own rules for this agent. For example: “Call me boss”, “Mix in some Yoruba”, “Never mention the weather”.")}
       >
         {(id) => (
           <textarea

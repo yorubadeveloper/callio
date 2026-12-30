@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { LinkPending } from "./link-pending";
 import { BOLD, MESSAGE_PATH, PHONE_PATH, TINT, tintFor, toneOf } from "./calm-tokens";
 import { Sheet } from "./ui";
+import { tr } from "@/lib/i18n";
 
 export { MESSAGE_PATH, PHONE_PATH, tintFor };
 
@@ -54,7 +55,7 @@ export function CallButton({ agent, size = 88, label, ink = false }: { agent: Pi
           <LinkPending veil={false} className={cn("rounded-full", ink ? "bg-[#121212]" : "bg-teal")} />
         </span>
       </span>
-      <span className="max-w-[10rem] truncate">{label ?? `Call ${agent.name.split(" ")[0]}`}</span>
+      <span className="max-w-[10rem] truncate">{label ?? tr("Call {0}", agent.name.split(" ")[0])}</span>
     </Link>
   );
 }
@@ -98,13 +99,13 @@ export function RoundAction({
 export function MoreSheet({ agent, open, onClose, onPicture }: { agent: PersonalAgent; open: boolean; onClose: () => void; onPicture?: () => void }) {
   const say = (text: string) => `/chat/${agent.id}?t=new&say=${encodeURIComponent(text)}`;
   const options = [
-    { label: "Call me later", href: say("Call me later today at "), d: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0-17M12 7.5V12l3 2" },
-    { label: "Phone someone for me", href: "/app/contacts", d: PHONE_PATH },
-    { label: "Do something on the web", href: `/app/tasks?agent=${agent.id}`, d: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0-17M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5" },
-    { label: "Remember something", href: say("Remember that "), d: "M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z" },
+    { label: tr("Call me later"), href: say(tr("Call me later today at ")), d: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0-17M12 7.5V12l3 2" },
+    { label: tr("Phone someone for me"), href: "/app/contacts", d: PHONE_PATH },
+    { label: tr("Do something on the web"), href: `/app/tasks?agent=${agent.id}`, d: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0-17M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5" },
+    { label: tr("Remember something"), href: say(tr("Remember that ")), d: "M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z" },
   ];
   return (
-    <Sheet open={open} onClose={onClose} title={`Ask ${agent.name} to…`}>
+    <Sheet open={open} onClose={onClose} title={tr("Ask {0} to…", agent.name)}>
       <ul className="flex flex-col gap-1">
         {onPicture && (
           <li>
@@ -118,9 +119,7 @@ export function MoreSheet({ agent, open, onClose, onPicture }: { agent: Personal
             >
               <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-ink", TINT[toneOf(agent)])}>
                 <Icon d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 5 5zM4 16.5l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9h.01" size={20} width={2} />
-              </span>
-              Look at a picture
-            </button>
+              </span>{tr("Look at a picture")}</button>
           </li>
         )}
         {options.map((o) => (
@@ -197,10 +196,8 @@ export function AgentStage({
         <h1 className="font-display text-[clamp(2rem,5vw,2.75rem)] leading-tight font-medium tracking-[-0.035em]">
           {greeting}
         </h1>
-        <p className="text-[16px] text-ink-mid">Make an agent to call, message and plan with.</p>
-        <Link href="/app/agents/new" className="mt-2 inline-flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-semibold text-page">
-          New agent
-        </Link>
+        <p className="text-[16px] text-ink-mid">{tr("Make an agent to call, message and plan with.")}</p>
+        <Link href="/app/agents/new" className="mt-2 inline-flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-semibold text-page">{tr("New agent")}</Link>
       </section>
     );
 
@@ -236,14 +233,12 @@ export function AgentStage({
             <Link
               href="/app/agents/new"
               className="flex h-11 shrink-0 items-center rounded-full border-[1.5px] border-dashed border-ink/25 px-3.5 text-[14.5px] font-semibold"
-            >
-              + New agent
-            </Link>
+            >{tr("+ New agent")}</Link>
           )}
         </div>
       )}
 
-      <Link href={`/app/agents/${agent.id}`} aria-label={`About ${agent.name}`} className="mt-4 size-[128px] lg:mt-5 lg:size-[140px]">
+      <Link href={`/app/agents/${agent.id}`} aria-label={tr("About {0}", agent.name)} className="mt-4 size-[128px] lg:mt-5 lg:size-[140px]">
         <AgentAvatar key={agent.id} agent={agent} className="size-full" />
       </Link>
       <h1 className="mt-2 text-center font-display text-[34px] leading-tight font-medium tracking-[-0.035em] lg:text-[44px]">
@@ -252,13 +247,13 @@ export function AgentStage({
       </h1>
       <p className="text-center text-[15px] text-ink-mid lg:text-[16.5px]">
         <span className="hidden lg:inline">{agent.name} · </span>
-        {lines[agent.id] ?? agent.role}
+        {lines[agent.id] ?? tr(agent.role)}
       </p>
 
       <div className="mt-6 flex items-start gap-[30px] lg:gap-9">
-        <RoundAction label="Message" d={MESSAGE_PATH} href={`/chat/${agent.id}`} />
+        <RoundAction label={tr("Message")} d={MESSAGE_PATH} href={`/chat/${agent.id}`} />
         <CallButton agent={agent} ink />
-        <RoundAction label="More" d="M12 5v14M5 12h14" strokeWidth={2} onClick={() => setMore(true)} />
+        <RoundAction label={tr("More")} d="M12 5v14M5 12h14" strokeWidth={2} onClick={() => setMore(true)} />
       </div>
     </section>
     <MoreSheet agent={agent} open={more} onClose={() => setMore(false)} />
@@ -279,13 +274,13 @@ export function NeedsYou({ task, agent }: { task: Task; agent?: PersonalAgent })
       await api<Task>(`/tasks/${task.id}/confirm`, { method: "POST", body: { approve } });
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't send that. Try again.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't send that. Try again."));
       setBusy(false);
     }
   };
   return (
     <section className="on-bold flex flex-col gap-3 rounded-[28px] bg-bold-coral px-5 py-[18px]">
-      <span className="calm-label text-on-coral">Needs you</span>
+      <span className="calm-label text-on-coral">{tr("Needs you")}</span>
       <div className="flex items-center gap-3">
         {agent && (
           <span className="size-11 shrink-0 overflow-hidden rounded-full">
@@ -305,25 +300,19 @@ export function NeedsYou({ task, agent }: { task: Task; agent?: PersonalAgent })
               disabled={busy}
               onClick={() => void answer(true)}
               className="h-11 rounded-full bg-ink px-[18px] text-[14.5px] font-bold text-page disabled:opacity-50"
-            >
-              Yes, go ahead
-            </button>
+            >{tr("Yes, go ahead")}</button>
             <button
               type="button"
               disabled={busy}
               onClick={() => void answer(false)}
               className="h-11 rounded-full bg-plate/70 px-[18px] text-[14.5px] font-semibold disabled:opacity-50"
-            >
-              Not now
-            </button>
+            >{tr("Not now")}</button>
           </>
         ) : (
           <Link
             href={`/app/tasks/${task.id}`}
             className="inline-flex h-11 items-center rounded-full bg-ink px-[18px] text-[14.5px] font-bold text-page"
-          >
-            Answer
-          </Link>
+          >{tr("Answer")}</Link>
         )}
       </div>
       {error && <p className="text-[13.5px] text-on-coral">{error}</p>}

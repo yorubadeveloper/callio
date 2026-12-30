@@ -20,9 +20,10 @@ import { shrinkPicture, toBase64, type Picture } from "@/lib/media";
 import { clockTime, dayLabel } from "@/lib/format";
 import { CREDIT_COSTS } from "@/lib/pricing";
 import type { ChatMessage, ChatThread } from "@/lib/types";
-import { ChatList, UNTITLED } from "./chat-list";
+import { ChatList, untitled } from "./chat-list";
 import { ReactionBadge, ReactionPicker } from "./reactions";
 import { useVoice, VoiceBar, VoiceMark, type Recording } from "./voice";
+import { tr } from "@/lib/i18n";
 
 const SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
 
@@ -139,7 +140,7 @@ export function ChatRoom({
     } catch (err) {
       if (shown.current === id) {
         setMessages([]);
-        setError({ text: err instanceof Error ? err.message : "Couldn't open that chat.", status: 0 });
+        setError({ text: err instanceof Error ? err.message : tr("Couldn't open that chat."), status: 0 });
       }
     } finally {
       if (shown.current === id) setSwitching(false);
@@ -162,7 +163,7 @@ export function ChatRoom({
     try {
       await api(`/agents/${agent.id}/chats/${id}`, { method: "DELETE" });
     } catch (err) {
-      setError({ text: err instanceof Error ? err.message : "Couldn't delete that chat.", status: 0 });
+      setError({ text: err instanceof Error ? err.message : tr("Couldn't delete that chat."), status: 0 });
       return;
     }
     const rest = threads.filter((t) => t.id !== id);
@@ -191,9 +192,9 @@ export function ChatRoom({
     try {
       const made = await Promise.all(chosen.slice(0, Math.max(room, 0)).map(shrinkPicture));
       setPictures((p) => [...p, ...made].slice(0, MAX_PICTURES));
-      if (chosen.length > room) fail(`Up to ${MAX_PICTURES} pictures at a time.`);
+      if (chosen.length > room) fail(tr("Up to {0} pictures at a time.", MAX_PICTURES));
     } catch (err) {
-      fail(err instanceof Error ? err.message : "That picture couldn't be opened.");
+      fail(err instanceof Error ? err.message : tr("That picture couldn't be opened."));
     }
     input.current?.focus();
   }
@@ -208,7 +209,7 @@ export function ChatRoom({
     } catch (err) {
       const status = err instanceof ApiError ? err.status : 0;
       // Nobody should have to say it all again because the connection dropped.
-      if (shown.current === chat) setError({ text: err instanceof Error ? err.message : "That didn't go through.", status, retry: status === 422 ? undefined : () => void sendVoice(r) });
+      if (shown.current === chat) setError({ text: err instanceof Error ? err.message : tr("That didn't go through."), status, retry: status === 422 ? undefined : () => void sendVoice(r) });
       return;
     } finally {
       setHearing(false);
@@ -267,7 +268,7 @@ export function ChatRoom({
       if (shown.current !== target) return;
       setMessages((m) => m.filter((x) => x.id !== temp.id));
       const status = err instanceof ApiError ? err.status : 0;
-      setError({ text: err instanceof Error ? err.message : "Something went wrong. Try again.", status, retry: seconds === undefined ? undefined : () => void send(text, { voice: seconds, shots }) });
+      setError({ text: err instanceof Error ? err.message : tr("Something went wrong. Try again."), status, retry: seconds === undefined ? undefined : () => void send(text, { voice: seconds, shots }) });
       if (reactionTo) return;
       if (seconds === undefined) setDraft((d) => d || text);
       setPictures((p) => (p.length ? p : shots));
@@ -291,7 +292,7 @@ export function ChatRoom({
       if (res.answer && emoji && shown.current === threadId) void send(emoji, { reactionTo: m.id });
     } catch (err) {
       put(m.reaction);
-      setError({ text: err instanceof Error ? err.message : "Couldn't add that. Try again.", status: 0 });
+      setError({ text: err instanceof Error ? err.message : tr("Couldn't add that. Try again."), status: 0 });
     }
   }
 
@@ -337,7 +338,7 @@ export function ChatRoom({
         <div className="mx-auto flex max-w-[720px] items-center gap-3 px-4 pb-2 sm:px-6">
           <Link
             href="/app"
-            aria-label="Back to Home"
+            aria-label={tr("Back to Home")}
             className="grid size-12 shrink-0 place-items-center rounded-full border border-ink/[0.08] bg-plate text-[18px] shadow-[0_4px_14px_rgb(18_18_18/0.06)] dark:shadow-none"
           >
             <ArrowLeft />
@@ -346,7 +347,7 @@ export function ChatRoom({
             type="button"
             onClick={() => setListOpen(true)}
             aria-haspopup="dialog"
-            aria-label={`${agent.name}: ${thread ? (thread.title ?? UNTITLED) : "new chat"}. Switch chat`}
+            aria-label={tr("{0}: {1}. Switch chat", agent.name, thread ? (thread.title ?? untitled()) : tr("new chat"))}
             className="mx-auto flex min-w-0 flex-col items-center rounded-[22px] px-3 py-1 transition-colors hover:bg-ink/[0.04]"
           >
             <span className="flex items-center gap-2">
@@ -357,14 +358,14 @@ export function ChatRoom({
             </span>
             <span className="flex max-w-[52vw] items-center gap-1 text-[13px] text-ink-soft sm:max-w-[360px]">
               <span className="truncate">
-                {busy ? "typing…" : thread ? (thread.title ?? UNTITLED) : "New chat"}
+                {busy ? "typing…" : thread ? (thread.title ?? untitled()) : tr("New chat")}
               </span>
               <CaretDown weight="bold" className="shrink-0 text-[11px]" />
             </span>
           </button>
           <Link
             href={`/call/${agent.id}`}
-            aria-label={`Call ${agent.name}`}
+            aria-label={tr("Call {0}", agent.name)}
             className={cn("grid size-12 shrink-0 place-items-center rounded-full text-[20px] text-[#0E0E10] transition-transform hover:scale-105", BOLD[tone])}
           >
             <Phone weight="fill" />
@@ -384,7 +385,7 @@ export function ChatRoom({
       >
         <div className="mx-auto flex min-h-full max-w-[720px] flex-col px-4 pb-4 pt-4 sm:px-6">
           {switching ? (
-            <div className="m-auto flex gap-1.5" aria-label="Loading chat">
+            <div className="m-auto flex gap-1.5" aria-label={tr("Loading chat")}>
               {[0, 1, 2].map((i) => (
                 <span key={i} className="size-2 animate-pulse rounded-full bg-ink/25" style={{ animationDelay: `${i * 150}ms` }} />
               ))}
@@ -398,9 +399,7 @@ export function ChatRoom({
                   type="button"
                   onClick={loadEarlier}
                   className="mx-auto mb-4 rounded-full bg-ink/[0.06] px-4 py-1.5 text-[13px] font-semibold text-ink-soft transition-colors hover:bg-ink/10"
-                >
-                  Show earlier
-                </button>
+                >{tr("Show earlier")}</button>
               )}
               <div className="flex flex-col gap-1.5">
                 {visible.map((m, i) => {
@@ -442,18 +441,14 @@ export function ChatRoom({
                 <WarningCircle weight="fill" className="shrink-0" />
                 <span className="min-w-0 flex-1">{error.text}</span>
                 {error.status === 402 ? (
-                  <Link href="/app/billing" className="shrink-0 font-semibold underline underline-offset-4">
-                    Top up
-                  </Link>
+                  <Link href="/app/billing" className="shrink-0 font-semibold underline underline-offset-4">{tr("Top up")}</Link>
                 ) : (
                   error.retry && (
                     <button
                       type="button"
                       onClick={error.retry}
                       className="shrink-0 font-semibold underline underline-offset-4"
-                    >
-                      Try again
-                    </button>
+                    >{tr("Try again")}</button>
                   )
                 )}
               </motion.div>
@@ -465,7 +460,7 @@ export function ChatRoom({
             accept="image/*"
             multiple
             hidden
-            aria-label="Pictures"
+            aria-label={tr("Pictures")}
             onChange={(e) => {
               void addPictures(e.target.files ?? []);
               e.target.value = "";
@@ -476,10 +471,10 @@ export function ChatRoom({
               {pictures.map((p, i) => (
                 <li key={i} className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.url} alt={`Picture ${i + 1}`} className="size-[72px] rounded-2xl object-cover" />
+                  <img src={p.url} alt={tr("Picture {0}", i + 1)} className="size-[72px] rounded-2xl object-cover" />
                   <button
                     type="button"
-                    aria-label={`Remove picture ${i + 1}`}
+                    aria-label={tr("Remove picture {0}", i + 1)}
                     onClick={() => setPictures((list) => list.filter((x) => x !== p))}
                     className="absolute -right-4 -top-4 grid size-11 place-items-center"
                   >
@@ -502,14 +497,12 @@ export function ChatRoom({
             <button
               type="button"
               onClick={() => setMore(true)}
-              aria-label="More options"
+              aria-label={tr("More options")}
               className="grid size-11 shrink-0 place-items-center rounded-full bg-ink/[0.05] text-[18px] transition-colors hover:bg-ink/10"
             >
               <Plus weight="bold" />
             </button>
-            <label htmlFor="chat-input" className="sr-only">
-              Message {agent.name}
-            </label>
+            <label htmlFor="chat-input" className="sr-only">{tr("Message {0}", agent.name)}</label>
             <textarea
               id="chat-input"
               ref={input}
@@ -529,13 +522,13 @@ export function ChatRoom({
                   void send();
                 }
               }}
-              placeholder={hearing ? "Listening to your message…" : `Message ${agent.name}`}
+              placeholder={hearing ? tr("Listening to your message…") : tr("Message {0}", agent.name)}
               className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-1 py-2.5 text-[16px] leading-snug text-ink outline-none placeholder:text-ink-soft/70"
             />
             {!draft.trim() && !pictures.length ? (
               <button
                 type="button"
-                aria-label="Record a voice message"
+                aria-label={tr("Record a voice message")}
                 disabled={busy || switching || hearing}
                 onClick={() => {
                   setError(null);
@@ -548,7 +541,7 @@ export function ChatRoom({
             ) : (
             <button
               type="submit"
-              aria-label="Send"
+              aria-label={tr("Send")}
               disabled={busy || switching || hearing}
               className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-[19px] text-page transition-[transform,opacity,background-color] duration-200 hover:scale-105 active:scale-95 disabled:pointer-events-none disabled:opacity-25"
             >
@@ -557,14 +550,12 @@ export function ChatRoom({
             )}
           </form>
           )}
-          <p className="mt-2 text-center text-[12px] text-ink-soft/80">
-            {CREDIT_COSTS.chatRepliesPerCredit} replies per credit · {credits} credits left
-          </p>
+          <p className="mt-2 text-center text-[12px] text-ink-soft/80">{tr("{0} replies per credit · {1} credits left", CREDIT_COSTS.chatRepliesPerCredit, credits)}</p>
         </div>
       </div>
 
       {/* switch chat: every chat with this agent, a new one, and deleting this one */}
-      <Sheet open={listOpen} onClose={() => setListOpen(false)} title={`Chats with ${agent.name}`}>
+      <Sheet open={listOpen} onClose={() => setListOpen(false)} title={tr("Chats with {0}", agent.name)}>
         <div className="-mx-2">{list}</div>
         {threadId && (
           <button
@@ -575,7 +566,7 @@ export function ChatRoom({
             }}
             className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-[#B0412C] transition-colors hover:bg-coral/10 dark:text-coral"
           >
-            <Trash /> {menu === "confirm" ? "Tap again to delete this chat" : "Delete this chat"}
+            <Trash /> {menu === "confirm" ? tr("Tap again to delete this chat") : tr("Delete this chat")}
           </button>
         )}
       </Sheet>
@@ -585,7 +576,7 @@ export function ChatRoom({
 }
 
 function Welcome({ agent, onPick }: { agent: PersonalAgent; onPick: (text: string) => void }) {
-  const ideas = ["What's on my calendar today?", "Remind me to call Mum at 6pm", "Remember that I'm vegetarian"];
+  const ideas = [tr("What's on my calendar today?"), tr("Remind me to call Mum at 6pm"), tr("Remember that I'm vegetarian")];
   return (
     <div className="m-auto flex max-w-sm flex-col items-center py-10 text-center">
       <span className="relative">
@@ -594,10 +585,8 @@ function Welcome({ agent, onPick }: { agent: PersonalAgent; onPick: (text: strin
           <AgentAvatar agent={agent} halo={false} className="size-full" />
         </span>
       </span>
-      <h1 className="mt-6 font-display text-[30px] leading-tight font-medium tracking-[-0.04em]">Message {agent.name}</h1>
-      <p className="mt-2 text-[15px] text-ink-soft">
-        Same {agent.name}, same memory, in writing. For anything you&apos;d rather talk through, call instead.
-      </p>
+      <h1 className="mt-6 font-display text-[30px] leading-tight font-medium tracking-[-0.04em]">{tr("Message {0}", agent.name)}</h1>
+      <p className="mt-2 text-[15px] text-ink-soft">{tr("Same {0}, same memory, in writing. For anything you'd rather talk through, call instead.", agent.name)}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-2">
         {ideas.map((t) => (
           <button
@@ -682,7 +671,7 @@ function Bubble({
       {canReact && (m.reaction || last || picking) && (
         <div className="relative mt-0.5 flex h-8 items-center">
           {m.reaction ? (
-            <ReactionBadge emoji={m.reaction} label={`You reacted ${m.reaction}. Change it`} onClick={() => setPicking(true)} />
+            <ReactionBadge emoji={m.reaction} label={tr("You reacted {0}. Change it", m.reaction)} onClick={() => setPicking(true)} />
           ) : (
             last && <ReactButton onClick={() => setPicking(true)} className="-ml-1.5 grid" />
           )}
@@ -712,7 +701,7 @@ function Pictures({ message: m }: { message: Pending }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={p.url}
-            alt="Picture you sent"
+            alt={tr("Picture you sent")}
             width={p.width}
             height={p.height}
             className={cn("rounded-[20px] object-cover", list.length > 1 ? "size-36" : "h-auto max-h-80 w-auto max-w-full")}
@@ -728,7 +717,7 @@ function ReactButton({ onClick, className }: { onClick: () => void; className?: 
     <button
       type="button"
       onClick={onClick}
-      aria-label="React"
+      aria-label={tr("React")}
       className={cn("size-8 place-items-center rounded-full text-[19px] text-ink-soft transition-[opacity,background-color] hover:bg-ink/[0.06] hover:text-ink", className)}
     >
       <Smiley />
@@ -753,7 +742,7 @@ function ToolChip({ tool, tile }: { tool: ChatMessage["tools"][number]; tile: st
       >
         {tool.ok ? toolGlyph(tool.name, { weight: "bold" }) : <WarningCircle weight="bold" />}
       </span>
-      <span className="truncate">{tool.ok ? label : `Couldn't: ${label}`}</span>
+      <span className="truncate">{tool.ok ? label : tr("Couldn't: {0}", label)}</span>
     </li>
   );
 }
@@ -767,7 +756,7 @@ function Typing({ agent }: { agent: PersonalAgent }) {
       exit={{ opacity: 0, transition: { duration: 0.1 } }}
       transition={SPRING}
       className="mt-2 flex"
-      aria-label={`${agent.name} is typing`}
+      aria-label={tr("{0} is typing", agent.name)}
     >
       <div className="flex gap-1 rounded-[22px] rounded-bl-md px-4 py-3.5" style={{ background: agent.face.tile }}>
         {[0, 1, 2].map((i) => (

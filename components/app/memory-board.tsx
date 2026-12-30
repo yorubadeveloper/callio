@@ -11,6 +11,7 @@ import { MemoryList } from "./agent-profile";
 import { MemoryImport } from "./memory-import";
 import { btn, inputClass, PageTitle, Sheet } from "./ui";
 import { Spinner } from "@/components/brand/logo-loader";
+import { tr, trn } from "@/lib/i18n";
 
 export function MemoryBoard({
   memories: initial,
@@ -37,7 +38,7 @@ export function MemoryBoard({
       setMemories((all) => [m, ...all]);
       setText("");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't save that.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't save that."));
     } finally {
       setBusy(false);
     }
@@ -50,25 +51,23 @@ export function MemoryBoard({
   return (
     <>
       <PageTitle
-        title="Memory"
-        subtitle="What your agents know about you. Delete anything, any time."
-        back={{ href: "/app/you", label: "You" }}
+        title={tr("Memory")}
+        subtitle={tr("What your agents know about you. Delete anything, any time.")}
+        back={{ href: "/app/you", label: tr("You") }}
         action={
           <button
             type="button"
             onClick={() => setImporting(true)}
             className={cn(btn.primary, "hidden h-11 px-5 sm:inline-flex")}
           >
-            <DownloadSimple weight="bold" /> Import
-          </button>
+            <DownloadSimple weight="bold" />{" "}{tr("Import")}</button>
         }
       />
       <button type="button" onClick={() => setImporting(true)} className={cn(btn.soft, "mb-6 w-full sm:hidden")}>
-        <DownloadSimple weight="bold" /> Import from ChatGPT, Claude or Gemini
-      </button>
+        <DownloadSimple weight="bold" />{" "}{tr("Import from ChatGPT, Claude or Gemini")}</button>
       {saved !== null && (
         <p role="status" className="mb-6 rounded-2xl bg-teal/15 px-4 py-3 text-[15px]">
-          Saved {saved} {saved === 1 ? "thing" : "things"}. Your agents will use them from your next call.
+          {trn(saved, "Saved {0} thing. Your agents will use it from your next call.", "Saved {0} things. Your agents will use them from your next call.")}
         </p>
       )}
 
@@ -83,13 +82,13 @@ export function MemoryBoard({
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={300}
-          placeholder="Tell all your agents something, e.g. “I'm vegetarian”"
+          placeholder={tr("Tell all your agents something, e.g. “I'm vegetarian”")}
           className={inputClass}
         />
         <button
           type="submit"
           disabled={!text.trim() || busy}
-          aria-label="Add"
+          aria-label={tr("Add")}
           className={cn(btn.primary, "w-12 shrink-0 px-0")}
         >
           {busy ? <Spinner /> : <Plus weight="bold" />}
@@ -99,26 +98,26 @@ export function MemoryBoard({
 
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-2">
         <MemoryList
-          title="Every agent knows"
+          title={tr("Every agent knows")}
           items={memories.filter((m) => m.agent_id === null)}
           onRemove={remove}
-          empty="Nothing shared yet. Add something above or import from another assistant."
+          empty={tr("Nothing shared yet. Add something above or import from another assistant.")}
         />
         <div className="space-y-8">
           {agents.map((a) => (
             <div key={a.id}>
               <MemoryList
-                title={`Only ${a.name} knows`}
+                title={tr("Only {0} knows", a.name)}
                 items={memories.filter((m) => m.agent_id === a.id)}
                 onRemove={remove}
-                empty={`${a.name} saves things here as you talk.`}
+                empty={tr("{0} saves things here as you talk.", a.name)}
               />
             </div>
           ))}
         </div>
       </div>
 
-      <Sheet open={importing} onClose={() => setImporting(false)} title="Bring your memory over" wide>
+      <Sheet open={importing} onClose={() => setImporting(false)} title={tr("Bring your memory over")} wide>
         <MemoryImport
           onDone={(_, n) => {
             setImporting(false);

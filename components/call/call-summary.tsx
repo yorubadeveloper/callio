@@ -7,6 +7,7 @@ import { AgentAvatar } from "@/components/agent/agent-avatar";
 import type { AgentProfile } from "@/lib/agents/catalog";
 import { CREDIT_COSTS } from "@/lib/pricing";
 import type { CallSnapshot } from "@/lib/call/types";
+import { tr, trn } from "@/lib/i18n";
 
 export function CallSummary({
   agent,
@@ -27,7 +28,7 @@ export function CallSummary({
   return (
     <motion.section
       role="dialog"
-      aria-label="Call ended"
+      aria-label={tr("Call ended")}
       className="absolute inset-0 z-30 flex flex-col overflow-y-auto bg-[#0E0E10] px-6 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-[max(env(safe-area-inset-top),4rem)]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -38,10 +39,10 @@ export function CallSummary({
           <span className="size-24 overflow-hidden rounded-full">
             <AgentAvatar agent={agent} halo={false} className="size-full" />
           </span>
-          <h1 className="mt-3 font-display text-[30px] font-medium tracking-[-0.03em]">Call ended</h1>
+          <h1 className="mt-3 font-display text-[30px] font-medium tracking-[-0.03em]">{tr("Call ended")}</h1>
           <p className="text-[15.5px] text-white/65">
             {agent.name} · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")} ·{" "}
-            {demo ? "sample call, free" : `${credits} ${credits === 1 ? "credit" : "credits"}`}
+            {demo ? tr("sample call, free") : trn(credits, "{0} credit", "{0} credits")}
           </p>
         </div>
 
@@ -58,19 +59,17 @@ export function CallSummary({
               </p>
             ))
           ) : (
-            <p className="border-t border-white/10 py-3.5 text-[15.5px] text-white/70">Just a conversation this time.</p>
+            <p className="border-t border-white/10 py-3.5 text-[15.5px] text-white/70">{tr("Just a conversation this time.")}</p>
           )}
           {snap.captions.length > 0 && (
             <details className="group border-y border-white/10 py-3.5">
-              <summary className="flex cursor-pointer list-none items-center text-[15.5px] marker:hidden">
-                Transcript
-                <span className="ml-auto text-[14.5px] font-semibold text-teal group-open:hidden">Read</span>
+              <summary className="flex cursor-pointer list-none items-center text-[15.5px] marker:hidden">{tr("Transcript")}<span className="ml-auto text-[14.5px] font-semibold text-teal group-open:hidden">{tr("Read")}</span>
               </summary>
               <div className="mt-3 space-y-2.5 text-[14px] leading-snug">
                 {snap.captions.map((c) => (
                   <p key={c.id} className={c.who === "agent" ? "text-white" : "text-white/55"}>
                     <span className="mr-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">
-                      {c.who === "agent" ? agent.name : "You"}
+                      {c.who === "agent" ? agent.name : tr("You")}
                     </span>
                     {c.text}
                   </p>
@@ -83,17 +82,11 @@ export function CallSummary({
         <div className="mt-auto pt-8">
           {demo ? (
             <>
-              <p className="text-center font-display text-[22px] leading-tight font-medium tracking-[-0.03em]">
-                Now make {agent.name} yours.
-              </p>
-              <p className="mt-2 text-center text-[14px] text-white/60">Free to start, no card needed.</p>
+              <p className="text-center font-display text-[22px] leading-tight font-medium tracking-[-0.03em]">{tr("Now make {0} yours.", agent.name)}</p>
+              <p className="mt-2 text-center text-[14px] text-white/60">{tr("Free to start, no card needed.")}</p>
               <div className="mt-5 flex gap-2.5">
-                <button type="button" onClick={onCallAgain} className="h-[54px] flex-1 rounded-full bg-white/12 text-[16px] font-semibold">
-                  Replay
-                </button>
-                <Link href="/signin" className="grid h-[54px] flex-1 place-items-center rounded-full bg-[#F3F2EE] text-[16px] font-bold text-[#0E0E10]">
-                  Start free
-                </Link>
+                <button type="button" onClick={onCallAgain} className="h-[54px] flex-1 rounded-full bg-white/12 text-[16px] font-semibold">{tr("Replay")}</button>
+                <Link href="/signin" className="grid h-[54px] flex-1 place-items-center rounded-full bg-[#F3F2EE] text-[16px] font-bold text-[#0E0E10]">{tr("Start free")}</Link>
               </div>
             </>
           ) : (
@@ -103,11 +96,8 @@ export function CallSummary({
                 onClick={onCallAgain}
                 className="flex h-[54px] flex-1 items-center justify-center gap-2 rounded-full bg-white/12 text-[16px] font-semibold"
               >
-                <Phone weight="fill" /> Call again
-              </button>
-              <Link href="/app" className="grid h-[54px] flex-1 place-items-center rounded-full bg-[#F3F2EE] text-[16px] font-bold text-[#0E0E10]">
-                Done
-              </Link>
+                <Phone weight="fill" />{" "}{tr("Call again")}</button>
+              <Link href="/app" className="grid h-[54px] flex-1 place-items-center rounded-full bg-[#F3F2EE] text-[16px] font-bold text-[#0E0E10]">{tr("Done")}</Link>
             </div>
           )}
         </div>

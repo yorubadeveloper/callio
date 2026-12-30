@@ -26,12 +26,13 @@ import { NoteLink } from "./note-link";
 import { NotificationSetup } from "./notification-setup";
 import { btn, PageTitle } from "./ui";
 import { Spinner } from "@/components/brand/logo-loader";
+import { tr } from "@/lib/i18n";
 
 const REPEAT: Record<Schedule["repeat"], string | null> = {
   none: null,
-  daily: "Every day",
-  weekdays: "Weekdays",
-  weekly: "Every week",
+  get daily() { return tr("Every day"); },
+  get weekdays() { return tr("Weekdays"); },
+  get weekly() { return tr("Every week"); },
 };
 
 const RECENT = 5;
@@ -69,23 +70,21 @@ export function UpcomingView({
   return (
     <>
       <PageTitle
-        title="Coming up"
-        subtitle="Ask any agent to add or move one. Cancel here."
-        back={{ href: "/app/recents", label: "Recents" }}
+        title={tr("Coming up")}
+        subtitle={tr("Ask any agent to add or move one. Cancel here.")}
+        back={{ href: "/app/recents", label: tr("Recents") }}
       />
       <NotificationSetup compact />
 
       <section className="mt-6">
-        <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Coming up</h2>
+        <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("Coming up")}</h2>
         {schedules.length === 0 ? (
           <div className="mt-3 rounded-[28px] calm-card p-6">
             <span className="grid size-12 place-items-center rounded-2xl bg-amber/30 text-[24px]">
               <CalendarDots weight="fill" />
             </span>
-            <p className="mt-4 text-[17px] font-semibold">Nothing lined up yet</p>
-            <p className="mt-1 text-[15px] text-ink-soft">
-              On a call, try “Call me every weekday at 8 with my plan for the day” or “Remind me at 6 to call my mum.”
-            </p>
+            <p className="mt-4 text-[17px] font-semibold">{tr("Nothing lined up yet")}</p>
+            <p className="mt-1 text-[15px] text-ink-soft">{tr("On a call, try “Call me every weekday at 8 with my plan for the day” or “Remind me at 6 to call my mum.”")}</p>
           </div>
         ) : (
           <div className="mt-3 space-y-6">
@@ -113,11 +112,9 @@ export function UpcomingView({
       </section>
 
       <section id="recent" className="mt-10 scroll-mt-24">
-        <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Recent</h2>
+        <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("Recent")}</h2>
         {notifications.length === 0 ? (
-          <p className="mt-3 rounded-[28px] calm-card p-5 text-[15px] text-ink-soft">
-            Reminders, call recaps and task updates show up here.
-          </p>
+          <p className="mt-3 rounded-[28px] calm-card p-5 text-[15px] text-ink-soft">{tr("Reminders, call recaps and task updates show up here.")}</p>
         ) : (
           <ul className="mt-3 divide-y divide-line overflow-hidden rounded-[28px] calm-card">
             {recent.map((n) => (
@@ -158,7 +155,7 @@ export function UpcomingView({
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 text-[15px] font-semibold">
                     {n.title}
-                    {!n.read && <span className="size-2 rounded-full bg-coral" aria-label="New" />}
+                    {!n.read && <span className="size-2 rounded-full bg-coral" aria-label={tr("New")} />}
                   </p>
                   <p className="mt-0.5 text-[14px] text-ink-soft">{n.body}</p>
                   <p className="mt-1 text-[12px] text-ink-soft sm:hidden">{when(n.created_at, timezone, locale)}</p>
@@ -177,7 +174,7 @@ export function UpcomingView({
             onClick={() => setAllRecent((v) => !v)}
             className="mt-3 min-h-11 px-1 text-[14px] font-semibold text-ink-soft underline-offset-4 hover:text-ink hover:underline"
           >
-            {allRecent ? "Show fewer" : `Show all ${notifications.length}`}
+            {allRecent ? tr("Show fewer") : tr("Show all {0}", notifications.length)}
           </button>
         )}
       </section>
@@ -248,8 +245,8 @@ function ScheduleRow({
           <span className="font-mono text-[13px] text-ink">{clockTime(s.when, timezone, locale)}</span>
           <span>
             {s.contact_name
-              ? `${agent?.name ?? "Your agent"} calls ${s.contact_name}`
-              : `${s.briefing ? "Morning call" : s.type === "call" ? "Call" : "Reminder"}${agent ? ` from ${agent.name}` : ""}`}
+              ? `${agent?.name ?? tr("Your agent")} calls ${s.contact_name}`
+              : `${s.briefing ? tr("Morning call") : s.type === "call" ? tr("Call") : tr("Reminder")}${agent ? ` from ${agent.name}` : ""}`}
           </span>
           {repeat && (
             <span className="inline-flex items-center gap-1 rounded-full bg-ink/[0.06] px-2 py-0.5 text-[12px] font-medium text-ink">
@@ -260,18 +257,16 @@ function ScheduleRow({
       </div>
       {confirming ? (
         <div className="flex shrink-0 items-center gap-1.5">
-          <button type="button" onClick={() => setConfirming(false)} className={cn(btn.soft, "h-9 px-3 text-[13px]")}>
-            Keep
-          </button>
+          <button type="button" onClick={() => setConfirming(false)} className={cn(btn.soft, "h-9 px-3 text-[13px]")}>{tr("Keep")}</button>
           <button type="button" onClick={cancel} disabled={busy} className={cn(btn.danger, "h-9 px-3 text-[13px]")}>
-            {busy && <Spinner />} {repeat ? "Cancel all" : "Cancel"}
+            {busy && <Spinner />} {repeat ? tr("Cancel all") : tr("Cancel")}
           </button>
         </div>
       ) : (
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          aria-label={`Cancel: ${s.text}`}
+          aria-label={tr("Cancel: {0}", s.text)}
           className="grid size-10 shrink-0 place-items-center rounded-full text-ink-soft transition-colors hover:bg-coral/15 hover:text-[#B0412C]"
         >
           <X weight="bold" />

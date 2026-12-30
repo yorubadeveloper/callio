@@ -145,6 +145,13 @@ export interface TextPart {
   italic?: boolean;
 }
 
+/** "Agents that <i>pick up</i> the phone" as SplitWords parts, so translators get the whole line. */
+export const headline = (text: string): TextPart[] =>
+  text
+    .split(/(<i>.*?<\/i>)/)
+    .map((t) => ({ text: t.replace(/<\/?i>/g, "").trim(), italic: t.startsWith("<i>") }))
+    .filter((p) => p.text);
+
 /** Headline that rises word by word out of a mask. */
 export function SplitWords({
   parts,

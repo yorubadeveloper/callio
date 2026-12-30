@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { cn } from "@/lib/utils";
+import { tr } from "@/lib/i18n";
 
 // Google Analytics only loads after someone agrees (TDDDG §25 / GDPR). Until then
 // nothing is sent to Google. Development never loads it, so local testing doesn't
@@ -52,9 +53,7 @@ export function openCookieSettings() {
 
 export function CookieSettingsButton({ className }: { className?: string }) {
   return (
-    <button type="button" onClick={openCookieSettings} className={className}>
-      Cookie settings
-    </button>
+    <button type="button" onClick={openCookieSettings} className={className}>{tr("Cookie settings")}</button>
   );
 }
 
@@ -74,7 +73,7 @@ export function Analytics() {
         {consent === null && !quiet && (
           <motion.aside
             role="dialog"
-            aria-label="Analytics consent"
+            aria-label={tr("Analytics consent")}
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
@@ -86,28 +85,20 @@ export function Analytics() {
                 : "bottom-[max(env(safe-area-inset-bottom),0.75rem)]",
             )}
           >
-            <p className="text-[15px] font-semibold">Can we count your visit?</p>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-ink-soft">
-              We use Google Analytics to see which pages help people. No ads, and it never sees your calls.{" "}
-              <Link href="/privacy#cookies" className="text-ink underline underline-offset-4">
-                Privacy policy
-              </Link>
+            <p className="text-[15px] font-semibold">{tr("Can we count your visit?")}</p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-ink-soft">{tr("We use Google Analytics to see which pages help people. No ads, and it never sees your calls.")}{" "}<Link href="/privacy#cookies" className="text-ink underline underline-offset-4">{tr("Privacy policy")}</Link>
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => consentStore.set("denied")}
                 className="h-11 rounded-full bg-ink/[0.06] text-[15px] font-semibold transition-colors hover:bg-ink/10"
-              >
-                No thanks
-              </button>
+              >{tr("No thanks")}</button>
               <button
                 type="button"
                 onClick={() => consentStore.set("granted")}
                 className="h-11 rounded-full bg-ink text-[15px] font-semibold text-page"
-              >
-                Allow
-              </button>
+              >{tr("Allow")}</button>
             </div>
           </motion.aside>
         )}

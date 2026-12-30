@@ -9,11 +9,12 @@ import { cn } from "@/lib/utils";
 import { Wordmark } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { EASE_OUT } from "./motion";
+import { tr } from "@/lib/i18n";
 
 const LINKS = [
-  { href: "/#how", label: "How it works" },
-  { href: "/#agents", label: "Agents" },
-  { href: "/#pricing", label: "Pricing" },
+  { href: "/#how", get label() { return tr("How it works"); } },
+  { href: "/#agents", get label() { return tr("Agents"); } },
+  { href: "/#pricing", get label() { return tr("Pricing"); } },
   { href: "/#faq", label: "FAQ" },
 ];
 
@@ -26,7 +27,7 @@ export function NavBar({ signedIn }: { signedIn: boolean }) {
     () => true,
     () => false,
   );
-  const primary = signedIn ? { href: "/app", label: "Open app" } : { href: "/signin", label: "Start free" };
+  const primary = signedIn ? { href: "/app", label: tr("Open app") } : { href: "/signin", label: tr("Start free") };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -51,7 +52,7 @@ export function NavBar({ signedIn }: { signedIn: boolean }) {
         )}
       >
         <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 pt-[env(safe-area-inset-top)] sm:h-20 sm:px-8">
-          <Link href="/" aria-label="Callio home" className="text-[20px] text-ink sm:text-[22px]">
+          <Link href="/" aria-label={tr("Callio home")} className="text-[20px] text-ink sm:text-[22px]">
             <Wordmark />
           </Link>
 
@@ -76,9 +77,7 @@ export function NavBar({ signedIn }: { signedIn: boolean }) {
               <Link
                 href="/signin"
                 className="hidden rounded-full px-4 py-2 text-[15px] font-medium text-ink transition-opacity hover:opacity-70 md:block"
-              >
-                Sign in
-              </Link>
+              >{tr("Sign in")}</Link>
             )}
             <Link
               href={primary.href}
@@ -88,7 +87,7 @@ export function NavBar({ signedIn }: { signedIn: boolean }) {
             </Link>
             <button
               type="button"
-              aria-label={open ? "Close menu" : "Open menu"}
+              aria-label={open ? tr("Close menu") : tr("Open menu")}
               aria-expanded={open}
               onClick={() => setOpen((v) => !v)}
               className="-mr-2 grid size-11 place-items-center rounded-full text-[22px] text-ink md:hidden"
@@ -142,7 +141,7 @@ export function NavBar({ signedIn }: { signedIn: boolean }) {
                 </ul>
                 <div className="mt-auto space-y-3">
                   <div className="flex items-center justify-between rounded-full bg-plate px-5 py-2 ring-1 ring-line">
-                    <span className="text-[15px] text-ink-soft">Appearance</span>
+                    <span className="text-[15px] text-ink-soft">{tr("Appearance")}</span>
                     <ThemeToggle />
                   </div>
                   {!signedIn && (
@@ -150,9 +149,7 @@ export function NavBar({ signedIn }: { signedIn: boolean }) {
                       href="/signin"
                       onClick={() => setOpen(false)}
                       className="flex h-14 items-center justify-center rounded-full bg-plate text-[16px] font-semibold text-ink ring-1 ring-line"
-                    >
-                      Sign in
-                    </Link>
+                    >{tr("Sign in")}</Link>
                   )}
                   <Link
                     href={primary.href}

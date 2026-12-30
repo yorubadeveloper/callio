@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { CREDIT_COSTS, PHONE_RATES, type Plan } from "@/lib/pricing";
 import { usePricing } from "@/components/providers/pricing-provider";
 import { EASE_OUT, SplitWords } from "./motion";
+import { tr } from "@/lib/i18n";
 
 type Billing = "monthly" | "yearly";
 
@@ -26,11 +27,9 @@ export function Pricing() {
             ref={headingRef}
             className="font-display text-[clamp(2rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.035em] text-ink"
           >
-            <SplitWords show={headingInView} parts={[{ text: "Start free. Pay for talk time." }]} />
+            <SplitWords show={headingInView} parts={[{ text: tr("Start free. Pay for talk time.") }]} />
           </h2>
-          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-lg">
-            Every plan comes with monthly credits. Spend them on calls and tasks, and top up whenever you need more.
-          </p>
+          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-lg">{tr("Every plan comes with monthly credits. Spend them on calls and tasks, and top up whenever you need more.")}</p>
         </div>
         <BillingToggle value={billing} onChange={setBilling} />
       </div>
@@ -41,10 +40,7 @@ export function Pricing() {
         ))}
       </ul>
 
-      <p className="mt-6 text-sm text-ink-soft">
-        One credit is a minute of talking in the app. Top up any time from ${smallestTopUp.price}. Prices are the same in
-        dollars and euros; tax is added at checkout.
-      </p>
+      <p className="mt-6 text-sm text-ink-soft">{tr("One credit is a minute of talking in the app. Top up any time from ${0}. Prices are the same in dollars and euros; tax is added at checkout.", smallestTopUp.price)}</p>
       <PhoneRates />
     </section>
   );
@@ -54,33 +50,28 @@ export function Pricing() {
 function PhoneRates() {
   return (
     <details className="group mt-4 max-w-2xl rounded-2xl bg-plate ring-1 ring-line">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
-        Real phone calls: from {CREDIT_COSTS.phoneMinuteFrom} credits a minute, depending on where they go
-        <span aria-hidden className="text-ink-soft transition-transform group-open:rotate-45">+</span>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">{tr("Real phone calls: from {0} credits a minute, depending on where they go", CREDIT_COSTS.phoneMinuteFrom)}<span aria-hidden className="text-ink-soft transition-transform group-open:rotate-45">+</span>
       </summary>
       <div className="px-4 pb-4">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-ink-soft">
-              <th className="py-1.5 font-medium">Calling</th>
-              <th className="py-1.5 text-right font-medium">Landline</th>
-              <th className="py-1.5 text-right font-medium">Mobile</th>
+              <th className="py-1.5 font-medium">{tr("Calling")}</th>
+              <th className="py-1.5 text-right font-medium">{tr("Landline")}</th>
+              <th className="py-1.5 text-right font-medium">{tr("Mobile")}</th>
             </tr>
           </thead>
           <tbody className="tabular-nums">
             {PHONE_RATES.map((r) => (
               <tr key={r.place} className="border-t border-line">
-                <td className="py-1.5 text-ink">{r.place}</td>
+                <td className="py-1.5 text-ink">{tr(r.place)}</td>
                 <td className="py-1.5 text-right">{r.landline}</td>
                 <td className="py-1.5 text-right">{r.mobile}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="mt-3 text-[13px] leading-relaxed text-ink-soft">
-          Credits per minute. It&apos;s what the phone network charges to reach that number, plus the AI on the line.
-          Your exact rate shows next to each contact before you call.
-        </p>
+        <p className="mt-3 text-[13px] leading-relaxed text-ink-soft">{tr("Credits per minute. It's what the phone network charges to reach that number, plus the AI on the line. Your exact rate shows next to each contact before you call.")}</p>
       </div>
     </details>
   );
@@ -88,7 +79,7 @@ function PhoneRates() {
 
 function BillingToggle({ value, onChange }: { value: Billing; onChange: (b: Billing) => void }) {
   return (
-    <div role="radiogroup" aria-label="Billing period" className="relative flex self-start rounded-full bg-plate p-1 ring-1 ring-line">
+    <div role="radiogroup" aria-label={tr("Billing period")} className="relative flex self-start rounded-full bg-plate p-1 ring-1 ring-line">
       {(["monthly", "yearly"] as const).map((b) => (
         <button
           key={b}
@@ -108,7 +99,7 @@ function BillingToggle({ value, onChange }: { value: Billing; onChange: (b: Bill
               transition={{ type: "spring", stiffness: 420, damping: 34 }}
             />
           )}
-          {b === "monthly" ? "Monthly" : "Yearly"}
+          {b === "monthly" ? tr("Monthly") : tr("Yearly")}
         </button>
       ))}
     </div>
@@ -132,12 +123,10 @@ function PlanCard({ plan: p, billing, index }: { plan: Plan; billing: Billing; i
       )}
     >
       {dark && (
-        <span className="absolute right-5 top-5 rounded-full bg-amber px-2.5 py-1 text-[12px] font-semibold text-[#121212]">
-          Most popular
-        </span>
+        <span className="absolute right-5 top-5 rounded-full bg-amber px-2.5 py-1 text-[12px] font-semibold text-[#121212]">{tr("Most popular")}</span>
       )}
       <p className="font-display text-[26px] leading-none font-medium tracking-[-0.03em]">{p.name}</p>
-      <p className={cn("mt-2 text-sm", dark ? "text-[#F3F2EE]/65" : "text-ink-soft")}>{p.tagline}</p>
+      <p className={cn("mt-2 text-sm", dark ? "text-[#F3F2EE]/65" : "text-ink-soft")}>{tr(p.tagline)}</p>
 
       <div className="mt-6 flex items-baseline gap-1.5">
         <span className="font-display text-[44px] leading-none font-medium tracking-[-0.04em]">
@@ -156,18 +145,18 @@ function PlanCard({ plan: p, billing, index }: { plan: Plan; billing: Billing; i
           </AnimatePresence>
         </span>
         <span className={cn("text-sm", dark ? "text-[#F3F2EE]/65" : "text-ink-soft")}>
-          {p.monthly === 0 ? "forever" : "/ month"}
+          {p.monthly === 0 ? tr("forever") : tr("/ month")}
         </span>
       </div>
       <p className={cn("mt-1 h-5 text-xs", dark ? "text-[#F3F2EE]/50" : "text-ink-soft")}>
-        {billing === "yearly" && p.monthly > 0 ? `$${Math.round(p.yearlyPerMonth * 12)} billed yearly` : ""}
+        {billing === "yearly" && p.monthly > 0 ? tr("${0} billed yearly", Math.round(p.yearlyPerMonth * 12)) : ""}
       </p>
 
       <ul className="mt-5 flex-1 space-y-2.5 text-[14px]">
         {p.features.map((f) => (
           <li key={f} className="flex gap-2.5">
             <Check weight="bold" className={cn("mt-0.5 shrink-0", dark ? "text-amber" : "text-teal")} />
-            {f}
+            {tr(f)}
           </li>
         ))}
       </ul>
@@ -179,7 +168,7 @@ function PlanCard({ plan: p, billing, index }: { plan: Plan; billing: Billing; i
           dark ? "bg-[#F3F2EE] text-[#121212]" : "bg-ink text-page",
         )}
       >
-        {p.id === "free" ? "Start free" : `Choose ${p.name}`}
+        {p.id === "free" ? tr("Start free") : tr("Choose {0}", p.name)}
       </Link>
     </motion.li>
   );

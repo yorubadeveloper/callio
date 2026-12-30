@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { HUB_ROW } from "@/components/app/calm-tokens";
-import { AppearanceRow, SignOutRow } from "@/components/app/you-hub";
+import { AppearanceRow, LanguageRow, SignOutRow } from "@/components/app/you-hub";
 import { plan } from "@/lib/pricing";
 import { currentUser, userBackend } from "@/lib/server/backend";
 import type { Contact, Memory, MorningCall } from "@/lib/types";
+import { tr, trn } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "You" };
+export const metadata: Metadata = { get title() { return tr("You"); } };
 
-const NUDGES = { off: "Quiet", normal: "Sometimes", more: "Often" } as const;
+const NUDGES = { get off() { return tr("Quiet"); }, get normal() { return tr("Sometimes"); }, get more() { return tr("Often"); } } as const;
 
 /** You: who you are and your plan, then Memory and Routines, then settings as short rows. */
 export default async function YouPage({ searchParams }: { searchParams: Promise<{ calendar?: string }> }) {
@@ -45,46 +46,45 @@ export default async function YouPage({ searchParams }: { searchParams: Promise<
           <span className="flex min-w-0 flex-col">
             <span className="font-display text-[26px] leading-tight font-medium tracking-[-0.03em]">{name}</span>
             <span className="truncate text-[14px] text-ink-mid">
-              {[user.city, "edit profile"].filter(Boolean).join(" · ")}
+              {[user.city, tr("edit profile")].filter(Boolean).join(" · ")}
             </span>
           </span>
         </Link>
         <div className="flex items-center justify-between gap-3 rounded-[22px] bg-ink/[0.04] py-3 pl-4 pr-3">
           <span className="flex flex-col">
-            <span className="calm-label text-ink-soft">{p.name} plan</span>
-            <span className="text-[17px] font-bold">
-              {user.credits.total} credits{" "}
-              <span className="text-[14px] font-medium text-ink-soft">≈ {user.credits.total} min</span>
+            <span className="calm-label text-ink-soft">{tr("{0} plan", p.name)}</span>
+            <span className="text-[17px] font-bold">{tr("{0} credits", user.credits.total)}{" "}<span className="text-[14px] font-medium text-ink-soft">{tr("≈ {0} min", user.credits.total)}</span>
             </span>
           </span>
           <Link
             href="/app/billing"
             className="inline-flex h-11 items-center rounded-full bg-ink px-4 text-[14.5px] font-bold text-page"
           >
-            {user.plan === "free" ? "Upgrade" : "Top up"}
+            {user.plan === "free" ? tr("Upgrade") : tr("Top up")}
           </Link>
         </div>
       </section>
 
       <div className="grid grid-cols-2 gap-3">
-        <Tile href="/app/memory" title="Memory" sub={`${memories.length} ${memories.length === 1 ? "thing" : "things"}`} d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z" />
-        <Tile href="/app/routines" title="Routines" sub={routines ? `${routines} running` : "Morning call, watching"} d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" />
+        <Tile href="/app/memory" title={tr("Memory")} sub={trn(memories.length, "{0} thing", "{0} things")} d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z" />
+        <Tile href="/app/routines" title={tr("Routines")} sub={routines ? tr("{0} running", routines) : tr("Morning call, watching")} d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" />
       </div>
 
       <div className="calm-card overflow-hidden rounded-[24px]">
-        <Row href="/app/you/notifications" label="Notifications" value={NUDGES[user.nudges ?? "normal"]} />
+        <Row href="/app/you/notifications" label={tr("Notifications")} value={NUDGES[user.nudges ?? "normal"]} />
         <Row
           href="/app/connections"
-          label="Connected apps"
-          value={user.integrations?.google_calendar?.connected ? "Calendar" : "None yet"}
+          label={tr("Connected apps")}
+          value={user.integrations?.google_calendar?.connected ? tr("Calendar") : tr("None yet")}
         />
-        <Row href="/app/contacts" label="Your phone and contacts" value={contacts.length ? String(contacts.length) : ""} />
+        <Row href="/app/contacts" label={tr("Your phone and contacts")} value={contacts.length ? String(contacts.length) : ""} />
         <AppearanceRow />
+        <LanguageRow />
       </div>
 
       <div className="calm-card overflow-hidden rounded-[24px]">
-        <Row href="/app/you/privacy" label="Privacy and data" />
-        <Row href="/app/you/help" label="Help" />
+        <Row href="/app/you/privacy" label={tr("Privacy and data")} />
+        <Row href="/app/you/help" label={tr("Help")} />
         <SignOutRow />
       </div>
     </div>

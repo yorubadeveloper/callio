@@ -4,8 +4,9 @@ import { NewAgentFlow } from "@/components/app/new-agent-flow";
 import { plan } from "@/lib/pricing";
 import { currentUser, userBackend } from "@/lib/server/backend";
 import type { UserAgent } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "New agent" };
+export const metadata: Metadata = { get title() { return tr("New agent"); } };
 
 export default async function NewAgentPage({ searchParams }: { searchParams: Promise<{ template?: string }> }) {
   const user = (await currentUser())!;

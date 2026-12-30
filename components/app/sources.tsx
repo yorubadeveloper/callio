@@ -21,6 +21,7 @@ import { when } from "@/lib/format";
 import type { Connector, ConnectorKind } from "@/lib/types";
 import { Spinner } from "@/components/brand/logo-loader";
 import { btn, Field, inputClass, Segmented, Sheet, Switch } from "./ui";
+import { tr } from "@/lib/i18n";
 
 // Sources an agent can watch and talk about: sites, servers, analytics and any MCP server. Each one is tested
 // before it's saved, keys are encrypted on the server and never come back, and everything is read-only unless
@@ -29,25 +30,25 @@ import { btn, Field, inputClass, Segmented, Sheet, Switch } from "./ui";
 export const KIND: Record<ConnectorKind, { name: string; what: string; icon: Icon; tint: string }> = {
   analytix: {
     name: "Analytix",
-    what: "Traffic, top pages, sources and revenue for your websites.",
+    get what() { return tr("Traffic, top pages, sources and revenue for your websites."); },
     icon: ChartLineUp,
     tint: "bg-coral/25",
   },
   dokploy: {
-    name: "Servers",
-    what: "Your apps and deploys: what's running, what failed.",
+    get name() { return tr("Servers"); },
+    get what() { return tr("Your apps and deploys: what's running, what failed."); },
     icon: HardDrives,
     tint: "bg-peri/30",
   },
   website: {
-    name: "Website monitor",
-    what: "Checks your sites every few minutes and tells you when one goes down.",
+    get name() { return tr("Website monitor"); },
+    get what() { return tr("Checks your sites every few minutes and tells you when one goes down."); },
     icon: Globe,
     tint: "bg-teal/25",
   },
   mcp: {
-    name: "Custom connector",
-    what: "Any MCP server: Sentry, Linear, Stripe, Notion, or your own.",
+    get name() { return tr("Custom connector"); },
+    get what() { return tr("Any MCP server: Sentry, Linear, Stripe, Notion, or your own."); },
     icon: PlugsConnected,
     tint: "bg-amber/30",
   },
@@ -56,9 +57,9 @@ export const KIND: Record<ConnectorKind, { name: string; what: string; icon: Ico
 const ORDER: ConnectorKind[] = ["analytix", "dokploy", "website", "mcp"];
 
 const ALERTS = [
-  { value: "off" as const, label: "Off" },
-  { value: "notify" as const, label: "Notify me" },
-  { value: "call" as const, label: "Call me" },
+  { value: "off" as const, get label() { return tr("Off"); } },
+  { value: "notify" as const, get label() { return tr("Notify me"); } },
+  { value: "call" as const, get label() { return tr("Call me"); } },
 ];
 
 export function Sources({
@@ -77,7 +78,7 @@ export function Sources({
 
   return (
     <section>
-      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Sites and servers</h2>
+      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("Sites and servers")}</h2>
       {connectors.length > 0 && (
         <ul className="mt-3 grid grid-cols-1 gap-3">
           <AnimatePresence initial={false}>
@@ -108,9 +109,9 @@ export function Sources({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-semibold">
-                    {connectors.some((c) => c.kind === kind) ? `Add another ${k.name.toLowerCase()}` : k.name}
+                    {connectors.some((c) => c.kind === kind) ? tr("Add another {0}", k.name.toLowerCase()) : k.name}
                   </span>
-                  <span className="block truncate text-[13px] text-ink-soft">{k.what}</span>
+                  <span className="line-clamp-2 text-[13px] text-ink-soft">{k.what}</span>
                 </span>
                 <Plus weight="bold" className="shrink-0 text-ink-soft transition-transform group-hover:rotate-90" />
               </button>
@@ -162,7 +163,7 @@ function ConnectorCard({
       await fn();
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "That didn't work. Try again.");
+      setError(err instanceof ApiError ? err.message : tr("That didn't work. Try again."));
       router.refresh();
     } finally {
       setBusy(null);
@@ -190,15 +191,15 @@ function ConnectorCard({
           <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-ink-soft">
             <StatusDot status={c.status} />
             <span className="truncate">
-              {c.status === "error" ? (c.last_error ?? "Not answering") : (c.summary ?? "Connected")}
-              {c.last_checked_at && ` · checked ${when(c.last_checked_at, timezone, locale).toLowerCase()}`}
+              {c.status === "error" ? (c.last_error ?? tr("Not answering")) : (c.summary ?? tr("Connected"))}
+              {c.last_checked_at && tr(" · checked {0}", when(c.last_checked_at, timezone, locale).toLowerCase())}
             </span>
           </p>
         </div>
         <button
           type="button"
           onClick={() => run("test", () => api(`/connectors/${c.id}/test`, { method: "POST" }))}
-          aria-label={`Check ${c.name} now`}
+          aria-label={tr("Check {0} now", c.name)}
           className={cn(btn.icon, "size-10 shrink-0 text-[18px]")}
         >
           {busy === "test" ? <Spinner /> : <ArrowClockwise weight="bold" />}
@@ -207,7 +208,7 @@ function ConnectorCard({
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          aria-label={open ? `Hide ${c.name} settings` : `${c.name} settings`}
+          aria-label={open ? tr("Hide {0} settings", c.name) : tr("{0} settings", c.name)}
           className={cn(btn.icon, "size-10 shrink-0 text-[18px]")}
         >
           <CaretDown className={cn("transition-transform duration-200", open && "rotate-180")} />
@@ -224,10 +225,10 @@ function ConnectorCard({
                   s.up ? (s.slow ? "bg-amber/35" : "bg-teal/25") : "bg-coral/25",
                 )}
               >
-                {s.up ? (s.slow ? "Slow" : "Up") : "Down"}
+                {s.up ? (s.slow ? tr("Slow") : tr("Up")) : tr("Down")}
               </span>
               <span className="min-w-0 flex-1 truncate">{s.url.replace(/^https?:\/\//, "")}</span>
-              {s.ms != null && <span className="shrink-0 font-mono text-[12px] text-ink-soft">{s.ms} ms</span>}
+              {s.ms != null && <span className="shrink-0 font-mono text-[12px] text-ink-soft">{tr("{0} ms", s.ms)}</span>}
             </li>
           ))}
         </ul>
@@ -236,16 +237,16 @@ function ConnectorCard({
       {!open && (
         <p className="mt-3 text-[13px] text-ink-soft">
           {[
-            c.in_briefing && "In your morning call",
+            c.in_briefing && tr("In your morning call"),
             watched &&
               (c.alerts === "call"
-                ? "Calls you if it breaks"
+                ? tr("Calls you if it breaks")
                 : c.alerts === "notify"
-                  ? "Tells you if it breaks"
+                  ? tr("Tells you if it breaks")
                   : null),
           ]
             .filter(Boolean)
-            .join(" · ") || "Not in your morning call"}
+            .join(" · ") || tr("Not in your morning call")}
         </p>
       )}
 
@@ -262,15 +263,15 @@ function ConnectorCard({
               <Switch
                 checked={c.in_briefing}
                 onChange={(v) => patch({ in_briefing: v })}
-                label="In my morning call"
-                hint={c.kind === "mcp" ? "Your agent can always ask it things when you do." : undefined}
+                label={tr("In my morning call")}
+                hint={c.kind === "mcp" ? tr("Your agent can always ask it things when you do.") : undefined}
               />
               {watched && (
                 <div>
-                  <p className="text-[14px] font-semibold">When something breaks</p>
+                  <p className="text-[14px] font-semibold">{tr("When something breaks")}</p>
                   <div className="mt-2">
                     <Segmented
-                      label="When something breaks"
+                      label={tr("When something breaks")}
                       value={c.alerts}
                       options={ALERTS}
                       onChange={(v) => patch({ alerts: v })}
@@ -286,11 +287,9 @@ function ConnectorCard({
                     aria-expanded={showTools}
                     className="min-h-11 text-[14px] font-semibold text-ink underline-offset-4 hover:underline"
                   >
-                    {showTools ? "Hide tools" : `See its ${c.tools.length} tools`}
+                    {showTools ? tr("Hide tools") : tr("See its {0} tools", c.tools.length)}
                     {changeable.length > 0 && !showTools && (
-                      <span className="ml-2 font-normal text-ink-soft">
-                        {changeable.filter((t) => t.allowed).length} of {changeable.length} that change things on
-                      </span>
+                      <span className="ml-2 font-normal text-ink-soft">{tr("{0} of {1} that change things on", changeable.filter((t) => t.allowed).length, changeable.length)}</span>
                     )}
                   </button>
                   <AnimatePresence initial={false}>
@@ -311,15 +310,13 @@ function ConnectorCard({
                                     <span className="block truncate text-[12px] text-ink-soft">{t.description}</span>
                                   )}
                                 </span>
-                                <span className="shrink-0 rounded-full bg-teal/20 px-2 py-0.5 text-[12px] font-semibold">
-                                  Reads only
-                                </span>
+                                <span className="shrink-0 rounded-full bg-teal/20 px-2 py-0.5 text-[12px] font-semibold">{tr("Reads only")}</span>
                               </div>
                             ) : (
                               <Switch
                                 checked={t.allowed}
                                 label={t.name}
-                                hint={t.description || "Can change things. Your agent asks you before using it."}
+                                hint={t.description || tr("Can change things. Your agent asks you before using it.")}
                                 onChange={(on) =>
                                   patch({
                                     allowed_tools: changeable
@@ -339,32 +336,27 @@ function ConnectorCard({
             </div>
 
             <div className="mt-3 flex items-center gap-2">
-              <button type="button" onClick={onEdit} className={cn(btn.soft, "h-10 px-4 text-[14px]")}>
-                Edit
-              </button>
+              <button type="button" onClick={onEdit} className={cn(btn.soft, "h-10 px-4 text-[14px]")}>{tr("Edit")}</button>
               {confirmRemove ? (
                 <>
                   <button
                     type="button"
                     onClick={() => setConfirmRemove(false)}
                     className={cn(btn.soft, "h-10 px-4 text-[14px]")}
-                  >
-                    Keep
-                  </button>
+                  >{tr("Keep")}</button>
                   <button
                     type="button"
                     disabled={busy === "remove"}
                     onClick={() => run("remove", () => api(`/connectors/${c.id}`, { method: "DELETE" }))}
                     className={cn(btn.danger, "h-10 px-4 text-[14px]")}
                   >
-                    {busy === "remove" && <Spinner />} Remove and delete the key
-                  </button>
+                    {busy === "remove" && <Spinner />}{" "}{tr("Remove and delete the key")}</button>
                 </>
               ) : (
                 <button
                   type="button"
                   onClick={() => setConfirmRemove(true)}
-                  aria-label={`Remove ${c.name}`}
+                  aria-label={tr("Remove {0}", c.name)}
                   className={cn(btn.icon, "ml-auto size-10 text-[18px] text-ink-soft hover:text-[#B0412C]")}
                 >
                   <Trash />
@@ -381,28 +373,17 @@ function ConnectorCard({
 }
 
 const HELP: Record<ConnectorKind, React.ReactNode> = {
-  analytix: (
-    <>
-      In Analytix, open{" "}
-      <a href="https://analytix.wtf/app" target="_blank" rel="noreferrer" className="font-semibold underline">
-        your property
-      </a>{" "}
-      → MCP, create a key, and paste it here. It starts with <span className="font-mono">ax_</span>.
+  get analytix() { return (
+    <>{tr("In Analytix, open")}{" "}<a href="https://analytix.wtf/app" target="_blank" rel="noreferrer" className="font-semibold underline">{tr("your property")}</a>{" "}{tr("→ MCP, create a key, and paste it here. It starts with")}{" "}<span className="font-mono">ax_</span>.
     </>
-  ),
-  dokploy: (
-    <>
-      In your server panel, go to Settings → Profile → API/CLI and generate a key. Callio only reads your projects, apps
-      and deploys.
-    </>
-  ),
-  website: <>Add up to 10 addresses. Callio checks them every 5 minutes and tells you only if one stays down.</>,
-  mcp: (
-    <>
-      Any MCP server reachable over the internet. Tools that only read are on; anything that can change things stays off
-      until you switch it on.
-    </>
-  ),
+  ); },
+  get dokploy() { return (
+    <>{tr("In your server panel, go to Settings → Profile → API/CLI and generate a key. Callio only reads your projects, apps and deploys.")}</>
+  ); },
+  get website() { return <>{tr("Add up to 10 addresses. Callio checks them every 5 minutes and tells you only if one stays down.")}</>; },
+  get mcp() { return (
+    <>{tr("Any MCP server reachable over the internet. Tools that only read are on; anything that can change things stays off until you switch it on.")}</>
+  ); },
 };
 
 function ConnectorSheet({
@@ -416,7 +397,7 @@ function ConnectorSheet({
 }) {
   const open = kind !== null && (existing === undefined || existing !== null);
   return (
-    <Sheet open={open} onClose={onClose} title={kind ? (existing ? `Edit ${existing.name}` : KIND[kind].name) : ""}>
+    <Sheet open={open} onClose={onClose} title={kind ? (existing ? tr("Edit {0}", existing.name) : KIND[kind].name) : ""}>
       {kind && <ConnectorForm key={existing?.id ?? kind} kind={kind} existing={existing ?? null} onDone={onClose} />}
     </Sheet>
   );
@@ -454,20 +435,20 @@ function ConnectorForm({
       router.refresh();
       onDone();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't connect. Try again.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't connect. Try again."));
     } finally {
       setBusy(false);
     }
   };
 
-  const keyHint = existing?.has_secret ? "Leave empty to keep the saved key." : undefined;
+  const keyHint = existing?.has_secret ? tr("Leave empty to keep the saved key.") : undefined;
 
   return (
     <form onSubmit={submit} className="space-y-5">
       <p className="text-[14px] leading-relaxed text-ink-soft">{HELP[kind]}</p>
 
       {kind === "mcp" && (
-        <Field label="Name" hint="What you'll call it on a call, like “Sentry”.">
+        <Field label={tr("Name")} hint={tr("What you'll call it on a call, like “Sentry”.")}>
           {(id) => (
             <input
               id={id}
@@ -480,7 +461,7 @@ function ConnectorForm({
         </Field>
       )}
       {(kind === "dokploy" || kind === "mcp") && (
-        <Field label={kind === "dokploy" ? "Panel address" : "Server address"}>
+        <Field label={kind === "dokploy" ? tr("Panel address") : tr("Server address")}>
           {(id) => (
             <input
               id={id}
@@ -498,8 +479,8 @@ function ConnectorForm({
       )}
       {kind !== "website" && (
         <Field
-          label={kind === "mcp" ? "Key or token (if it needs one)" : "API key"}
-          hint={keyHint ?? "Encrypted on our server. It's never shown again, not even to your agent."}
+          label={kind === "mcp" ? tr("Key or token (if it needs one)") : "API key"}
+          hint={keyHint ?? tr("Encrypted on our server. It's never shown again, not even to your agent.")}
         >
           {(id) => (
             <input
@@ -518,12 +499,12 @@ function ConnectorForm({
       )}
       {kind === "website" && (
         <fieldset>
-          <legend className="text-[14px] font-semibold">Addresses to watch</legend>
+          <legend className="text-[14px] font-semibold">{tr("Addresses to watch")}</legend>
           <div className="mt-2 space-y-2">
             {urls.map((u, i) => (
               <div key={i} className="flex gap-2">
                 <input
-                  aria-label={`Address ${i + 1}`}
+                  aria-label={tr("Address {0}", i + 1)}
                   value={u}
                   onChange={(e) => setUrls((all) => all.map((x, j) => (j === i ? e.target.value : x)))}
                   inputMode="url"
@@ -535,7 +516,7 @@ function ConnectorForm({
                   <button
                     type="button"
                     onClick={() => setUrls((all) => all.filter((_, j) => j !== i))}
-                    aria-label={`Remove address ${i + 1}`}
+                    aria-label={tr("Remove address {0}", i + 1)}
                     className={cn(btn.icon, "shrink-0 self-center")}
                   >
                     <X />
@@ -550,8 +531,7 @@ function ConnectorForm({
               onClick={() => setUrls((all) => [...all, ""])}
               className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold"
             >
-              <Plus weight="bold" /> Add another
-            </button>
+              <Plus weight="bold" />{" "}{tr("Add another")}</button>
           )}
         </fieldset>
       )}
@@ -562,7 +542,7 @@ function ConnectorForm({
         </p>
       )}
       <button type="submit" disabled={busy} className={cn(btn.primary, "w-full")}>
-        {busy && <Spinner />} {busy ? "Checking it works…" : existing ? "Save" : "Connect"}
+        {busy && <Spinner />} {busy ? tr("Checking it works…") : existing ? tr("Save") : tr("Connect")}
       </button>
     </form>
   );

@@ -4,8 +4,9 @@ import { KnowYou } from "@/components/app/know-you";
 import { personalize } from "@/lib/agents/personalize";
 import { currentUser, userBackend } from "@/lib/server/backend";
 import type { AgentCharacter, Memory, UserAgent } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "What I know about you" };
+export const metadata: Metadata = { get title() { return tr("What I know about you"); } };
 
 export default async function AgentMemoriesPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -19,20 +19,21 @@ import { api, ApiError } from "@/lib/api";
 import { LANGUAGES } from "@/lib/languages";
 import { CREDIT_COSTS } from "@/lib/pricing";
 import type { User, UserAgent } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
 // First run, as in the app: Laura sets you up in a short chat (no typing delays, Change on every answer, one
 // goal), then the agent for that goal is ready, with the morning call already on and a big Call to say hello.
 
 export const GOALS = [
-  { id: "mornings", label: "Start my day right", template: "laura", why: "start the day right" },
-  { id: "meetings", label: "Be ready for meetings", template: "maya", why: "get you ready for meetings" },
-  { id: "family", label: "Check in on family", template: "ada", why: "keep you close to family" },
-  { id: "errands", label: "Get things done", template: "theo", why: "get things done for you" },
-  { id: "habits", label: "Stick to my goals", template: "kemi", why: "keep you on track" },
-  { id: "language", label: "Practise a language", template: "mateo", why: "practise a language with you" },
-  { id: "evenings", label: "Wind down at night", template: "zoe", why: "help you wind down" },
-  { id: "inbox", label: "Stay on top of email", template: "grace", why: "keep your inbox under control" },
-  { id: "everything", label: "A bit of everything", template: "robin", why: "help with whatever comes up" },
+  { id: "mornings", get label() { return tr("Start my day right"); }, template: "laura", get why() { return tr("start the day right"); } },
+  { id: "meetings", get label() { return tr("Be ready for meetings"); }, template: "maya", get why() { return tr("get you ready for meetings"); } },
+  { id: "family", get label() { return tr("Check in on family"); }, template: "ada", get why() { return tr("keep you close to family"); } },
+  { id: "errands", get label() { return tr("Get things done"); }, template: "theo", get why() { return tr("get things done for you"); } },
+  { id: "habits", get label() { return tr("Stick to my goals"); }, template: "kemi", get why() { return tr("keep you on track"); } },
+  { id: "language", get label() { return tr("Practise a language"); }, template: "mateo", get why() { return tr("practise a language with you"); } },
+  { id: "evenings", get label() { return tr("Wind down at night"); }, template: "zoe", get why() { return tr("help you wind down"); } },
+  { id: "inbox", get label() { return tr("Stay on top of email"); }, template: "grace", get why() { return tr("keep your inbox under control"); } },
+  { id: "everything", get label() { return tr("A bit of everything"); }, template: "robin", get why() { return tr("help with whatever comes up"); } },
 ] as const;
 type GoalId = (typeof GOALS)[number]["id"];
 
@@ -73,7 +74,7 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
     try {
       await fn();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Something went wrong. Try again.");
+      setError(err instanceof ApiError ? err.message : tr("Something went wrong. Try again."));
     } finally {
       setBusy(false);
     }
@@ -88,12 +89,12 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
     s === "name" ? name : s === "place" ? city.trim() || timezone.split("/").pop()!.replace(/_/g, " ") : s === "languages" ? languageNames : picked.label;
   const question = (s: Step) =>
     s === "name"
-      ? `Hi! I'm ${HOST.name}. What should your agents call you?`
+      ? tr("Hi! I'm {0}. What should your agents call you?", HOST.name)
       : s === "place"
-        ? `Nice to meet you, ${name}. Where are you, so I get the time and weather right?`
+        ? tr("Nice to meet you, {0}. Where are you, so I get the time and weather right?", name)
         : s === "languages"
-          ? "Which languages do you speak? Your agents switch when you do."
-          : "What would help most? Pick one to start.";
+          ? tr("Which languages do you speak? Your agents switch when you do.")
+          : tr("What would help most? Pick one to start.");
 
   const next = () =>
     run(async () => {
@@ -136,8 +137,8 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
             <AgentAvatar agent={HOST} halo={false} state={busy ? "thinking" : "idle"} className="size-full" />
           </span>
           <span className="flex flex-1 flex-col gap-1.5">
-            <span className="text-[16px] font-bold">{HOST.name} is setting you up</span>
-            <span className="grid grid-cols-4 gap-1" role="progressbar" aria-label={`Step ${step + 1} of 4`} aria-valuemin={1} aria-valuemax={4} aria-valuenow={step + 1}>
+            <span className="text-[16px] font-bold">{tr("{0} is setting you up", HOST.name)}</span>
+            <span className="grid grid-cols-4 gap-1" role="progressbar" aria-label={tr("Step {0} of 4", step + 1)} aria-valuemin={1} aria-valuemax={4} aria-valuenow={step + 1}>
               {STEPS.map((s, i) => (
                 <span key={s} className={cn("h-[5px] rounded-full transition-colors duration-500", i <= step ? "bg-teal" : "bg-ink/10")} />
               ))}
@@ -164,9 +165,7 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
                       type="button"
                       onClick={() => setStep(i)}
                       className="min-h-11 px-2 text-[13px] font-semibold text-ink-soft hover:text-ink"
-                    >
-                      Change
-                    </button>
+                    >{tr("Change")}</button>
                     <span className="rounded-[22px] bg-tint-teal px-[15px] py-2.5 text-[16px]">{answer(s)}</span>
                   </div>
                 )}
@@ -189,9 +188,7 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
             >
               {current === "name" && (
                 <>
-                  <label htmlFor="ob-name" className="sr-only">
-                    Your name
-                  </label>
+                  <label htmlFor="ob-name" className="sr-only">{tr("Your name")}</label>
                   <input
                     id="ob-name"
                     value={nickname}
@@ -200,7 +197,7 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
                     autoComplete="nickname"
                     onChange={(e) => setNickname(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && nickname.trim() && void next()}
-                    placeholder="Your name"
+                    placeholder={tr("Your name")}
                     className={inputClass}
                   />
                 </>
@@ -241,7 +238,7 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
                 </div>
               )}
               {current === "goal" && (
-                <div role="radiogroup" aria-label="What would help most" className="grid max-h-[40dvh] grid-cols-2 gap-2 overflow-y-auto">
+                <div role="radiogroup" aria-label={tr("What would help most")} className="grid max-h-[40dvh] grid-cols-2 gap-2 overflow-y-auto">
                   {GOALS.map((g, i) => (
                     <button
                       key={g.id}
@@ -273,7 +270,7 @@ export function OnboardingFlow({ user: initialUser }: { user: User }) {
                 className="flex h-[54px] items-center justify-center gap-2 rounded-full bg-ink text-[16.5px] font-bold text-page transition-opacity disabled:opacity-40"
               >
                 {busy && <Spinner />}
-                {current === "goal" ? `Meet ${meet}` : "Continue"}
+                {current === "goal" ? tr("Meet {0}", meet) : tr("Continue")}
               </button>
             </motion.div>
           </AnimatePresence>
@@ -316,7 +313,7 @@ function Ready({
       await api<User>("/me", { method: "PATCH", body: { onboarded: true } });
       router.push(to === "call" ? `/call/${agent.id}` : to === "change" ? `/app/agents/${agent.id}` : "/app");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Something went wrong. Try again.");
+      setError(err instanceof ApiError ? err.message : tr("Something went wrong. Try again."));
       setBusy(null);
     }
   };
@@ -328,18 +325,17 @@ function Ready({
           <span className="size-[128px] overflow-hidden rounded-full">
             <AgentAvatar agent={personalize(agent)} halo={false} className="size-full" />
           </span>
-          <h1 className="mt-2.5 font-display text-[34px] leading-tight font-medium tracking-[-0.035em]">
-            {agent.name} is ready
-          </h1>
+          <h1 className="mt-2.5 font-display text-[34px] leading-tight font-medium tracking-[-0.035em]">{tr("{0} is ready", agent.name)}</h1>
           <p className="text-[16px] leading-[1.45] text-ink-mid">
-            {agent.name} knows you&apos;re {callName}
-            {user.city ? `, in ${user.city}` : ""}, and wants to {why}.
+            {user.city
+              ? tr("{0} knows you're {1}, in {2}, and wants to {3}.", agent.name, callName, user.city, why)
+              : tr("{0} knows you're {1}, and wants to {2}.", agent.name, callName, why)}
           </p>
           <div className="mt-1.5 flex flex-wrap justify-center gap-2">
             <HearVoice
               voice={draft.voice}
               name={agent.name}
-              label="Hear the voice"
+              label={tr("Hear the voice")}
               className="h-[42px] bg-plate/80 px-4 text-[14.5px]"
             />
             <button
@@ -347,12 +343,8 @@ function Ready({
               disabled={busy !== null}
               onClick={() => void finish("change")}
               className="h-[42px] rounded-full bg-plate/80 px-4 text-[14.5px] font-semibold"
-            >
-              Change {agent.name}
-            </button>
-            <button type="button" onClick={onBack} className="h-[42px] rounded-full px-3 text-[14.5px] font-semibold text-ink-mid">
-              Pick another goal
-            </button>
+            >{tr("Change {0}", agent.name)}</button>
+            <button type="button" onClick={onBack} className="h-[42px] rounded-full px-3 text-[14.5px] font-semibold text-ink-mid">{tr("Pick another goal")}</button>
           </div>
         </section>
 
@@ -361,14 +353,14 @@ function Ready({
             <Sun weight="fill" />
           </span>
           <span className="flex flex-1 flex-col gap-0.5">
-            <span className="text-[15.5px] font-bold">Morning call, weekdays 7:30</span>
-            <span className="text-[13.5px] text-ink-soft">Your day, weather and news</span>
+            <span className="text-[15.5px] font-bold">{tr("Morning call, weekdays 7:30")}</span>
+            <span className="text-[13.5px] text-ink-soft">{tr("Your day, weather and news")}</span>
           </span>
           <button
             type="button"
             role="switch"
             aria-checked={morning}
-            aria-label="Morning call"
+            aria-label={tr("Morning call")}
             onClick={() => setMorning((v) => !v)}
             className={cn("relative h-8 w-[52px] shrink-0 rounded-full transition-colors", morning ? "bg-ink" : "bg-ink/15")}
           >
@@ -400,20 +392,15 @@ function Ready({
               <span className="relative grid size-[88px] place-items-center rounded-full bg-teal text-[32px] text-[#0E0E10] transition-transform group-active:scale-95">
                 {busy === "call" ? <Spinner /> : <Phone weight="fill" />}
               </span>
-            </span>
-            Say hello to {agent.name}
-          </button>
-          <span className="text-[13.5px] text-ink-soft">
-            {user.credits.total} free credits · {CREDIT_COSTS.onlineMinute} credit a minute
-          </span>
+            </span>{tr("Say hello to {0}", agent.name)}</button>
+          <span className="text-[13.5px] text-ink-soft">{tr("{0} free credits · {1} credit a minute", user.credits.total, CREDIT_COSTS.onlineMinute)}</span>
           <button
             type="button"
             disabled={busy !== null}
             onClick={() => void finish("later")}
             className="flex h-11 items-center text-[15px] font-semibold"
           >
-            {busy === "later" && <Spinner className="mr-2" />} Not now, look around first
-          </button>
+            {busy === "later" && <Spinner className="mr-2" />}{" "}{tr("Not now, look around first")}</button>
         </div>
       </div>
     </div>

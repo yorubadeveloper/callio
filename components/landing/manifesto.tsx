@@ -4,9 +4,10 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { AgentFace } from "./agent-face";
 import { agent } from "./agents";
+import { tr } from "@/lib/i18n";
 
-const TEXT =
-  "Callio agents aren't phone trees or chatbots. Each one has a name, a voice, and access to your calendar. They call when something needs you, answer when you ring, and make the calls you keep putting off.";
+const text = () =>
+  tr("Callio agents aren't phone trees or chatbots. Each one has a name, a voice, and access to your calendar. They call when something needs you, answer when you ring, and make the calls you keep putting off.");
 
 // Faces drifting around the paragraph, at different depths.
 const DRIFTERS = [
@@ -19,7 +20,7 @@ const DRIFTERS = [
 export function Manifesto() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.6"] });
-  const words = TEXT.split(" ");
+  const words = text().split(" ");
 
   return (
     <section ref={ref} className="relative mx-auto flex min-h-[90svh] max-w-6xl items-center justify-center px-4 py-24 sm:px-6">

@@ -7,12 +7,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChatCircleText, DeviceMobile, PhoneCall, Plus, Trash, UserPlus } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { api, ApiError } from "@/lib/api";
-import { LANGUAGES, languageName } from "@/lib/languages";
+import { LANGUAGES } from "@/lib/languages";
 import type { PersonalAgent } from "@/lib/agents/personalize";
 import type { Contact, PhoneSettings, User } from "@/lib/types";
 import { Spinner } from "@/components/brand/logo-loader";
 import { SelectMenu } from "./select-menu";
 import { btn, Field, inputClass, PageTitle, Segmented, Sheet, Switch } from "./ui";
+import { rich } from "@/lib/rich";
+import { tr } from "@/lib/i18n";
 
 // Real phone calls: your own number (so a missed app call can ring your phone) and the people your agent can
 // call with a message. Numbers are only ever added here, never by voice on a call.
@@ -62,50 +64,40 @@ export function ContactsView({
   return (
     <>
       <PageTitle
-        title="Your phone and contacts"
-        subtitle="Your agent can phone the people here with a message from you, then tell you what they said."
-        back={{ href: "/app/you", label: "You" }}
+        title={tr("Your phone and contacts")}
+        subtitle={tr("Your agent can phone the people here with a message from you, then tell you what they said.")}
+        back={{ href: "/app/you", label: tr("You") }}
         action={
           contacts.length > 0 ? (
             <button type="button" onClick={() => setAdding(true)} className={cn(btn.primary, "shrink-0 px-5")}>
-              <Plus weight="bold" /> <span className="hidden sm:inline">Add someone</span>
-              <span className="sm:hidden">Add</span>
+              <Plus weight="bold" /> <span className="hidden sm:inline">{tr("Add someone")}</span>
+              <span className="sm:hidden">{tr("Add")}</span>
             </button>
           ) : undefined
         }
       />
 
       {!phone.available && (
-        <p className="mb-6 rounded-2xl bg-amber/25 px-4 py-3 text-[14px]">
-          Phone calls aren&apos;t switched on yet. You can add people now; calls start as soon as they are.
-        </p>
+        <p className="mb-6 rounded-2xl bg-amber/25 px-4 py-3 text-[14px]">{tr("Phone calls aren't switched on yet. You can add people now; calls start as soon as they are.")}</p>
       )}
       {phone.available && locked && (
-        <p className="mb-6 rounded-2xl bg-peri/25 px-4 py-3 text-[14px]">
-          Real phone calls are on the Plus and Pro plans.{" "}
-          <Link href="/app/billing" className="font-semibold underline underline-offset-4">
-            See plans
-          </Link>
+        <p className="mb-6 rounded-2xl bg-peri/25 px-4 py-3 text-[14px]">{tr("Real phone calls are on the Plus and Pro plans.")}{" "}<Link href="/app/billing" className="font-semibold underline underline-offset-4">{tr("See plans")}</Link>
         </p>
       )}
 
       <YourPhone phone={phone} />
 
       <section className="mt-8">
-        <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">People your agent can call</h2>
+        <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("People your agent can call")}</h2>
         {contacts.length === 0 ? (
           <div className="mt-3 rounded-[28px] calm-card p-6 text-center">
             <span className="mx-auto grid size-14 place-items-center rounded-[20px] bg-coral/30 text-[26px]">
               <UserPlus weight="fill" />
             </span>
-            <p className="mt-4 font-display text-[22px] font-medium tracking-[-0.03em]">Add your first person</p>
-            <p className="mx-auto mt-1 max-w-sm text-[15px] text-ink-soft">
-              Your mum, a friend, anyone you&apos;d like to send a quick message to by voice. Then just say “call my mum
-              and tell her I&apos;m fine”.
-            </p>
+            <p className="mt-4 font-display text-[22px] font-medium tracking-[-0.03em]">{tr("Add your first person")}</p>
+            <p className="mx-auto mt-1 max-w-sm text-[15px] text-ink-soft">{tr("Your mum, a friend, anyone you'd like to send a quick message to by voice. Then just say “call my mum and tell her I'm fine”.")}</p>
             <button type="button" onClick={() => setAdding(true)} className={cn(btn.primary, "mt-5")}>
-              <Plus weight="bold" /> Add someone
-            </button>
+              <Plus weight="bold" />{" "}{tr("Add someone")}</button>
           </div>
         ) : (
           <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -123,23 +115,21 @@ export function ContactsView({
           </ul>
         )}
         <p className="mt-4 text-[13px] leading-relaxed text-ink-soft">
-          Calls come from{" "}
-          {phone.caller_id ? <span className="font-mono">{spaced(phone.caller_id)}</span> : "the Callio number"}. Your
-          agent says it&apos;s an AI calling for you, gives your message, and keeps it under two and a half minutes. If
-          someone asks not to be called again, Callio stops.
-        </p>
+          {phone.caller_id
+            ? rich(tr("Calls come from <n>{0}</n>.", spaced(phone.caller_id)), { n: (t) => <span className="font-mono">{t}</span> })
+            : tr("Calls come from the Callio number.")}{" "}{tr("Your agent says it's an AI calling for you, gives your message, and keeps it under two and a half minutes. If someone asks not to be called again, Callio stops.")}</p>
       </section>
 
-      <Sheet open={adding} onClose={() => setAdding(false)} title="Add someone">
+      <Sheet open={adding} onClose={() => setAdding(false)} title={tr("Add someone")}>
         {adding && <ContactForm existing={null} onDone={() => setAdding(false)} />}
       </Sheet>
-      <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing ? `Edit ${editing.name}` : ""}>
+      <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing ? tr("Edit {0}", editing.name) : ""}>
         {editing && <ContactForm key={editing.id} existing={editing} onDone={() => setEditing(null)} />}
       </Sheet>
       <Sheet
         open={messaging !== null}
         onClose={() => setMessaging(null)}
-        title={messaging ? `Call ${messaging.name}` : ""}
+        title={messaging ? tr("Call {0}", messaging.name) : ""}
       >
         {messaging && (
           <MessageForm
@@ -175,7 +165,7 @@ function YourPhone({ phone }: { phone: PhoneSettings }) {
       after?.();
       router.refresh();
     } catch (err) {
-      setError(errorText(err, "That didn't work. Try again."));
+      setError(errorText(err, tr("That didn't work. Try again.")));
     } finally {
       setBusy(null);
     }
@@ -204,11 +194,11 @@ function YourPhone({ phone }: { phone: PhoneSettings }) {
             <DeviceMobile weight="fill" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="font-display text-[24px] leading-tight font-medium tracking-[-0.03em]">Your phone</p>
+            <p className="font-display text-[24px] leading-tight font-medium tracking-[-0.03em]">{tr("Your phone")}</p>
             <p className="mt-1 text-[15px] text-ink-soft">
               {phone.number
-                ? "If you miss a call in the app, your agent rings this number instead."
-                : "Add your number so a missed app call can ring your real phone. You can also call the Callio number from it to reach your agent."}
+                ? tr("If you miss a call in the app, your agent rings this number instead.")
+                : tr("Add your number so a missed app call can ring your real phone. You can also call the Callio number from it to reach your agent.")}
             </p>
           </div>
         </div>
@@ -217,19 +207,17 @@ function YourPhone({ phone }: { phone: PhoneSettings }) {
           <div className="mt-5 space-y-3">
             <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-page/70 px-4 py-3 ring-1 ring-line">
               <span className="font-mono text-[16px]">{spaced(phone.number)}</span>
-              <span className="rounded-full bg-teal/25 px-2 py-0.5 text-[12px] font-semibold">Confirmed</span>
+              <span className="rounded-full bg-teal/25 px-2 py-0.5 text-[12px] font-semibold">{tr("Confirmed")}</span>
               <span className="ml-auto flex gap-1">
                 <button
                   type="button"
                   onClick={() => setChanging(true)}
                   className={cn(btn.soft, "h-9 px-3.5 text-[13px]")}
-                >
-                  Change
-                </button>
+                >{tr("Change")}</button>
                 <button
                   type="button"
                   onClick={() => run("remove", () => api("/phone", { method: "DELETE" }))}
-                  aria-label="Remove your number"
+                  aria-label={tr("Remove your number")}
                   className={cn(btn.icon, "size-9 text-[17px] text-ink-soft hover:text-[#B0412C]")}
                 >
                   {busy === "remove" ? <Spinner /> : <Trash />}
@@ -240,8 +228,8 @@ function YourPhone({ phone }: { phone: PhoneSettings }) {
               checked={phone.fallback}
               disabled={busy !== null}
               onChange={(v) => run("fallback", () => api("/phone", { method: "PATCH", body: { fallback: v } }))}
-              label="Ring my phone when I miss an app call"
-              hint={`After about 40 seconds without an answer. Calls to your number use ${phone.credits_per_minute ?? 2} credits a minute and last up to 2½ minutes.`}
+              label={tr("Ring my phone when I miss an app call")}
+              hint={tr("After about 40 seconds without an answer. Calls to your number use {0} credits a minute and last up to 2½ minutes.", phone.credits_per_minute ?? 2)}
             />
           </div>
         ) : waiting ? (
@@ -252,18 +240,15 @@ function YourPhone({ phone }: { phone: PhoneSettings }) {
               void run("confirm", () => api("/phone/confirm", { method: "POST", body: { code } }));
             }}
           >
-            <p className="text-[14px]">
-              We&apos;re calling <span className="font-mono">{spaced(phone.pending!)}</span> now. Pick up and type the
-              code you hear.
-            </p>
+            <p className="text-[14px]">{tr("We're calling")}{" "}<span className="font-mono">{spaced(phone.pending!)}</span>{" "}{tr("now. Pick up and type the code you hear.")}</p>
             <div className="flex gap-2">
               <input
-                aria-label="Code from the call"
+                aria-label={tr("Code from the call")}
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                placeholder="6-digit code"
+                placeholder={tr("6-digit code")}
                 className={cn(inputClass, "font-mono tracking-[0.3em]")}
               />
               <button
@@ -271,8 +256,7 @@ function YourPhone({ phone }: { phone: PhoneSettings }) {
                 disabled={code.length !== 6 || busy !== null}
                 className={cn(btn.primary, "shrink-0")}
               >
-                {busy === "confirm" && <Spinner />} Confirm
-              </button>
+                {busy === "confirm" && <Spinner />}{" "}{tr("Confirm")}</button>
             </div>
             <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-soft">
               <button
@@ -281,21 +265,19 @@ function YourPhone({ phone }: { phone: PhoneSettings }) {
                 disabled={busy !== null}
                 className="font-semibold underline-offset-4 hover:underline"
               >
-                {busy === "verify" ? "Calling…" : "Call me again"}
+                {busy === "verify" ? tr("Calling…") : tr("Call me again")}
               </button>
               <button
                 type="button"
                 onClick={() => setChanging(true)}
                 className="font-semibold underline-offset-4 hover:underline"
-              >
-                Use a different number
-              </button>
+              >{tr("Use a different number")}</button>
             </p>
           </form>
         ) : (
           <form className="mt-5 flex flex-col gap-2 sm:flex-row" onSubmit={sendCode}>
             <input
-              aria-label="Your phone number"
+              aria-label={tr("Your phone number")}
               type="tel"
               inputMode="tel"
               autoComplete="tel"
@@ -310,12 +292,9 @@ function YourPhone({ phone }: { phone: PhoneSettings }) {
               disabled={!usable || number.trim().length < 8 || busy !== null}
               className={cn(btn.primary, "shrink-0")}
             >
-              {busy === "verify" ? <Spinner /> : <PhoneCall weight="fill" />} Call me with a code
-            </button>
+              {busy === "verify" ? <Spinner /> : <PhoneCall weight="fill" />}{" "}{tr("Call me with a code")}</button>
             {changing && (
-              <button type="button" onClick={() => setChanging(false)} className={cn(btn.soft, "shrink-0")}>
-                Cancel
-              </button>
+              <button type="button" onClick={() => setChanging(false)} className={cn(btn.soft, "shrink-0")}>{tr("Cancel")}</button>
             )}
           </form>
         )}
@@ -364,19 +343,17 @@ function ContactCard({
           <p className="truncate text-[17px] font-semibold">{c.name}</p>
           <p className="font-mono text-[13px] text-ink-soft">
             {spaced(c.phone)}
-            <span className="font-body"> · {c.credits_per_minute} credits a minute</span>
+            <span className="font-body">{" "}{tr("· {0} credits a minute", c.credits_per_minute)}</span>
           </p>
           {(c.language || c.notes) && (
             <p className="mt-1 line-clamp-2 text-[13px] text-ink-soft">
-              {[c.language && languageName(c.language), c.notes].filter(Boolean).join(" · ")}
+              {[c.language && (LANGUAGES.find((l) => l.code === c.language)?.label ?? c.language), c.notes].filter(Boolean).join(" · ")}
             </p>
           )}
         </div>
       </div>
       {c.opted_out && (
-        <p className="mt-3 rounded-2xl bg-amber/25 px-3 py-2 text-[13px]">
-          Asked not to be called by Callio. Edit to turn calls back on if they&apos;ve told you it&apos;s okay.
-        </p>
+        <p className="mt-3 rounded-2xl bg-amber/25 px-3 py-2 text-[13px]">{tr("Asked not to be called by Callio. Edit to turn calls back on if they've told you it's okay.")}</p>
       )}
       <div className="mt-auto flex items-center gap-2 pt-4">
         <button
@@ -385,18 +362,15 @@ function ContactCard({
           disabled={!canCall || c.opted_out}
           className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-teal px-4 text-[14px] font-semibold text-[#0E0E10] transition-[background-color,transform] duration-200 hover:bg-[#58A7A4] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
         >
-          <ChatCircleText weight="fill" /> Send a message
-        </button>
-        <button type="button" onClick={onEdit} className={cn(btn.soft, "h-10 px-4 text-[14px]")}>
-          Edit
-        </button>
+          <ChatCircleText weight="fill" />{" "}{tr("Send a message")}</button>
+        <button type="button" onClick={onEdit} className={cn(btn.soft, "h-10 px-4 text-[14px]")}>{tr("Edit")}</button>
       </div>
     </motion.li>
   );
 }
 
 const LANGUAGE_OPTIONS = [
-  { value: "", label: "Whatever they answer in" },
+  { value: "", get label() { return tr("Whatever they answer in"); } },
   ...LANGUAGES.map((l) => ({
     value: l.code,
     label: l.label,
@@ -432,7 +406,7 @@ function ContactForm({ existing, onDone }: { existing: Contact | null; onDone: (
       router.refresh();
       onDone();
     } catch (err) {
-      setError(errorText(err, "Couldn't save. Try again."));
+      setError(errorText(err, tr("Couldn't save. Try again.")));
     } finally {
       setBusy(null);
     }
@@ -445,26 +419,26 @@ function ContactForm({ existing, onDone }: { existing: Contact | null; onDone: (
       router.refresh();
       onDone();
     } catch (err) {
-      setError(errorText(err, "Couldn't remove them. Try again."));
+      setError(errorText(err, tr("Couldn't remove them. Try again.")));
       setBusy(null);
     }
   };
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <Field label="Name" hint="What you call them. Your agent uses it to know who you mean.">
+      <Field label={tr("Name")} hint={tr("What you call them. Your agent uses it to know who you mean.")}>
         {(id) => (
           <input
             id={id}
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={80}
-            placeholder="Mum"
+            placeholder={tr("Mum")}
             className={inputClass}
           />
         )}
       </Field>
-      <Field label="Phone number" hint="With the country code.">
+      <Field label={tr("Phone number")} hint={tr("With the country code.")}>
         {(id) => (
           <input
             id={id}
@@ -477,12 +451,12 @@ function ContactForm({ existing, onDone }: { existing: Contact | null; onDone: (
           />
         )}
       </Field>
-      <Field label="Language">
+      <Field label={tr("Language")}>
         {(id) => (
-          <SelectMenu id={id} label="Language" value={language} onChange={setLanguage} options={LANGUAGE_OPTIONS} />
+          <SelectMenu id={id} label={tr("Language")} value={language} onChange={setLanguage} options={LANGUAGE_OPTIONS} />
         )}
       </Field>
-      <Field label="Anything your agent should know" hint="Only used on calls to them.">
+      <Field label={tr("Anything your agent should know")} hint={tr("Only used on calls to them.")}>
         {(id) => (
           <textarea
             id={id}
@@ -490,7 +464,7 @@ function ContactForm({ existing, onDone }: { existing: Contact | null; onDone: (
             onChange={(e) => setNotes(e.target.value)}
             maxLength={500}
             rows={3}
-            placeholder="Call her Mummy. She likes to hear about work."
+            placeholder={tr("Call her Mummy. She likes to hear about work.")}
             className={cn(inputClass, "resize-none")}
           />
         )}
@@ -499,8 +473,8 @@ function ContactForm({ existing, onDone }: { existing: Contact | null; onDone: (
         <Switch
           checked={allowAgain}
           onChange={setAllowAgain}
-          label="They said it's okay to call again"
-          hint="Only switch this on if they told you so themselves."
+          label={tr("They said it's okay to call again")}
+          hint={tr("Only switch this on if they told you so themselves.")}
         />
       )}
       {error && (
@@ -512,19 +486,17 @@ function ContactForm({ existing, onDone }: { existing: Contact | null; onDone: (
         {existing &&
           (confirmRemove ? (
             <button type="button" onClick={remove} disabled={busy !== null} className={btn.danger}>
-              {busy === "remove" && <Spinner />} Remove {existing.name} and their calls
-            </button>
+              {busy === "remove" && <Spinner />}{" "}{tr("Remove {0} and their calls", existing.name)}</button>
           ) : (
             <button type="button" onClick={() => setConfirmRemove(true)} className={cn(btn.soft, "sm:mr-auto")}>
-              <Trash /> Remove
-            </button>
+              <Trash />{" "}{tr("Remove")}</button>
           ))}
         <button
           type="submit"
           disabled={busy !== null || !name.trim() || number.trim().length < 8}
           className={cn(btn.primary, "sm:ml-auto")}
         >
-          {busy === "save" && <Spinner />} {existing ? "Save" : "Add"}
+          {busy === "save" && <Spinner />} {existing ? tr("Save") : tr("Add")}
         </button>
       </div>
     </form>
@@ -534,13 +506,13 @@ function ContactForm({ existing, onDone }: { existing: Contact | null; onDone: (
 // ---------- a message call ----------
 
 const WHEN = [
-  { value: "now" as const, label: "Now" },
-  { value: "later" as const, label: "Later" },
+  { value: "now" as const, get label() { return tr("Now"); } },
+  { value: "later" as const, get label() { return tr("Later"); } },
 ];
 const REPEAT = [
-  { value: "none" as const, label: "Once" },
-  { value: "weekly" as const, label: "Weekly" },
-  { value: "daily" as const, label: "Daily" },
+  { value: "none" as const, get label() { return tr("Once"); } },
+  { value: "weekly" as const, get label() { return tr("Weekly"); } },
+  { value: "daily" as const, get label() { return tr("Daily"); } },
 ];
 
 /** "YYYY-MM-DDTHH:MM" in the person's timezone, for a datetime-local input. */
@@ -601,7 +573,7 @@ function MessageForm({
       setDone(true);
       router.refresh();
     } catch (err) {
-      setError(errorText(err, "Couldn't book the call. Try again."));
+      setError(errorText(err, tr("Couldn't book the call. Try again.")));
     } finally {
       setBusy(false);
     }
@@ -613,22 +585,17 @@ function MessageForm({
         <span className="mx-auto grid size-14 place-items-center rounded-full bg-teal/30 text-[26px]">
           <PhoneCall weight="fill" />
         </span>
-        <p className="text-[16px]">
-          {timing === "now"
-            ? `${agent?.name ?? "Your agent"} is calling ${contact.name} now.`
-            : `${agent?.name ?? "Your agent"} will call ${contact.name} then.`}{" "}
-          You&apos;ll get a note with what they said.
-        </p>
-        <button type="button" onClick={onDone} className={cn(btn.primary, "w-full")}>
-          Done
-        </button>
+        <p className="text-[16px]">{tr("{0} You'll get a note with what they said.", timing === "now"
+            ? tr("{0} is calling {1} now.", agent?.name ?? tr("Your agent"), contact.name)
+            : tr("{0} will call {1} then.", agent?.name ?? tr("Your agent"), contact.name))}</p>
+        <button type="button" onClick={onDone} className={cn(btn.primary, "w-full")}>{tr("Done")}</button>
       </div>
     );
   }
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <Field label={`What should your agent tell ${contact.name}?`} hint="In your words. It's passed on as it is.">
+      <Field label={tr("What should your agent tell {0}?", contact.name)} hint={tr("In your words. It's passed on as it is.")}>
         {(id) => (
           <textarea
             id={id}
@@ -636,29 +603,29 @@ function MessageForm({
             onChange={(e) => setMessage(e.target.value)}
             maxLength={500}
             rows={3}
-            placeholder="I'm doing well, work is busy but good, and I'll visit in December."
+            placeholder={tr("I'm doing well, work is busy but good, and I'll visit in December.")}
             className={cn(inputClass, "resize-none")}
           />
         )}
       </Field>
       {agents.length > 1 && (
-        <Field label="Who calls">
+        <Field label={tr("Who calls")}>
           {(id) => (
             <SelectMenu
               id={id}
-              label="Who calls"
+              label={tr("Who calls")}
               value={agentId}
               onChange={setAgentId}
               options={agents.map((a) => ({
                 value: a.id,
                 label: a.name,
-                description: a.role,
+                description: tr(a.role),
               }))}
             />
           )}
         </Field>
       )}
-      <Segmented label="When" value={timing} options={WHEN} onChange={setTiming} />
+      <Segmented label={tr("When")} value={timing} options={WHEN} onChange={setTiming} />
       <AnimatePresence initial={false}>
         {timing === "later" && (
           <motion.div
@@ -668,14 +635,14 @@ function MessageForm({
             className="-mx-1 space-y-4 overflow-hidden px-1 py-1"
           >
             <input
-              aria-label="Date and time"
+              aria-label={tr("Date and time")}
               type="datetime-local"
               value={at}
               min={localNow(timezone)}
               onChange={(e) => setAt(e.target.value)}
               className={cn(inputClass, "min-w-0 appearance-none font-mono")}
             />
-            <Segmented label="How often" value={repeat} options={REPEAT} onChange={setRepeat} />
+            <Segmented label={tr("How often")} value={repeat} options={REPEAT} onChange={setRepeat} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -686,7 +653,7 @@ function MessageForm({
       )}
       <button type="submit" disabled={busy || !message.trim() || !agentId} className={cn(btn.call, "w-full")}>
         {busy ? <Spinner /> : <PhoneCall weight="fill" />}{" "}
-        {timing === "now" ? `Call ${contact.name} now` : "Book the call"}
+        {timing === "now" ? tr("Call {0} now", contact.name) : tr("Book the call")}
       </button>
     </form>
   );

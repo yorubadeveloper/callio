@@ -10,8 +10,9 @@ import { plan } from "@/lib/pricing";
 import { currentUser, userBackend } from "@/lib/server/backend";
 import { byDay, loadRecents } from "@/lib/server/recents";
 import type { Contact, MorningCall, PhoneSettings } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Home" };
+export const metadata: Metadata = { get title() { return tr("Home"); } };
 
 /** Home: one agent and one big Call button. Beside it only what needs them, what's coming up, and the latest. */
 export default async function HomePage() {
@@ -34,8 +35,8 @@ export default async function HomePage() {
         .filter((s) => s.status === "pending" && s.agent_id === a.id)
         .sort((x, y) => x.when.localeCompare(y.when))[0];
       const label = next
-        ? `${next.briefing ? "Morning call" : next.type === "call" ? "Calls you" : "Reminder"} · next ${soon(next.when, user.timezone, user.locale)}`
-        : a.role;
+        ? tr("{0} · next {1}", next.briefing ? tr("Morning call") : next.type === "call" ? tr("Calls you") : tr("Reminder"), soon(next.when, user.timezone, user.locale))
+        : tr(a.role);
       return [a.id, label];
     }),
   );
@@ -44,22 +45,22 @@ export default async function HomePage() {
   const steps: GuideStep[] = [
     {
       id: "call",
-      label: "Have your first call",
-      hint: `Say hi to ${people[0]?.name ?? "your agent"}. It takes a minute.`,
+      label: tr("Have your first call"),
+      hint: tr("Say hi to {0}. It takes a minute.", people[0]?.name ?? tr("your agent")),
       href: people[0] ? `/call/${people[0].id}` : "/app/agents/new",
       done: calls.length > 0,
     },
     {
       id: "morning",
-      label: "Set up your morning call",
-      hint: "Your day, the news and the weather, every morning.",
+      label: tr("Set up your morning call"),
+      hint: tr("Your day, the news and the weather, every morning."),
       href: "/app/routines",
       done: morning.enabled,
     },
     {
       id: "calendar",
-      label: "Connect your calendar",
-      hint: "So your agents know your day and can move things.",
+      label: tr("Connect your calendar"),
+      hint: tr("So your agents know your day and can move things."),
       href: "/app/connections",
       done: Boolean(user.integrations?.google_calendar?.connected),
     },
@@ -67,15 +68,15 @@ export default async function HomePage() {
       ? [
           {
             id: "phone",
-            label: "Add your phone",
-            hint: "A missed app call rings your real phone.",
+            label: tr("Add your phone"),
+            hint: tr("A missed app call rings your real phone."),
             href: "/app/contacts",
             done: Boolean(phone.number),
           },
           {
             id: "contacts",
-            label: "Add someone to call",
-            hint: "Your agent can call them with a message from you.",
+            label: tr("Add someone to call"),
+            hint: tr("Your agent can call them with a message from you."),
             href: "/app/contacts",
             done: contacts.length > 0,
           },
@@ -84,7 +85,7 @@ export default async function HomePage() {
   ];
   const guide = !(user.seen ?? []).includes("guide") && steps.some((s) => !s.done);
   const recent = byDay(items, user).flatMap(([, rows]) => rows).slice(0, 3);
-  const ideas = SKILLS.filter((s) => s.status === "live" && planAllows(user.plan, s.minPlan)).map((s) => s.examples[0]);
+  const ideas = SKILLS.filter((s) => s.status === "live" && planAllows(user.plan, s.minPlan)).map((s) => tr(s.examples[0]));
 
   return (
     <div className="flex flex-col gap-4">
@@ -116,13 +117,11 @@ export default async function HomePage() {
           {recent.length ? (
             <div className="flex flex-1 flex-col max-md:hidden">
               <RecentRows items={recent} byId={byId} size={38} className="flex-1" />
-              <Link href="/app/recents" className="mt-2 self-end px-2 text-[14px] font-semibold text-ink-soft hover:text-ink">
-                All recents
-              </Link>
+              <Link href="/app/recents" className="mt-2 self-end px-2 text-[14px] font-semibold text-ink-soft hover:text-ink">{tr("All recents")}</Link>
             </div>
           ) : (
             <section className="calm-card flex-1 rounded-[28px] px-5 py-[18px] max-md:hidden">
-              <span className="calm-label text-ink-soft">Try saying</span>
+              <span className="calm-label text-ink-soft">{tr("Try saying")}</span>
               <ul className="mt-3 flex flex-col gap-2 text-[15px]">
                 {ideas.slice(0, 3).map((s) => (
                   <li key={s}>“{s}”</li>

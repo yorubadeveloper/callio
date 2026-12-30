@@ -2,6 +2,7 @@ import { EARPIECE_GAIN, listOutputs, routeTo } from "./audio-out";
 import { demoScript, type DemoStep } from "./demo-scripts";
 import { createSnapshotStore } from "./store";
 import type { CallEngine, Caption } from "./types";
+import { tr } from "@/lib/i18n";
 
 // A pre-recorded sample call for visitors who haven't signed up. Real voices
 // (Gemini TTS, see scripts/generate-demo-audio.ts), a synthesised ringback,
@@ -179,7 +180,7 @@ export function createDemoEngine(template = "laura"): CallEngine {
       ).catch(() => null);
       if (!(await wait(3200, token))) return;
       if (!buffers) {
-        store.set({ status: "error", error: "Couldn't load the sample call. Check your connection and try again." });
+        store.set({ status: "error", error: tr("Couldn't load the sample call. Check your connection and try again.") });
         return;
       }
 

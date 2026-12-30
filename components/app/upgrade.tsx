@@ -8,6 +8,7 @@ import type { PlanId } from "@/lib/pricing";
 import { usePricing } from "@/components/providers/pricing-provider";
 import { btn, Sheet } from "./ui";
 import { Spinner } from "@/components/brand/logo-loader";
+import { tr } from "@/lib/i18n";
 
 /** Sends the person to Stripe Checkout. Credits are granted by the webhook, never on return. */
 export async function startCheckout(
@@ -28,10 +29,10 @@ export function useCheckout() {
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 503
-          ? "Payments aren't switched on yet. Check back soon."
+          ? tr("Payments aren't switched on yet. Check back soon.")
           : err instanceof Error
             ? err.message
-            : "Couldn't open checkout.",
+            : tr("Couldn't open checkout."),
       );
       setBusy(null);
     }
@@ -64,13 +65,13 @@ export function UpgradeSheet({
           <p className="font-display text-[26px] font-medium tracking-[-0.03em]">{p.name}</p>
           <p className="font-display text-[26px] font-medium tracking-[-0.03em]">
             ${p.monthly}
-            <span className="font-body text-[14px] font-normal text-white/60"> / month</span>
+            <span className="font-body text-[14px] font-normal text-white/60">{" "}{tr("/ month")}</span>
           </p>
         </div>
         <ul className="mt-4 space-y-2 text-[14px]">
           {p.features.map((f) => (
             <li key={f} className="flex gap-2">
-              <Check weight="bold" className="mt-0.5 shrink-0 text-amber" /> {f}
+              <Check weight="bold" className="mt-0.5 shrink-0 text-amber" /> {tr(f)}
             </li>
           ))}
         </ul>
@@ -82,9 +83,8 @@ export function UpgradeSheet({
         disabled={busy !== null}
         className={cn(btn.primary, "mt-5 w-full")}
       >
-        {busy && <Spinner />} Upgrade to {p.name}
-      </button>
-      <p className="mt-3 text-center text-[13px] text-ink-soft">Cancel any time. Tax is added at checkout.</p>
+        {busy && <Spinner />}{" "}{tr("Upgrade to {0}", p.name)}</button>
+      <p className="mt-3 text-center text-[13px] text-ink-soft">{tr("Cancel any time. Tax is added at checkout.")}</p>
     </Sheet>
   );
 }

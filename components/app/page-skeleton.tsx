@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { tr } from "@/lib/i18n";
 
 // Placeholder layouts shown by the app's loading.tsx files, shaped like the page that's coming,
 // so a tap always gets an instant response.
@@ -21,7 +22,7 @@ function Title({ action = false }: { action?: boolean }) {
 
 export function PageSkeleton({ variant }: { variant: "agents" | "agent" | "list" | "detail" | "form" }) {
   return (
-    <div role="status" aria-label="Loading">
+    <div role="status" aria-label={tr("Loading")}>
       {variant === "agents" && (
         <>
           <Title action />

@@ -4,6 +4,7 @@
 // The call's own audio stays on Web Audio, so echo cancellation is untouched.
 
 import type { CallSnapshot } from "./types";
+import { tr } from "@/lib/i18n";
 
 const DOT = "● ";
 const TITLE_PREFIX = /^● \d+:\d\d · /;
@@ -58,8 +59,8 @@ export function createPresence({
     const ms = session();
     if (!ms) return;
     ms.metadata = new MediaMetadata({
-      title: `On a call with ${name}`,
-      artist: muted ? "Callio · You're muted" : "Callio",
+      title: tr("On a call with {0}", name),
+      artist: muted ? `Callio · ${tr("You're muted")}` : "Callio",
       artwork: [{ src: "/brand/icon-512.png", sizes: "512x512", type: "image/png" }],
     });
     ms.playbackState = muted ? "paused" : "playing";

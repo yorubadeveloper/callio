@@ -8,8 +8,9 @@ import { when } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { currentUser, userBackend } from "@/lib/server/backend";
 import type { Task, UserAgent } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Tasks" };
+export const metadata: Metadata = { get title() { return tr("Tasks"); } };
 
 export default async function TasksPage({ searchParams }: { searchParams: Promise<{ agent?: string }> }) {
   const { agent } = await searchParams;
@@ -21,11 +22,11 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageTitle title="Web tasks" subtitle="Your agent uses a browser and asks before anything that commits you." back={{ href: "/app/recents", label: "Recents" }} />
+      <PageTitle title={tr("Web tasks")} subtitle={tr("Your agent uses a browser and asks before anything that commits you.")} back={{ href: "/app/recents", label: tr("Recents") }} />
       <NewTask agents={people} plan={user.plan} credits={user.credits.total} agentId={agent} />
       {tasks.length > 0 && (
         <section className="mt-10">
-          <h2 className="mb-3 font-display text-[22px] font-medium tracking-[-0.03em]">Recent</h2>
+          <h2 className="mb-3 font-display text-[22px] font-medium tracking-[-0.03em]">{tr("Recent")}</h2>
           <ul className="divide-y divide-line overflow-hidden rounded-[28px] calm-card">
             {tasks.map((t) => {
               const a = byId.get(t.agent_id);
@@ -39,9 +40,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[15px] font-semibold">{t.goal}</span>
-                      <span className="block text-[13px] text-ink-soft">
-                        {when(t.created_at, user.timezone, user.locale)} · {t.credits} credits
-                      </span>
+                      <span className="block text-[13px] text-ink-soft">{tr("{0} · {1} credits", when(t.created_at, user.timezone, user.locale), t.credits)}</span>
                     </span>
                     <span
                       className={cn(

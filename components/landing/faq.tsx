@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 import { LEGAL } from "@/lib/legal";
 import { FAQ as QUESTIONS } from "@/lib/faq";
 import { EASE_OUT, SplitWords } from "./motion";
+import { rich } from "@/lib/rich";
+import { tr } from "@/lib/i18n";
 
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
@@ -24,14 +26,12 @@ export function Faq() {
           ref={ref}
           className="font-display text-[clamp(2rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.035em] text-ink"
         >
-          <SplitWords show={inView} parts={[{ text: "Questions, answered" }]} />
+          <SplitWords show={inView} parts={[{ text: tr("Questions, answered") }]} />
         </h2>
         <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-ink-soft sm:text-lg">
-          Anything else? Write to{" "}
-          <a href={`mailto:${LEGAL.operator.email}`} className="text-ink underline underline-offset-4">
-            {LEGAL.operator.email}
-          </a>
-          . A person reads every message.
+          {rich(tr("Anything else? Write to <a>{0}</a>. A person reads every message.", LEGAL.operator.email), {
+            a: (t) => <a href={`mailto:${t}`} className="text-ink underline underline-offset-4">{t}</a>,
+          })}
         </p>
       </div>
 

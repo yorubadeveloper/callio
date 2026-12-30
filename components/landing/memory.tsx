@@ -6,8 +6,9 @@ import { Check } from "@phosphor-icons/react";
 import { AgentFace } from "./agent-face";
 import { agent } from "./agents";
 import { EASE_OUT, SplitWords } from "./motion";
+import { tr } from "@/lib/i18n";
 
-const REMEMBERED = ["Billing questions go to Dana", "Mondays: under a minute", "Weather: only if it rains"];
+const remembered = () => [tr("Billing questions go to Dana"), tr("Mondays: under a minute"), tr("Weather: only if it rains")];
 
 // 0 nothing · 1 your message · 2 Laura typing · 3 Laura replies · 4 memory saved
 const STEP_AT_MS = [0, 300, 1100, 2300, 2900];
@@ -37,11 +38,9 @@ export function Memory() {
     <section className="mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 px-4 py-24 sm:px-6 md:grid-cols-2 md:py-36">
       <div>
         <h2 className="font-display text-[clamp(2rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.035em] text-ink">
-          <SplitWords show={inView} parts={[{ text: "They remember how you like it" }]} />
+          <SplitWords show={inView} parts={[{ text: tr("They remember how you like it") }]} />
         </h2>
-        <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-soft sm:text-lg">
-          Say it once and it sticks. Each agent keeps notes from every call, and you can read or change them any time.
-        </p>
+        <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-soft sm:text-lg">{tr("Say it once and it sticks. Each agent keeps notes from every call, and you can read or change them any time.")}</p>
       </div>
 
       <div ref={ref} className="rounded-[28px] bg-plate p-5 ring-1 ring-line sm:p-7">
@@ -51,15 +50,13 @@ export function Memory() {
           </span>
           <div>
             <p className="text-[15px] font-semibold text-ink">Laura</p>
-            <p className="text-[13px] text-ink-soft">Morning brief · on a call</p>
+            <p className="text-[13px] text-ink-soft">{tr("Morning brief · on a call")}</p>
           </div>
         </div>
 
         <div className="mt-6 min-h-[150px] space-y-4 text-[15px] leading-snug">
           {step >= 1 && (
-            <motion.p {...pop} className="ml-auto max-w-[85%] origin-bottom-right rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-page">
-              Keep Mondays under a minute, and skip the weather unless it&apos;s raining.
-            </motion.p>
+            <motion.p {...pop} className="ml-auto max-w-[85%] origin-bottom-right rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-page">{tr("Keep Mondays under a minute, and skip the weather unless it's raining.")}</motion.p>
           )}
           <AnimatePresence mode="wait">
             {step === 2 && (
@@ -68,7 +65,7 @@ export function Memory() {
                 {...pop}
                 exit={{ opacity: 0, transition: { duration: 0.15 } }}
                 className="inline-flex gap-1 rounded-full bg-line px-3 py-2.5"
-                aria-label="Laura is replying"
+                aria-label={tr("Laura is replying")}
               >
                 {[0, 1, 2].map((d) => (
                   <motion.span
@@ -81,17 +78,15 @@ export function Memory() {
               </motion.span>
             )}
             {step >= 3 && (
-              <motion.p key="reply" {...pop} className="max-w-[85%] text-ink">
-                Got it. Short Mondays, and I&apos;ll only mention rain.
-              </motion.p>
+              <motion.p key="reply" {...pop} className="max-w-[85%] text-ink">{tr("Got it. Short Mondays, and I'll only mention rain.")}</motion.p>
             )}
           </AnimatePresence>
         </div>
 
         <div className="mt-7 border-t border-line pt-5">
-          <p className="text-[12px] font-medium uppercase tracking-wider text-ink-soft">Laura remembers</p>
+          <p className="text-[12px] font-medium uppercase tracking-wider text-ink-soft">{tr("Laura remembers")}</p>
           <ul className="mt-3 flex flex-wrap gap-2">
-            {REMEMBERED.map((item, i) => {
+            {remembered().map((item, i) => {
               // The first note was already known; the other two arrive from this call.
               const visible = i === 0 || step >= 4;
               return (

@@ -4,6 +4,7 @@ import { clockTime, dayLabel, duration, soon, when } from "@/lib/format";
 import { notificationHref } from "@/lib/notification-href";
 import type { AppNotification, Call, ChatThread, Schedule, Task, User, UserAgent } from "@/lib/types";
 import { userBackend } from "./backend";
+import { tr } from "@/lib/i18n";
 
 // Recents is one feed: calls, chats, web tasks and alerts, newest first. Home shows the top of it.
 
@@ -48,7 +49,7 @@ export async function loadRecents(user: User, opts: { calls?: number; tasks?: nu
       people.map((a) => call<ChatThread[]>(`/v1/agents/${a.id}/chats`).catch(() => [] as ChatThread[])),
     )
   ).flat();
-  const name = (id: string | null) => (id && byId.get(id)?.name) || "Your agent";
+  const name = (id: string | null) => (id && byId.get(id)?.name) || tr("Your agent");
 
   type Raw = RecentItem & { group?: string; label?: string | null };
   const items: Raw[] = [
@@ -57,9 +58,9 @@ export async function loadRecents(user: User, opts: { calls?: number; tasks?: nu
       // Message calls to one contact batch up: "Lola called Mum 14 times".
       group: c.contact_name ? `contact:${c.agent_id}:${c.contact_name}` : undefined,
       agentId: c.agent_id,
-      title: c.contact_name ? `${name(c.agent_id)} called ${c.contact_name}` : name(c.agent_id),
+      title: c.contact_name ? tr("{0} called {1}", name(c.agent_id), c.contact_name) : name(c.agent_id),
       sub: [
-        c.contact_name ? "Phone call" : c.channel === "phone" ? "Phone call" : "Call",
+        c.contact_name ? tr("Phone call") : c.channel === "phone" ? tr("Phone call") : tr("Call"),
         duration(c.seconds),
         c.outcome ?? c.summary,
       ]
@@ -74,7 +75,7 @@ export async function loadRecents(user: User, opts: { calls?: number; tasks?: nu
       key: `chat-${t.id}`,
       agentId: t.agent_id,
       title: name(t.agent_id),
-      sub: `Chat · ${short(t.title ?? "New chat", 48)}`,
+      sub: tr("Chat · {0}", short(t.title ?? tr("New chat"), 48)),
       at: t.last_message_at,
       href: `/chat/${t.agent_id}?t=${t.id}`,
     })),
@@ -82,7 +83,7 @@ export async function loadRecents(user: User, opts: { calls?: number; tasks?: nu
       key: `task-${t.id}`,
       agentId: t.agent_id,
       title: name(t.agent_id),
-      sub: `Web task · ${short(t.goal, 48)}`,
+      sub: tr("Web task · {0}", short(t.goal, 48)),
       at: t.updated_at || t.created_at,
       href: `/app/tasks/${t.id}`,
     })),
@@ -96,7 +97,7 @@ export async function loadRecents(user: User, opts: { calls?: number; tasks?: nu
         group: n.kind === "alert" ? `alert:${n.title.split(":")[0].trim()}` : `note:${n.title}:${n.body}`,
         label: n.title.includes(":") ? n.title.slice(n.title.indexOf(":") + 1).trim() : null,
         title: short(n.title, 48),
-        sub: `${n.kind === "alert" ? "Alert" : n.kind === "reminder" ? "Reminder" : "Note"} · ${short(n.body, 48)}`,
+        sub: [n.kind === "alert" ? tr("Alert") : n.kind === "reminder" ? tr("Reminder") : tr("Note"), short(n.body, 48)].join(" · "),
         at: n.created_at,
         noteId: n.id,
         // Agents' notes link to their call or chat: that's whose face goes on the row.
@@ -126,18 +127,18 @@ export async function loadRecents(user: User, opts: { calls?: number; tasks?: nu
     feed.push(entry.row);
     if (group.startsWith("alert:")) {
       entry.row.title = short(group.slice(6), 48);
-      entry.row.sub = label ? `Alert · now: ${short(label, 40)}` : row.sub;
+      entry.row.sub = label ? [tr("Alert"), tr("now: {0}", short(label, 40))].join(" · ") : row.sub;
     }
   }
   for (const [k, { row, n }] of groups) {
     if (n < 2) continue;
     if (k.startsWith("contact:")) {
-      row.sub = `${n} phone calls · last ${clockTime(row.at, user.timezone, user.locale)}`;
+      row.sub = tr("{0} phone calls · last {1}", n, clockTime(row.at, user.timezone, user.locale));
       row.href = "/app/calls";
     } else if (k.startsWith("alert:")) {
-      row.sub = `${n} alerts · ${row.sub.replace(/^Alert · /, "")}`;
+      row.sub = tr("{0} alerts", n) + row.sub.slice(tr("Alert").length);
     } else {
-      row.sub = `${row.sub.split(" · ")[0]} · ${n} times`;
+      row.sub = tr("{0} · {1} times", row.sub.split(" · ")[0], n);
     }
   }
   const since = Date.now() - (opts.days ?? 7) * 86_400_000;
@@ -150,9 +151,9 @@ export async function loadRecents(user: User, opts: { calls?: number; tasks?: nu
       id: s.id,
       agentId: s.agent_id,
       title: s.briefing
-        ? `${name(s.agent_id)}'s morning call`
+        ? tr("{0}'s morning call", name(s.agent_id))
         : s.contact_name
-          ? `${name(s.agent_id)} phones ${s.contact_name}`
+          ? tr("{0} phones {1}", name(s.agent_id), s.contact_name)
           : short(s.text, 60),
       at: s.when,
       label: soon(s.when, user.timezone, user.locale),

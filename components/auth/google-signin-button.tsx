@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { Spinner } from "@/components/brand/logo-loader";
+import { tr } from "@/lib/i18n";
 
 /** Google's sign-in button, following their branding guidelines (white, full-colour G). */
 export function GoogleSignInButton({ next }: { next?: string }) {
@@ -19,7 +20,7 @@ export function GoogleSignInButton({ next }: { next?: string }) {
       className="flex h-14 w-full items-center justify-center gap-3 rounded-full bg-white text-[16px] font-semibold text-[#1F1F1F] shadow-[0_1px_2px_rgb(0_0_0/0.08),0_8px_24px_-12px_rgb(0_0_0/0.25)] ring-1 ring-black/10 transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-80"
     >
       {loading ? <Spinner className="size-5" /> : <GoogleG className="size-5" />}
-      {loading ? "Opening Google…" : "Continue with Google"}
+      {loading ? tr("Opening Google…") : tr("Continue with Google")}
     </button>
   );
 }

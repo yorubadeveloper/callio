@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { User } from "@/lib/types";
 import { btn } from "./ui";
+import { tr } from "@/lib/i18n";
 
 // A one-time spotlight tour of the app for new people: it points at the nav one place at a time, in the
 // sidebar on desktop and the tab bar on phones. Finishing or skipping marks it seen on the account, and the
@@ -23,46 +24,44 @@ interface Step {
 
 const STEPS: Step[] = [
   {
-    title: "Welcome to Callio",
-    body: "A quick look around before your first call. It takes about thirty seconds.",
+    get title() { return tr("Welcome to Callio"); },
+    get body() { return tr("A quick look around before your first call. It takes about thirty seconds."); },
   },
   {
     targets: ["home"],
-    title: "Call your agents",
-    body: "Home is where you call. Tap an agent and talk, just like a phone call. Say it however you'd say it.",
+    get title() { return tr("Call your agents"); },
+    get body() { return tr("Home is where you call. Tap an agent and talk, just like a phone call. Say it however you'd say it."); },
   },
   {
     targets: ["agents"],
-    title: "Your agents",
-    body: "Each one has its own name, voice and personality. Tweak them, or make more for different parts of your life.",
+    get title() { return tr("Your agents"); },
+    get body() { return tr("Each one has its own name, voice and personality. Tweak them, or make more for different parts of your life."); },
   },
   {
     targets: ["upcoming"],
-    title: "They call you too",
-    body: "Calls and reminders your agents booked show up here. Just ask on a call: “call me at 7 tomorrow”.",
+    get title() { return tr("They call you too"); },
+    get body() { return tr("Calls and reminders your agents booked show up here. Just ask on a call: “call me at 7 tomorrow”."); },
   },
   {
     targets: ["memory"],
-    title: "What they remember",
-    body: "Your agents remember what matters about you. You can see, change or delete every bit of it here.",
+    get title() { return tr("What they remember"); },
+    get body() { return tr("Your agents remember what matters about you. You can see, change or delete every bit of it here."); },
   },
   {
     targets: ["contacts", "you"],
-    title: "Your phone and your people",
-    body: "Add your number so a missed call reaches your real phone, and the people your agent can call with a message.",
-    fallbackBody:
-      "Under You, or Contacts on Home: add your number so a missed call reaches your real phone, and the people your agent can call with a message.",
+    get title() { return tr("Your phone and your people"); },
+    get body() { return tr("Add your number so a missed call reaches your real phone, and the people your agent can call with a message."); },
+    get fallbackBody() { return tr("Under You, or Contacts on Home: add your number so a missed call reaches your real phone, and the people your agent can call with a message."); },
   },
   {
     targets: ["connections", "you"],
-    title: "Your morning call",
-    body: "Set up one call each morning with your day, the news, the weather and how your sites are doing.",
-    fallbackBody:
-      "Under You, in Connections: one call each morning with your day, the news, the weather and your sites.",
+    get title() { return tr("Your morning call"); },
+    get body() { return tr("Set up one call each morning with your day, the news, the weather and how your sites are doing."); },
+    get fallbackBody() { return tr("Under You, in Connections: one call each morning with your day, the news, the weather and your sites."); },
   },
   {
-    title: "You're all set",
-    body: "Try saying: “Call me tomorrow at 8 with my briefing.” Your agent books it and rings you then.",
+    get title() { return tr("You're all set"); },
+    get body() { return tr("Try saying: “Call me tomorrow at 8 with my briefing.” Your agent books it and rings you then."); },
   },
 ];
 
@@ -233,7 +232,7 @@ export function Tour({ user }: { user: User }) {
                 transition={{ duration: reduce ? 0 : 0.16 }}
               >
                 <p className="text-[12px] font-semibold uppercase tracking-wider text-ink-soft">
-                  {index! > 0 && !last ? `${index} of ${STEPS.length - 2}` : "Tour"}
+                  {index! > 0 && !last ? `${index} of ${STEPS.length - 2}` : tr("Tour")}
                 </p>
                 <h2
                   id="tour-title"
@@ -248,14 +247,10 @@ export function Tour({ user }: { user: User }) {
             </AnimatePresence>
             <div className="mt-4 flex items-center gap-2 sm:mt-5">
               {index === 0 ? (
-                <button type="button" onClick={close} className={cn(btn.soft, "h-10 px-4 text-[14px]")}>
-                  Skip
-                </button>
+                <button type="button" onClick={close} className={cn(btn.soft, "h-10 px-4 text-[14px]")}>{tr("Skip")}</button>
               ) : (
                 !last && (
-                  <button type="button" onClick={back} className={cn(btn.soft, "h-10 px-4 text-[14px]")}>
-                    Back
-                  </button>
+                  <button type="button" onClick={back} className={cn(btn.soft, "h-10 px-4 text-[14px]")}>{tr("Back")}</button>
                 )
               )}
               <span className="ml-auto flex items-center gap-1.5" aria-hidden>
@@ -267,7 +262,7 @@ export function Tour({ user }: { user: User }) {
                 ))}
               </span>
               <button type="button" onClick={last ? close : next} className={cn(btn.primary, "h-10 px-5 text-[14px]")}>
-                {index === 0 ? "Show me" : last ? "Start talking" : "Next"}
+                {index === 0 ? tr("Show me") : last ? tr("Start talking") : tr("Next")}
               </button>
             </div>
           </motion.div>

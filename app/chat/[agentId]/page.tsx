@@ -4,8 +4,9 @@ import { personalize } from "@/lib/agents/personalize";
 import { currentUser, userBackend } from "@/lib/server/backend";
 import type { ChatMessage, ChatThread, UserAgent } from "@/lib/types";
 import { ChatRoom } from "./chat-room";
+import { tr } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Messages", robots: { index: false, follow: false } };
+export const metadata: Metadata = { get title() { return tr("Messages"); }, robots: { index: false, follow: false } };
 
 export default async function ChatPage({
   params,

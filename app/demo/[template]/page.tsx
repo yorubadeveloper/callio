@@ -3,10 +3,11 @@ import { notFound, redirect } from "next/navigation";
 import { CallRoom } from "@/app/call/[agentId]/call-room";
 import { agentProfile } from "@/lib/agents/catalog";
 import { DEMO_SCRIPTS } from "@/lib/call/demo-scripts";
+import { tr } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "Try a call",
-  description: "Hear what a call with a Callio agent sounds like. No sign-up needed.",
+  get title() { return tr("Try a call"); },
+  get description() { return tr("Hear what a call with a Callio agent sounds like. No sign-up needed."); },
 };
 
 // A pre-recorded sample call anyone can try before signing up. No microphone, no credits.

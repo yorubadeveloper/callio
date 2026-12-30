@@ -8,6 +8,7 @@ import { api, ApiError } from "@/lib/api";
 import type { ImportedFact, ProfileSuggestion, User } from "@/lib/types";
 import { btn, inputClass } from "./ui";
 import { Spinner } from "@/components/brand/logo-loader";
+import { tr, trn } from "@/lib/i18n";
 
 export const IMPORT_PROMPT = `I'm setting up Callio, a personal AI assistant that talks to me by voice. Using everything you remember and know about me from our conversations, write a profile so it can get to know me. Include:
 
@@ -27,13 +28,13 @@ const PROVIDERS = [
 ] as const;
 
 const CATEGORY: Record<ImportedFact["category"], string> = {
-  about: "About you",
-  people: "People",
-  work: "Work",
-  preferences: "Preferences",
-  routines: "Routines",
-  goals: "Goals",
-  other: "Other",
+  get about() { return tr("About you"); },
+  get people() { return tr("People"); },
+  get work() { return tr("Work"); },
+  get preferences() { return tr("Preferences"); },
+  get routines() { return tr("Routines"); },
+  get goals() { return tr("Goals"); },
+  get other() { return tr("Other"); },
 };
 
 type Step = "prompt" | "review";
@@ -75,7 +76,7 @@ export function MemoryImport({ onDone, onSkip }: { onDone: (user: User, saved: n
       setKeepProfile(Object.fromEntries(Object.keys(suggested).map((k) => [k, true])));
       setStep("review");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't read that. Try pasting it again.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't read that. Try pasting it again."));
     } finally {
       setBusy(false);
     }
@@ -95,7 +96,7 @@ export function MemoryImport({ onDone, onSkip }: { onDone: (user: User, saved: n
       });
       onDone(res.user, res.saved);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't save that. Try again.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't save that. Try again."));
       setBusy(false);
     }
   };
@@ -115,7 +116,7 @@ export function MemoryImport({ onDone, onSkip }: { onDone: (user: User, saved: n
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -20 }}
         >
-          <div role="tablist" aria-label="Your assistant" className="flex gap-2">
+          <div role="tablist" aria-label={tr("Your assistant")} className="flex gap-2">
             {PROVIDERS.map((p) => (
               <button
                 key={p.id}
@@ -134,14 +135,14 @@ export function MemoryImport({ onDone, onSkip }: { onDone: (user: User, saved: n
           </div>
 
           <ol className="mt-5 space-y-4">
-            <Step n={1} title={`Ask ${chosen.name} what it knows about you`}>
+            <Step n={1} title={tr("Ask {0} what it knows about you", chosen.name)}>
               <div className="mt-3 max-h-36 overflow-y-auto rounded-2xl bg-page p-4 text-[13px] leading-relaxed whitespace-pre-line text-ink-soft ring-1 ring-line">
                 {IMPORT_PROMPT}
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={copy} className={cn(btn.soft, "h-11 px-5")}>
                   {copied ? <Check weight="bold" className="text-teal" /> : <Copy />}{" "}
-                  {copied ? "Copied" : "Copy prompt"}
+                  {copied ? tr("Copied") : tr("Copy prompt")}
                 </button>
                 <a
                   href={chosen.open(IMPORT_PROMPT)}
@@ -149,18 +150,17 @@ export function MemoryImport({ onDone, onSkip }: { onDone: (user: User, saved: n
                   rel="noreferrer"
                   onClick={() => void copy()}
                   className={cn(btn.primary, "h-11 px-5")}
-                >
-                  Open {chosen.name} <ArrowSquareOut />
+                >{tr("Open {0}", chosen.name)}{" "}<ArrowSquareOut />
                 </a>
               </div>
             </Step>
-            <Step n={2} title="Paste its answer here">
+            <Step n={2} title={tr("Paste its answer here")}>
               <textarea
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 rows={6}
                 maxLength={30000}
-                placeholder={`Paste what ${chosen.name} wrote…`}
+                placeholder={tr("Paste what {0} wrote…", chosen.name)}
                 className={cn(inputClass, "mt-3 resize-y")}
               />
             </Step>
@@ -169,12 +169,10 @@ export function MemoryImport({ onDone, onSkip }: { onDone: (user: User, saved: n
           {error && <p className="mt-4 text-[14px] text-[#B0412C] dark:text-coral">{error}</p>}
           <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             {onSkip && (
-              <button type="button" onClick={onSkip} className={btn.soft}>
-                Skip for now
-              </button>
+              <button type="button" onClick={onSkip} className={btn.soft}>{tr("Skip for now")}</button>
             )}
             <button type="button" onClick={read} disabled={text.trim().length < 20 || busy} className={btn.primary}>
-              {busy && <Spinner />} {busy ? "Reading…" : "Read it"}
+              {busy && <Spinner />} {busy ? tr("Reading…") : tr("Read it")}
             </button>
           </div>
         </motion.div>
@@ -185,13 +183,11 @@ export function MemoryImport({ onDone, onSkip }: { onDone: (user: User, saved: n
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -20 }}
         >
-          <p className="text-[15px] text-ink-soft">
-            Here&apos;s what we picked up. Untick anything you don&apos;t want your agents to know.
-          </p>
+          <p className="text-[15px] text-ink-soft">{tr("Here's what we picked up. Untick anything you don't want your agents to know.")}</p>
 
           {Object.keys(profile).length > 0 && (
             <div className="mt-5">
-              <p className="text-[12px] font-semibold uppercase tracking-wider text-ink-soft">How you come across</p>
+              <p className="text-[12px] font-semibold uppercase tracking-wider text-ink-soft">{tr("How you come across")}</p>
               <ul className="mt-2 space-y-2">
                 {Object.entries(profile).map(([key, value]) => (
                   <CheckRow
@@ -224,11 +220,9 @@ export function MemoryImport({ onDone, onSkip }: { onDone: (user: User, saved: n
 
           {error && <p className="mt-4 text-[14px] text-[#B0412C] dark:text-coral">{error}</p>}
           <div className="sticky bottom-0 -mx-1 mt-6 flex flex-col-reverse gap-3 bg-inherit px-1 pb-1 pt-3 sm:flex-row sm:justify-end">
-            <button type="button" onClick={() => setStep("prompt")} className={btn.soft}>
-              Back
-            </button>
+            <button type="button" onClick={() => setStep("prompt")} className={btn.soft}>{tr("Back")}</button>
             <button type="button" onClick={save} disabled={total === 0 || busy} className={btn.primary}>
-              {busy && <Spinner />} Save {total} {total === 1 ? "thing" : "things"}
+              {busy && <Spinner />} {trn(total, "Save {0} thing", "Save {0} things")}
             </button>
           </div>
         </motion.div>
@@ -238,15 +232,15 @@ export function MemoryImport({ onDone, onSkip }: { onDone: (user: User, saved: n
 }
 
 const PROFILE_LABELS: Record<string, string> = {
-  nickname: "Call you",
-  about: "Who you are",
-  style: "How you talk",
-  tone: "Tone",
-  detail: "Detail you like",
-  interests: "Interests",
-  languages: "Languages",
-  city: "City",
-  timezone: "Timezone",
+  get nickname() { return tr("Call you"); },
+  get about() { return tr("Who you are"); },
+  get style() { return tr("How you talk"); },
+  get tone() { return tr("Tone"); },
+  get detail() { return tr("Detail you like"); },
+  get interests() { return tr("Interests"); },
+  get languages() { return tr("Languages"); },
+  get city() { return tr("City"); },
+  get timezone() { return tr("Timezone"); },
 };
 
 function hasValue(v: unknown) {

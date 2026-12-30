@@ -17,6 +17,7 @@ import {
 } from "@/lib/follows";
 import { btn, Chip, inputClass, Sheet } from "./ui";
 import { Spinner } from "@/components/brand/logo-loader";
+import { tr } from "@/lib/i18n";
 
 /** How many notifications a day (agents' notes + match updates together) and when to keep quiet. */
 export function NotificationLimits() {
@@ -44,8 +45,8 @@ export function NotificationLimits() {
   if (!settings)
     return (
       <div className="rounded-[24px] calm-card p-5">
-        <p className="text-[15px] font-semibold">Notifications a day</p>
-        <p className="mt-1 text-[13px] text-ink-soft">{error ? "Couldn't load this. Refresh to try again." : "Loading…"}</p>
+        <p className="text-[15px] font-semibold">{tr("Notifications a day")}</p>
+        <p className="mt-1 text-[13px] text-ink-soft">{error ? tr("Couldn't load this. Refresh to try again.") : tr("Loading…")}</p>
       </div>
     );
 
@@ -54,17 +55,14 @@ export function NotificationLimits() {
 
   return (
     <div className="rounded-[24px] calm-card p-5">
-      <p className="text-[15px] font-semibold">Notifications a day</p>
-      <p className="mt-1 text-[13px] text-ink-soft">
-        Your agents&apos; notes and match updates together. Teams you follow come first. Calls and anything you booked
-        always come through.
-      </p>
+      <p className="text-[15px] font-semibold">{tr("Notifications a day")}</p>
+      <p className="mt-1 text-[13px] text-ink-soft">{tr("Your agents' notes and match updates together. Teams you follow come first. Calls and anything you booked always come through.")}</p>
       <div className="mt-4 flex items-center gap-4">
         <button
           type="button"
           onClick={() => step(-1)}
           disabled={limit <= 0}
-          aria-label="Fewer"
+          aria-label={tr("Fewer")}
           className={cn(btn.icon, "bg-ink/[0.06] disabled:opacity-40")}
         >
           <Minus weight="bold" />
@@ -74,14 +72,14 @@ export function NotificationLimits() {
             {limit}
           </span>
           <span className="mt-1 block text-[13px] text-ink-soft">
-            {limit === 0 ? "None, only calls" : `${settings.sent_today} sent today`}
+            {limit === 0 ? tr("None, only calls") : tr("{0} sent today", settings.sent_today)}
           </span>
         </div>
         <button
           type="button"
           onClick={() => step(1)}
           disabled={limit >= max}
-          aria-label="More"
+          aria-label={tr("More")}
           className={cn(btn.icon, "bg-ink/[0.06] disabled:opacity-40")}
         >
           <Plus weight="bold" />
@@ -93,15 +91,11 @@ export function NotificationLimits() {
         max={max}
         value={limit}
         onChange={(e) => save({ daily_limit: Number(e.target.value) }, 500)}
-        aria-label="Notifications a day"
+        aria-label={tr("Notifications a day")}
         className="mt-4 w-full accent-[#F17660]"
       />
       {max < 20 && (
-        <p className="mt-1 text-[13px] text-ink-soft">
-          Up to {max} a day on the free plan.{" "}
-          <Link href="/app/billing" className="font-medium text-ink underline underline-offset-4">
-            Upgrade for more
-          </Link>
+        <p className="mt-1 text-[13px] text-ink-soft">{tr("Up to {0} a day on the free plan.", max)}{" "}<Link href="/app/billing" className="font-medium text-ink underline underline-offset-4">{tr("Upgrade for more")}</Link>
         </p>
       )}
 
@@ -110,19 +104,19 @@ export function NotificationLimits() {
           <MoonStars weight="fill" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-semibold">Quiet hours</p>
+          <p className="text-[14px] font-semibold">{tr("Quiet hours")}</p>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-[14px]">
             <input
               type="time"
-              aria-label="Quiet from"
+              aria-label={tr("Quiet from")}
               value={settings.quiet_start}
               onChange={(e) => e.target.value && save({ quiet_start: e.target.value }, 600)}
               className="rounded-xl bg-page px-2.5 py-1.5 font-mono text-[14px] ring-1 ring-line outline-none focus:ring-2 focus:ring-ink"
             />
-            <span className="text-ink-soft">to</span>
+            <span className="text-ink-soft">{tr("to")}</span>
             <input
               type="time"
-              aria-label="Quiet until"
+              aria-label={tr("Quiet until")}
               value={settings.quiet_end}
               onChange={(e) => e.target.value && save({ quiet_end: e.target.value }, 600)}
               className="rounded-xl bg-page px-2.5 py-1.5 font-mono text-[14px] ring-1 ring-line outline-none focus:ring-2 focus:ring-ink"
@@ -130,7 +124,7 @@ export function NotificationLimits() {
           </div>
         </div>
       </div>
-      {error && <p className="mt-2 text-[13px] text-coral">Couldn&apos;t save that. Try again.</p>}
+      {error && <p className="mt-2 text-[13px] text-coral">{tr("Couldn't save that. Try again.")}</p>}
     </div>
   );
 }
@@ -182,7 +176,7 @@ export function Follows() {
   const load = () =>
     api<FollowList>("/follows")
       .then(setData)
-      .catch(() => setError("Couldn't load the teams you follow."));
+      .catch(() => setError(tr("Couldn't load the teams you follow.")));
   useEffect(() => {
     void load();
   }, []);
@@ -192,11 +186,11 @@ export function Follows() {
 
   return (
     <div className="rounded-[24px] calm-card p-5">
-      <p className="text-[15px] font-semibold">Teams you follow</p>
+      <p className="text-[15px] font-semibold">{tr("Teams you follow")}</p>
       <p className="mt-1 text-[13px] text-ink-soft">
         {data?.goals_available
-          ? "Your agent tells you before the match, at kick-off, at half-time and at full-time."
-          : "Your agent tells you before the match and at kick-off. We check the score at half-time and full-time."}
+          ? tr("Your agent tells you before the match, at kick-off, at half-time and at full-time.")
+          : tr("Your agent tells you before the match and at kick-off. We check the score at half-time and full-time.")}
       </p>
       {data && active.length > 0 && (
         <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl bg-page ring-1 ring-line">
@@ -211,7 +205,7 @@ export function Follows() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-semibold">{f.name}</span>
                   <span className="block truncate text-[13px] text-ink-soft">
-                    {matchLine(f) ?? (f.live ? f.country ?? "No match coming up" : "Your agent keeps an eye on it")}
+                    {matchLine(f) ?? (f.live ? f.country ?? tr("No match coming up") : tr("Your agent keeps an eye on it"))}
                   </span>
                 </span>
                 <CaretRight className="text-ink-soft" />
@@ -224,15 +218,12 @@ export function Follows() {
       {data &&
         (full ? (
           <p className="mt-4 text-[13px] text-ink-soft">
-            {data.max === 1 ? "The free plan follows one team." : `Your plan follows up to ${data.max} teams.`}{" "}
-            <Link href="/app/billing" className="font-medium text-ink underline underline-offset-4">
-              Upgrade for more
-            </Link>
+            {data.max === 1 ? tr("The free plan follows one team.") : tr("Your plan follows up to {0} teams.", data.max)}{" "}
+            <Link href="/app/billing" className="font-medium text-ink underline underline-offset-4">{tr("Upgrade for more")}</Link>
           </p>
         ) : (
           <button type="button" onClick={() => setAdding(true)} className={cn(btn.soft, "mt-4 w-full")}>
-            <Plus weight="bold" /> Follow a team
-          </button>
+            <Plus weight="bold" />{" "}{tr("Follow a team")}</button>
         ))}
 
       <AddFollow
@@ -294,7 +285,7 @@ function AddFollow({
           setResults(r.items);
           setError(null);
         })
-        .catch((err) => setError(err instanceof ApiError ? err.message : "Search isn't answering. Try again."))
+        .catch((err) => setError(err instanceof ApiError ? err.message : tr("Search isn't answering. Try again.")))
         .finally(() => setSearching(false));
     }, 400);
     return () => clearTimeout(t);
@@ -321,7 +312,7 @@ function AddFollow({
       });
       onAdded();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't follow that. Try again.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't follow that. Try again."));
     } finally {
       setBusy(false);
     }
@@ -329,7 +320,7 @@ function AddFollow({
 
   const name = query.trim();
   return (
-    <Sheet open={open} onClose={onClose} title={picked ? picked.name : "Follow a team"}>
+    <Sheet open={open} onClose={onClose} title={picked ? picked.name : tr("Follow a team")}>
       {!picked ? (
         <>
           <div className="relative">
@@ -338,16 +329,13 @@ function AddFollow({
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Arsenal, Lakers, Super Eagles…"
+              placeholder={tr("Arsenal, Lakers, Super Eagles…")}
               maxLength={60}
               className={cn(inputClass, "pl-11")}
             />
           </div>
           {!live && (
-            <p className="mt-3 text-[13px] text-ink-soft">
-              Match updates aren&apos;t available right now. You can still follow a team, and your agent keeps an eye
-              on it in its own notes.
-            </p>
+            <p className="mt-3 text-[13px] text-ink-soft">{tr("Match updates aren't available right now. You can still follow a team, and your agent keeps an eye on it in its own notes.")}</p>
           )}
           <ul className="mt-3 space-y-1">
             {results.map((t) => (
@@ -362,7 +350,7 @@ function AddFollow({
                     <span className="block truncate text-[15px] font-semibold">{t.name}</span>
                     <span className="block truncate text-[13px] text-ink-soft">
                       {t.country}
-                      {t.national ? " · national team" : ""}
+                      {t.national ? tr(" · national team") : ""}
                     </span>
                   </span>
                 </button>
@@ -371,29 +359,23 @@ function AddFollow({
           </ul>
           {searching && (
             <p className="mt-2 flex items-center gap-2 text-[13px] text-ink-soft">
-              <Spinner /> Searching
-            </p>
+              <Spinner />{" "}{tr("Searching")}</p>
           )}
           {name.length >= 2 && !searching && (!live || (name.length >= 3 && results.length === 0)) && (
-            <button type="button" onClick={() => setPicked({ name })} className={cn(btn.soft, "mt-3 w-full")}>
-              Follow “{name}”
-            </button>
+            <button type="button" onClick={() => setPicked({ name })} className={cn(btn.soft, "mt-3 w-full")}>{tr("Follow “{0}”", name)}</button>
           )}
         </>
       ) : (
         <>
-          <p className="mb-3 text-[14px] text-ink-soft">What should your agent tell you about?</p>
+          <p className="mb-3 text-[14px] text-ink-soft">{tr("What should your agent tell you about?")}</p>
           <MomentChips value={moments} onChange={setMoments} goals={goals} />
           {!goals && (
-            <p className="mt-3 text-[13px] text-ink-soft">We check the score at half-time and full-time.</p>
+            <p className="mt-3 text-[13px] text-ink-soft">{tr("We check the score at half-time and full-time.")}</p>
           )}
           <div className="mt-6 grid grid-cols-2 gap-3">
-            <button type="button" onClick={() => setPicked(null)} className={btn.soft}>
-              Back
-            </button>
+            <button type="button" onClick={() => setPicked(null)} className={btn.soft}>{tr("Back")}</button>
             <button type="button" onClick={follow} disabled={busy || moments.length === 0} className={btn.primary}>
-              {busy && <Spinner />} Follow
-            </button>
+              {busy && <Spinner />}{" "}{tr("Follow")}</button>
           </div>
         </>
       )}
@@ -439,7 +421,7 @@ function EditFollow({
       onChanged();
       onClose();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't save that. Try again.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't save that. Try again."));
     } finally {
       setBusy(null);
     }
@@ -450,23 +432,23 @@ function EditFollow({
       {follow && (
         <>
           {matchLine(follow) && <p className="mb-4 font-mono text-[14px] text-ink-soft">{matchLine(follow)}</p>}
-          <p className="mb-3 text-[14px] text-ink-soft">What should your agent tell you about?</p>
+          <p className="mb-3 text-[14px] text-ink-soft">{tr("What should your agent tell you about?")}</p>
           <MomentChips value={moments} onChange={setMoments} goals={follow.goals_available ?? false} />
           {!follow.goals_available && (
-            <p className="mt-3 text-[13px] text-ink-soft">We check the score at half-time and full-time.</p>
+            <p className="mt-3 text-[13px] text-ink-soft">{tr("We check the score at half-time and full-time.")}</p>
           )}
           <label className="mt-5 flex cursor-pointer items-center gap-3">
             <span className="flex-1">
               <span className="block text-[15px] font-semibold">
-                {follow.goals_available ? "Ring me when they score" : "Ring me with the result"}
+                {follow.goals_available ? tr("Ring me when they score") : tr("Ring me with the result")}
               </span>
-              <span className="block text-[13px] text-ink-soft">Your agent calls you with the news instead of a note.</span>
+              <span className="block text-[13px] text-ink-soft">{tr("Your agent calls you with the news instead of a note.")}</span>
             </span>
             <button
               type="button"
               role="switch"
               aria-checked={ring}
-              aria-label="Ring me"
+              aria-label={tr("Ring me")}
               onClick={() => setRing(!ring)}
               className={cn("relative h-7 w-12 shrink-0 rounded-full transition-colors", ring ? "bg-teal" : "bg-ink/15")}
             >
@@ -480,16 +462,14 @@ function EditFollow({
           </label>
           <div className="mt-6 grid grid-cols-2 gap-3">
             <button type="button" onClick={() => run("remove")} disabled={busy !== null} className={btn.danger}>
-              {busy === "remove" ? <Spinner /> : <Trash />} Unfollow
-            </button>
+              {busy === "remove" ? <Spinner /> : <Trash />}{" "}{tr("Unfollow")}</button>
             <button
               type="button"
               onClick={() => run("save")}
               disabled={busy !== null || moments.length === 0}
               className={btn.primary}
             >
-              {busy === "save" && <Spinner />} Save
-            </button>
+              {busy === "save" && <Spinner />}{" "}{tr("Save")}</button>
           </div>
           {error && <p className="mt-3 text-[14px] text-[#B0412C] dark:text-coral">{error}</p>}
         </>

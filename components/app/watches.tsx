@@ -7,20 +7,22 @@ import { cn } from "@/lib/utils";
 import { api, ApiError } from "@/lib/api";
 import type { Watch, WatchList, WatchOffer } from "@/lib/types";
 import { btn, Chip, Field, inputClass, Segmented, Sheet } from "./ui";
+import { rich } from "@/lib/rich";
+import { dateLocale, tr, trn } from "@/lib/i18n";
 
 // Watches: an agent keeps an eye on a price, a page, a search or whether a site is up, and says when it happens.
 // Agents set them up on calls and in chats; the Connections page lists them and adds one. Mirrors the backend's "Watches" contract and the app's
 // watches screen (mobile/src/app/watches.tsx).
 
 const STATUS: Record<Watch["status"], { label: string; tone: string }> = {
-  active: { label: "Watching", tone: "bg-teal/25" },
-  paused: { label: "Paused", tone: "bg-ink/[0.06]" },
-  done: { label: "Finished", tone: "bg-ink/[0.06]" },
-  error: { label: "Stopped", tone: "bg-coral/20" },
+  active: { get label() { return tr("Watching"); }, tone: "bg-teal/25" },
+  paused: { get label() { return tr("Paused"); }, tone: "bg-ink/[0.06]" },
+  done: { get label() { return tr("Finished"); }, tone: "bg-ink/[0.06]" },
+  error: { get label() { return tr("Stopped"); }, tone: "bg-coral/20" },
 };
 const statusOf = (w: Watch) => {
-  if (w.method === "site" && w.status === "active") return w.met ? { label: "Down", tone: "bg-coral/30" } : { label: "Up", tone: "bg-teal/25" };
-  return w.met && w.status !== "error" ? { label: "It happened", tone: "bg-amber/30" } : STATUS[w.status];
+  if (w.method === "site" && w.status === "active") return w.met ? { label: tr("Down"), tone: "bg-coral/30" } : { label: tr("Up"), tone: "bg-teal/25" };
+  return w.met && w.status !== "error" ? { label: tr("It happened"), tone: "bg-amber/30" } : STATUS[w.status];
 };
 
 const SITE_EVERY = [
@@ -33,17 +35,17 @@ const SITE_EVERY = [
 
 const EVERY = [
   { minutes: 30, label: "30 min" },
-  { minutes: 60, label: "Hourly" },
-  { minutes: 360, label: "6 hours" },
-  { minutes: 1440, label: "Daily" },
-  { minutes: 10080, label: "Weekly" },
+  { minutes: 60, get label() { return tr("Hourly"); } },
+  { minutes: 360, get label() { return tr("{0} hours", 6); } },
+  { minutes: 1440, get label() { return tr("Daily"); } },
+  { minutes: 10080, get label() { return tr("Weekly"); } },
 ];
 
 export function everyLabel(minutes: number): string {
-  if (minutes % 10080 === 0) return minutes === 10080 ? "every week" : `every ${minutes / 10080} weeks`;
-  if (minutes % 1440 === 0) return minutes === 1440 ? "every day" : `every ${minutes / 1440} days`;
-  if (minutes % 60 === 0) return minutes === 60 ? "every hour" : `every ${minutes / 60} hours`;
-  return `every ${minutes} min`;
+  if (minutes % 10080 === 0) return minutes === 10080 ? tr("every week") : tr("every {0} weeks", minutes / 10080);
+  if (minutes % 1440 === 0) return minutes === 1440 ? tr("every day") : tr("every {0} days", minutes / 1440);
+  if (minutes % 60 === 0) return minutes === 60 ? tr("every hour") : tr("every {0} hours", minutes / 60);
+  return tr("every {0} min", minutes);
 }
 
 const hostOf = (url: string) => {
@@ -55,7 +57,7 @@ const hostOf = (url: string) => {
 };
 
 const ago = (iso: string) =>
-  new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  new Date(iso).toLocaleString(dateLocale(navigator.language), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 /** What their agents are watching, on the Connections page. */
 export function Watches() {
@@ -67,7 +69,7 @@ export function Watches() {
   const load = () =>
     api<WatchList>("/watches")
       .then(setData)
-      .catch(() => setError("Couldn't load what you're watching."));
+      .catch(() => setError(tr("Couldn't load what you're watching.")));
   useEffect(() => {
     void load();
   }, []);
@@ -78,11 +80,8 @@ export function Watches() {
 
   return (
     <div id="watching" className="rounded-[24px] calm-card p-5">
-      <p className="text-[15px] font-semibold">Watching{data ? ` · ${live.length} of ${data.max}` : ""}</p>
-      <p className="mt-1 text-[13px] text-ink-soft">
-        Prices, restocks, free slots, news, your website. Your agent tells you when it happens. You can also just
-        ask on a call: &ldquo;Tell me when these trainers drop under €80.&rdquo;
-      </p>
+      <p className="text-[15px] font-semibold">{tr("Watching{0}", data ? tr(" · {0} of {1}", live.length, data.max) : "")}</p>
+      <p className="mt-1 text-[13px] text-ink-soft">{tr("Prices, restocks, free slots, news, your website. Your agent tells you when it happens. You can also just ask on a call: “Tell me when these trainers drop under €80.”")}</p>
       {shown.length > 0 && (
         <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl bg-page ring-1 ring-line">
           {shown.map((w) => {
@@ -115,16 +114,13 @@ export function Watches() {
       {data &&
         (full ? (
           <p className="mt-4 text-[13px] text-ink-soft">
-            All your watches are in use. Stop one, or{" "}
-            <Link href="/app/billing" className="font-medium text-ink underline underline-offset-4">
-              upgrade for more
-            </Link>
-            .
+            {rich(tr("All your watches are in use. Stop one, or <a>upgrade for more</a>."), {
+              a: (t) => <Link href="/app/billing" className="font-medium text-ink underline underline-offset-4">{t}</Link>,
+            })}
           </p>
         ) : (
           <button type="button" onClick={() => setAdding(true)} className={cn(btn.soft, "mt-4 w-full")}>
-            <Plus weight="bold" /> Watch something
-          </button>
+            <Plus weight="bold" />{" "}{tr("Watch something")}</button>
         ))}
 
       <AddWatch
@@ -149,10 +145,10 @@ export function Watches() {
 
 type Kind = "price" | "page" | "search" | "site";
 const KIND: Record<Kind, { label: string; placeholder: string; hint: string; when: string }> = {
-  site: { label: "Your website", placeholder: "https://yourshop.com", hint: "Checked every few minutes. Your agent tells you the moment it goes down.", when: "" },
-  price: { label: "Product", placeholder: "Nike Pegasus 41 men's, size 44", hint: "Checked across shops once a day.", when: "it's under €80" },
-  page: { label: "Web address", placeholder: "https://…", hint: "A page that shows it without logging in.", when: "there's a free slot before 20 December" },
-  search: { label: "What to look out for", placeholder: "Tram strike in Berlin", hint: "Searched once a day: news, announcements, listings.", when: "a strike is announced" },
+  site: { get label() { return tr("Your website"); }, placeholder: "https://yourshop.com", get hint() { return tr("Checked every few minutes. Your agent tells you the moment it goes down."); }, when: "" },
+  price: { get label() { return tr("Product"); }, get placeholder() { return tr("Nike Pegasus 41 men's, size 44"); }, get hint() { return tr("Checked across shops once a day."); }, get when() { return tr("it's under €80"); } },
+  page: { get label() { return tr("Web address"); }, placeholder: "https://…", get hint() { return tr("A page that shows it without logging in."); }, get when() { return tr("there's a free slot before 20 December"); } },
+  search: { get label() { return tr("What to look out for"); }, get placeholder() { return tr("Tram strike in Berlin"); }, get hint() { return tr("Searched once a day: news, announcements, listings."); }, get when() { return tr("a strike is announced"); } },
 };
 
 function AddWatch({ open, onClose, onAdded }: { open: boolean; onClose: () => void; onAdded: () => void }) {
@@ -188,14 +184,14 @@ function AddWatch({ open, onClose, onAdded }: { open: boolean; onClose: () => vo
       setCondition("");
       onAdded();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't set that up. Try again.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't set that up. Try again."));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="Watch something">
+    <Sheet open={open} onClose={onClose} title={tr("Watch something")}>
       <form
         className="space-y-4"
         onSubmit={(e) => {
@@ -204,14 +200,14 @@ function AddWatch({ open, onClose, onAdded }: { open: boolean; onClose: () => vo
         }}
       >
         <Segmented<Kind>
-          label="What kind"
+          label={tr("What kind")}
           value={kind}
           onChange={setKind}
           options={[
-            { value: "price", label: "A price" },
-            { value: "page", label: "A page" },
-            { value: "search", label: "News" },
-            { value: "site", label: "A website" },
+            { value: "price", label: tr("A price") },
+            { value: "page", label: tr("A page") },
+            { value: "search", label: tr("News") },
+            { value: "site", label: tr("A website") },
           ]}
         />
         <Field label={KIND[kind].label} hint={KIND[kind].hint}>
@@ -228,7 +224,7 @@ function AddWatch({ open, onClose, onAdded }: { open: boolean; onClose: () => vo
           )}
         </Field>
         {kind !== "site" && (
-          <Field label="Tell me when" hint="In your own words. Leave it empty for any real change.">
+          <Field label={tr("Tell me when")} hint={tr("In your own words. Leave it empty for any real change.")}>
             {(id) => (
               <input id={id} value={condition} onChange={(e) => setCondition(e.target.value)} placeholder={KIND[kind].when} maxLength={300} className={inputClass} />
             )}
@@ -236,7 +232,7 @@ function AddWatch({ open, onClose, onAdded }: { open: boolean; onClose: () => vo
         )}
         {error && <p className="text-[13px] text-coral">{error}</p>}
         <button type="submit" disabled={!ready || busy} className={cn(btn.primary, "w-full")}>
-          {busy ? "Checking it now…" : "Start watching"}
+          {busy ? tr("Checking it now…") : tr("Start watching")}
         </button>
       </form>
     </Sheet>
@@ -256,7 +252,7 @@ function EditWatch({ watch, onClose, onChanged }: { watch: Watch | null; onClose
     try {
       onChanged(await api<Watch>(`/watches/${w.id}`, { method: "PATCH", body }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't save that.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't save that."));
     } finally {
       setBusy(false);
     }
@@ -269,7 +265,7 @@ function EditWatch({ watch, onClose, onChanged }: { watch: Watch | null; onClose
       onClose();
       onChanged(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't delete that.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't delete that."));
     } finally {
       setBusy(false);
     }
@@ -285,12 +281,11 @@ function EditWatch({ watch, onClose, onChanged }: { watch: Watch | null; onClose
               <span className="text-[13px] text-ink-soft">{everyLabel(w.every_minutes)}</span>
             </p>
             {w.method !== "site" && (
-              <p>
-                Tell me when: <span className="font-semibold">{w.condition}</span>
+              <p>{tr("Tell me when:")}{" "}<span className="font-semibold">{w.condition}</span>
               </p>
             )}
             {(w.status === "error" ? w.last_error : w.current) && (
-              <p className="text-ink-soft">{w.status === "error" ? w.last_error : `Now: ${w.current}`}</p>
+              <p className="text-ink-soft">{w.status === "error" ? w.last_error : tr("Now: {0}", w.current)}</p>
             )}
             {w.method === "page" || w.method === "site" ? (
               <a href={w.target} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-[13px] font-semibold underline-offset-4 hover:underline">
@@ -298,19 +293,19 @@ function EditWatch({ watch, onClose, onChanged }: { watch: Watch | null; onClose
               </a>
             ) : (
               <p className="text-[13px] text-ink-soft">
-                {w.method === "price" ? "Product" : "Search"}: {w.target}
+                {w.method === "price" ? tr("Product") : tr("Search")}: {w.target}
               </p>
             )}
             <p className="text-[12.5px] text-ink-soft">
-              {w.checks} check{w.checks === 1 ? "" : "s"}
-              {w.last_checked_at ? ` · last ${ago(w.last_checked_at)}` : ""}
+              {trn(w.checks, "{0} check", "{0} checks")}
+              {w.last_checked_at ? tr(" · last {0}", ago(w.last_checked_at)) : ""}
             </p>
           </div>
 
           {live && (
             <>
               <div>
-                <p className="text-[14px] font-semibold">How often</p>
+                <p className="text-[14px] font-semibold">{tr("How often")}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {(w.method === "site" ? SITE_EVERY : EVERY.filter((e) => w.method === "page" || e.minutes >= 1440)).map((e) => (
                     <Chip key={e.minutes} selected={w.every_minutes === e.minutes} onClick={() => void patch({ every_minutes: e.minutes })}>
@@ -319,27 +314,26 @@ function EditWatch({ watch, onClose, onChanged }: { watch: Watch | null; onClose
                   ))}
                 </div>
                 {(w.method === "price" || w.method === "search") && (
-                  <p className="mt-2 text-[12.5px] text-ink-soft">Prices and searches are checked once a day at most.</p>
+                  <p className="mt-2 text-[12.5px] text-ink-soft">{tr("Prices and searches are checked once a day at most.")}</p>
                 )}
-                {w.method === "site" && <p className="mt-2 text-[12.5px] text-ink-soft">Your plan sets the fastest check.</p>}
+                {w.method === "site" && <p className="mt-2 text-[12.5px] text-ink-soft">{tr("Your plan sets the fastest check.")}</p>}
               </div>
               {w.method === "site" && <RestartLink watch={w} onSaved={onChanged} />}
-              <Toggle label="Call me" hint="Your agent rings you instead of sending a note." on={w.alert === "call"} onChange={(v) => void patch({ alert: v ? "call" : "notify" })} />
+              <Toggle label={tr("Call me")} hint={tr("Your agent rings you instead of sending a note.")} on={w.alert === "call"} onChange={(v) => void patch({ alert: v ? "call" : "notify" })} />
               {w.method !== "site" && (
-                <Toggle label="Keep watching after it happens" hint="Tells you again each time it changes." on={!w.once} onChange={(v) => void patch({ once: !v })} />
+                <Toggle label={tr("Keep watching after it happens")} hint={tr("Tells you again each time it changes.")} on={!w.once} onChange={(v) => void patch({ once: !v })} />
               )}
-              <Toggle label="Even in quiet hours" hint="For things that can't wait until morning." on={w.urgent} onChange={(v) => void patch({ urgent: v })} />
+              <Toggle label={tr("Even in quiet hours")} hint={tr("For things that can't wait until morning.")} on={w.urgent} onChange={(v) => void patch({ urgent: v })} />
             </>
           )}
 
           {error && <p className="text-[13px] text-coral">{error}</p>}
           <div className="grid grid-cols-2 gap-3">
             <button type="button" disabled={busy} onClick={() => void remove()} className={btn.danger}>
-              <Trash /> Delete
-            </button>
+              <Trash />{" "}{tr("Delete")}</button>
             <button type="button" disabled={busy} onClick={() => void patch({ status: w.status === "active" ? "paused" : "active" })} className={btn.primary}>
               {w.status === "active" ? <Pause weight="fill" /> : <Play weight="fill" />}
-              {w.status === "active" ? "Pause" : live ? "Resume" : "Watch again"}
+              {w.status === "active" ? tr("Pause") : live ? tr("Resume") : tr("Watch again")}
             </button>
           </div>
         </div>
@@ -360,30 +354,26 @@ function RestartLink({ watch, onSaved }: { watch: Watch; onSaved: (w: Watch | nu
       onSaved(await api<Watch>(`/watches/${watch.id}`, { method: "PATCH", body: { restart_hook: value } }));
       setLink("");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't save that.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't save that."));
     } finally {
       setBusy(false);
     }
   };
   return (
     <div className="rounded-2xl bg-page p-4 ring-1 ring-line">
-      <p className="text-[15px] font-semibold">Restart it for me</p>
+      <p className="text-[15px] font-semibold">{tr("Restart it for me")}</p>
       {watch.restart_hook_host ? (
         <>
           <p className="mt-1 text-[13px] text-ink-soft">
-            If it goes down, your agent calls your restart link on <span className="font-semibold">{watch.restart_hook_host}</span> once,
-            checks it&apos;s back, then tells you.
+            {rich(tr("If it goes down, your agent calls your restart link on <b>{0}</b> once, checks it's back, then tells you.", watch.restart_hook_host), {
+              b: (t) => <span className="font-semibold">{t}</span>,
+            })}
           </p>
-          <button type="button" disabled={busy} onClick={() => void save("")} className={cn(btn.soft, "mt-3 h-9 px-4 text-[13px]")}>
-            Remove restart link
-          </button>
+          <button type="button" disabled={busy} onClick={() => void save("")} className={cn(btn.soft, "mt-3 h-9 px-4 text-[13px]")}>{tr("Remove restart link")}</button>
         </>
       ) : (
         <>
-          <p className="mt-1 text-[13px] text-ink-soft">
-            Paste the restart or deploy link from your host (a &ldquo;deploy hook&rdquo;). It&apos;s stored encrypted and
-            only ever called when the site is down, at most 3 times a day.
-          </p>
+          <p className="mt-1 text-[13px] text-ink-soft">{tr("Paste the restart or deploy link from your host (a “deploy hook”). It's stored encrypted and only ever called when the site is down, at most 3 times a day.")}</p>
           <div className="mt-3 flex gap-2">
             <input
               value={link}
@@ -394,9 +384,7 @@ function RestartLink({ watch, onSaved }: { watch: Watch; onSaved: (w: Watch | nu
               maxLength={2000}
               className={cn(inputClass, "min-w-0 flex-1")}
             />
-            <button type="button" disabled={busy || !link.trim()} onClick={() => void save(link.trim())} className={cn(btn.primary, "h-11 shrink-0 px-4")}>
-              Save
-            </button>
+            <button type="button" disabled={busy || !link.trim()} onClick={() => void save(link.trim())} className={cn(btn.primary, "h-11 shrink-0 px-4")}>{tr("Save")}</button>
           </div>
         </>
       )}
@@ -449,35 +437,33 @@ export function WatchOfferCard({ offer, agentId }: { offer: WatchOffer; agentId:
     try {
       setStarted(await api<Watch>("/watches", { method: "POST", body: { ...offer, agent_id: agentId } }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't set that up. Try again.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't set that up. Try again."));
     } finally {
       setBusy(false);
     }
   };
 
-  const when = offer.condition ? `when it's ${plainCondition(offer.condition)}` : "when it changes";
+  const when = offer.condition ? tr("when it's {0}", plainCondition(offer.condition)) : tr("when it changes");
   return (
     <div className="mt-6 rounded-[20px] bg-peri/20 p-4 sm:p-5">
       <p className="flex items-center gap-2 text-[15px] font-semibold">
-        <Eye weight="fill" /> {!started ? "Keep an eye on this?" : started.met ? "It's already there" : "Watching it for you"}
+        <Eye weight="fill" /> {!started ? tr("Keep an eye on this?") : started.met ? tr("It's already there") : tr("Watching it for you")}
       </p>
       <p className="mt-1.5 text-[14.5px] leading-relaxed">
         {!started
-          ? `${offer.what}: I'll tell you ${when}.`
+          ? tr("{0}: I'll tell you {1}.", offer.what, when)
           : started.met
-            ? `${sentence(started.current ?? offer.what)} ${started.status === "done" ? "Have a look now." : "I'll tell you again when it changes."}`
+            ? `${sentence(started.current ?? offer.what)} ${started.status === "done" ? tr("Have a look now.") : tr("I'll tell you again when it changes.")}`
             : started.current
-              ? `Now: ${sentence(started.current)} I'll tell you ${when}.`
-              : "I'll tell you when it happens."}
+              ? tr("Now: {0} I'll tell you {1}.", sentence(started.current), when)
+              : tr("I'll tell you when it happens.")}
       </p>
       {error && <p className="mt-2 text-[13px] text-coral">{error}</p>}
       {started ? (
-        <Link href="/app/routines" className="mt-2 inline-block text-[13.5px] font-semibold underline underline-offset-4">
-          See what you&apos;re watching
-        </Link>
+        <Link href="/app/routines" className="mt-2 inline-block text-[13.5px] font-semibold underline underline-offset-4">{tr("See what you're watching")}</Link>
       ) : (
         <button type="button" disabled={busy} onClick={() => void start()} className={cn(btn.primary, "mt-3 h-10 px-5 text-[14px]")}>
-          {busy ? "Checking it now…" : "Watch it"}
+          {busy ? tr("Checking it now…") : tr("Watch it")}
         </button>
       )}
     </div>

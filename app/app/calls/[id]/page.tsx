@@ -9,8 +9,9 @@ import { duration, when } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { currentUser, userBackend } from "@/lib/server/backend";
 import type { Call, UserAgent } from "@/lib/types";
+import { tr, trn } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Call" };
+export const metadata: Metadata = { get title() { return tr("Call"); } };
 
 export default async function CallDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -28,7 +29,7 @@ export default async function CallDetailPage({ params }: { params: Promise<{ id:
     <article className="mx-auto max-w-2xl">
       <Link
         href="/app/recents"
-        aria-label="Back to Recents"
+        aria-label={tr("Back to Recents")}
         className="grid size-11 place-items-center rounded-full bg-plate text-[18px] shadow-[0_2px_10px_rgb(18_18_18/0.06)]"
       >
         <ArrowLeft />
@@ -42,20 +43,20 @@ export default async function CallDetailPage({ params }: { params: Promise<{ id:
         <div>
           <h1 className="font-display text-[30px] leading-tight font-medium tracking-[-0.035em]">
             {c.contact_name
-              ? `${a?.name ?? "Your agent"} called ${c.contact_name}`
-              : `Call with ${a?.name ?? "your agent"}`}
+              ? tr("{0} called {1}", a?.name ?? tr("Your agent"), c.contact_name)
+              : tr("Call with {0}", a?.name ?? tr("your agent"))}
           </h1>
           <p className="text-[14px] text-ink-soft">
-            {c.channel === "phone" && "Phone · "}
-            {when(c.started_at, user.timezone, user.locale)} · {duration(c.seconds)} · {c.credits}{" "}
-            {c.credits === 1 ? "credit" : "credits"}
+            {c.channel === "phone" && tr("Phone · ")}
+            {when(c.started_at, user.timezone, user.locale)} · {duration(c.seconds)} ·{" "}
+            {trn(c.credits, "{0} credit", "{0} credits")}
           </p>
         </div>
       </header>
       {c.summary && (
         <p className="mt-6 rounded-[24px] calm-card p-5 text-[16px] leading-relaxed">{c.summary}</p>
       )}
-      <h2 className="mt-8 text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Transcript</h2>
+      <h2 className="mt-8 text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("Transcript")}</h2>
       {c.transcript?.length ? (
         <ol className="mt-3 space-y-3">
           {c.transcript.map((l, i) => (
@@ -75,12 +76,11 @@ export default async function CallDetailPage({ params }: { params: Promise<{ id:
           ))}
         </ol>
       ) : (
-        <p className="mt-3 text-[15px] text-ink-soft">No transcript for this call.</p>
+        <p className="mt-3 text-[15px] text-ink-soft">{tr("No transcript for this call.")}</p>
       )}
       {a && (
         <Link href={`/call/${a.id}`} className={cn(btn.call, "mt-10 w-full sm:w-auto")}>
-          <Phone weight="fill" /> Call {a.name} again
-        </Link>
+          <Phone weight="fill" />{" "}{tr("Call {0} again", a.name)}</Link>
       )}
     </article>
   );

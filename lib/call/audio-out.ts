@@ -1,4 +1,5 @@
 import type { AudioOutput } from "./types";
+import { tr } from "@/lib/i18n";
 
 // Shared phone-style output handling for the call engines.
 
@@ -20,7 +21,7 @@ export async function listOutputs(): Promise<AudioOutput[]> {
   // Browsers hide device names until a page has had microphone access.
   return outputs.map((d, i) => ({
     id: d.deviceId,
-    label: d.label || (d.deviceId === "default" ? "System default" : `Speaker ${i + 1}`),
+    label: d.label || (d.deviceId === "default" ? tr("System default") : tr("Speaker {0}", i + 1)),
   }));
 }
 

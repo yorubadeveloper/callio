@@ -9,34 +9,35 @@ import { greeting } from "@/lib/format";
 import type { User } from "@/lib/types";
 import { CallBar } from "./call-bar";
 import { Tour } from "./tour";
+import { tr } from "@/lib/i18n";
 
 /** The four places, the same as the phone app: Home, Recents, Agents, You. Everything else sits one level down. */
 const TABS = [
   {
     key: "home",
     href: "/app",
-    label: "Home",
+    get label() { return tr("Home"); },
     d: "M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z",
     match: (p: string) => p === "/app",
   },
   {
     key: "recents",
     href: "/app/recents",
-    label: "Recents",
+    get label() { return tr("Recents"); },
     d: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0-17M12 7.5V12l3 2",
     match: (p: string) => ["/app/recents", "/app/calls", "/app/tasks", "/app/upcoming", "/app/notifications"].some((x) => p.startsWith(x)),
   },
   {
     key: "agents",
     href: "/app/agents",
-    label: "Agents",
+    get label() { return tr("Agents"); },
     d: "M9 5.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7M2.5 19.5c.8-3.3 3.4-5 6.5-5s5.7 1.7 6.5 5M16 5.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.4 3 4.7",
     match: (p: string) => p.startsWith("/app/agents"),
   },
   {
     key: "you",
     href: "/app/you",
-    label: "You",
+    get label() { return tr("You"); },
     d: "M12 4.7a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 1 0 0-7.6M4.5 20c1.2-3.8 4.2-5.5 7.5-5.5s6.3 1.7 7.5 5.5",
     match: (p: string) =>
       ["/app/you", "/app/memory", "/app/connections", "/app/contacts", "/app/billing", "/app/routines"].some((x) =>
@@ -85,7 +86,7 @@ export function AppShell({
           )}
           <Link
             href="/app"
-            aria-label="Callio home"
+            aria-label={tr("Callio home")}
             className={cn(
               "items-center gap-2 font-display text-[22px] font-semibold tracking-[-0.03em] lg:flex lg:text-[24px]",
               home ? "hidden" : "flex",
@@ -97,7 +98,7 @@ export function AppShell({
 
           {/* desktop: the four places in a pill, with the ink blob */}
           <nav
-            aria-label="Main"
+            aria-label={tr("Main")}
             className="relative hidden h-[52px] grid-cols-4 items-center rounded-[26px] bg-plate px-[5px] shadow-[0_6px_22px_rgb(18_18_18/0.08)] lg:grid"
             style={{ gridTemplateColumns: "repeat(4, 110px)" }}
           >
@@ -127,16 +128,16 @@ export function AppShell({
           <span className="flex items-center gap-2.5">
             <Link
               href="/app/billing"
-              aria-label={`${user.credits.total} credits. Plan and credits`}
+              aria-label={tr("{0} credits. Plan and credits", user.credits.total)}
               className="flex h-[34px] items-center gap-1.5 rounded-full bg-plate px-3 text-[14px] font-semibold shadow-[0_2px_10px_rgb(18_18_18/0.06)] lg:h-10 lg:px-3.5 lg:text-[14.5px]"
             >
               <span aria-hidden className="size-2 rounded-full bg-amber" />
               {user.credits.total}
-              <span className="hidden lg:inline">credits</span>
+              <span className="hidden lg:inline">{tr("credits")}</span>
             </Link>
             <Link
               href="/app/you"
-              aria-label="You"
+              aria-label={tr("You")}
               className="hidden size-10 place-items-center overflow-hidden rounded-full bg-peri font-display text-[18px] text-[#121212] lg:grid"
             >
               {user.image ? (
@@ -164,7 +165,7 @@ export function AppShell({
 
       {/* phone: a floating bar with the same four places */}
       <nav
-        aria-label="Main"
+        aria-label={tr("Main")}
         className="fixed inset-x-4 bottom-[max(env(safe-area-inset-bottom),1rem)] z-40 mx-auto grid h-[66px] max-w-[420px] grid-cols-4 items-center rounded-[33px] border border-ink/[0.06] bg-plate px-1.5 shadow-[0_10px_30px_rgb(18_18_18/0.10)] lg:hidden"
       >
         <span
@@ -212,7 +213,7 @@ function NeedsDot({ className, style, ring }: { className?: string; style?: Reac
   return (
     <span
       role="status"
-      aria-label="Something needs you"
+      aria-label={tr("Something needs you")}
       style={style}
       className={cn(
         "absolute z-[2] size-2.5 rounded-full border-2 bg-coral",

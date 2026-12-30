@@ -6,6 +6,7 @@ import { EARPIECE_GAIN, listOutputs, routeTo } from "./audio-out";
 import { createRecorder, type CallRecorder } from "./recorder";
 import { createSnapshotStore } from "./store";
 import type { CallEngine, Caption } from "./types";
+import { tr } from "@/lib/i18n";
 
 interface Options {
   agentId: string;
@@ -135,7 +136,7 @@ export function createGeminiEngine({ agentId, purpose, briefingId, nudgeId }: Op
       body: JSON.stringify({ name, args }),
     })
       .then((r) => r.json())
-      .catch(() => ({ ok: false, result: { error: "Couldn't reach Callio. Check the connection." } }))) as {
+      .catch(() => ({ ok: false, result: { error: tr("Couldn't reach Callio. Check the connection.") } }))) as {
       ok: boolean;
       result: Record<string, unknown>;
     };
@@ -253,7 +254,7 @@ export function createGeminiEngine({ agentId, purpose, briefingId, nudgeId }: Op
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ agentId, purpose, briefingId, nudgeId }),
           }).then(async (r) => {
-            if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail ?? "Couldn't start the call.");
+            if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail ?? tr("Couldn't start the call."));
             return r.json() as Promise<SessionGrant>;
           }),
           playCtx.audioWorklet.addModule("/worklets/playback-worklet.js"),
@@ -306,7 +307,7 @@ export function createGeminiEngine({ agentId, purpose, briefingId, nudgeId }: Op
           config: { responseModalities: [Modality.AUDIO] },
           callbacks: {
             onmessage: onMessage,
-            onerror: () => store.set({ error: "The connection dropped." }),
+            onerror: () => store.set({ error: tr("The connection dropped.") }),
             onclose: () => {
               if (store.get().status === "live" || store.get().status === "connecting") finish();
             },
@@ -316,10 +317,10 @@ export function createGeminiEngine({ agentId, purpose, briefingId, nudgeId }: Op
       } catch (err) {
         const message =
           err instanceof DOMException && err.name === "NotAllowedError"
-            ? "Callio needs your microphone. Allow it in your browser settings and try again."
+            ? tr("Callio needs your microphone. Allow it in your browser settings and try again.")
             : err instanceof Error
               ? err.message
-              : "Couldn't start the call.";
+              : tr("Couldn't start the call.");
         store.set({ status: "error", error: message });
         finish();
       }

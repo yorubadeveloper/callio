@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { plan as planById, PLANS, type PlanId } from "@/lib/pricing";
 import { btn } from "./ui";
 import { UpgradeSheet } from "./upgrade";
+import { tr, trn } from "@/lib/i18n";
 
 /** "New agent", or an upgrade prompt once the plan's agent limit is reached. */
 export function NewAgentButton({
@@ -30,8 +31,8 @@ export function NewAgentButton({
         <Plus weight="bold" />
       </span>
       <span className="flex min-w-0 flex-col text-left">
-        <span className="text-[17px] font-semibold">New agent</span>
-        <span className="text-[14px] text-ink-soft">Family, meetings, a language…</span>
+        <span className="text-[17px] font-semibold">{tr("New agent")}</span>
+        <span className="text-[14px] text-ink-soft">{tr("Family, meetings, a language…")}</span>
       </span>
     </>
   );
@@ -45,8 +46,7 @@ export function NewAgentButton({
       </Link>
     ) : (
       <Link href="/app/agents/new" className={cn(btn.primary, "h-11 px-5")}>
-        <Plus weight="bold" /> New agent
-      </Link>
+        <Plus weight="bold" />{" "}{tr("New agent")}</Link>
     );
   }
   return (
@@ -60,16 +60,19 @@ export function NewAgentButton({
           row
         ) : (
           <>
-            <Plus weight="bold" /> New agent
-          </>
+            <Plus weight="bold" />{" "}{tr("New agent")}</>
         )}
       </button>
       <UpgradeSheet
         open={open}
         onClose={() => setOpen(false)}
         plan={next.id}
-        title="Room for more agents"
-        reason={`Your ${planById(plan).name} plan includes ${limit} ${limit === 1 ? "agent" : "agents"}. ${next.name} gives you ${next.agents === "unlimited" ? "as many as you like" : next.agents}, plus ${next.credits} credits a month.`}
+        title={tr("Room for more agents")}
+        reason={`${trn(Number(limit), "Your {1} plan includes {0} agent.", "Your {1} plan includes {0} agents.", planById(plan).name)} ${
+          next.agents === "unlimited"
+            ? tr("{0} gives you as many as you like, plus {1} credits a month.", next.name, next.credits)
+            : tr("{0} gives you {1}, plus {2} credits a month.", next.name, next.agents, next.credits)
+        }`}
       />
     </>
   );

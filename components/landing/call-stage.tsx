@@ -13,26 +13,27 @@ import {
 } from "motion/react";
 import { IncomingCallScreen, InCallScreen, LockScreen, MessageCallScreen, PhoneFrame } from "./phone";
 import { EASE_OUT, SplitWords } from "./motion";
+import { tr } from "@/lib/i18n";
 
 const BEATS: { title: string; body: string; Screen: React.ComponentType<{ active: boolean }> }[] = [
   {
-    title: "They call you",
-    body: "A morning call with your day, the news and how your sites are doing. A heads-up the moment one goes down. Miss it in the app, and it rings your real phone.",
+    get title() { return tr("They call you"); },
+    get body() { return tr("A morning call with your day, the news and how your sites are doing. A heads-up the moment one goes down. Miss it in the app, and it rings your real phone."); },
     Screen: IncomingCallScreen,
   },
   {
-    title: "You call them",
-    body: "Tap call in the app, or ring the Callio number from your own phone. It picks up straight away and already knows what you're working on.",
+    get title() { return tr("You call them"); },
+    get body() { return tr("Tap call in the app, or ring the Callio number from your own phone. It picks up straight away and already knows what you're working on."); },
     Screen: InCallScreen,
   },
   {
-    title: "They call your people",
-    body: "Tell Mum you're doing fine, or pass a message on. Your agent rings them, says it's an AI calling for you, and tells you what they said.",
+    get title() { return tr("They call your people"); },
+    get body() { return tr("Tell Mum you're doing fine, or pass a message on. Your agent rings them, says it's an AI calling for you, and tells you what they said."); },
     Screen: MessageCallScreen,
   },
   {
-    title: "Routines that run without you",
-    body: "Every weekday at 7:30. Ten minutes before each meeting. Sunday night. Set it once and your agents keep the schedule.",
+    get title() { return tr("Routines that run without you"); },
+    get body() { return tr("Every weekday at 7:30. Ten minutes before each meeting. Sunday night. Set it once and your agents keep the schedule."); },
     Screen: LockScreen,
   },
 ];
@@ -71,7 +72,7 @@ export function CallStage() {
     <section ref={ref} id="how" className="relative h-[400svh]">
       <div className="sticky top-0 mx-auto grid h-svh max-w-6xl grid-rows-[auto_1fr] items-center gap-6 px-4 pb-6 pt-20 sm:px-6 md:grid-cols-[1fr_auto] md:grid-rows-1 md:gap-16 md:pb-0 md:pt-16">
         <div className="relative min-h-[178px] md:min-h-[300px]">
-          <ol className="mb-6 flex gap-1.5" aria-label="Ways to use Callio">
+          <ol className="mb-6 flex gap-1.5" aria-label={tr("Ways to use Callio")}>
             {BEATS.map((b, i) => (
               <ProgressBar key={b.title} index={i} progress={scrollYProgress} label={b.title} />
             ))}

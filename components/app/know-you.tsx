@@ -11,15 +11,16 @@ import { api, ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { AgentCharacter, Memory } from "@/lib/types";
 import { btn, inputClass } from "./ui";
+import { dateLocale, tr } from "@/lib/i18n";
 
 type Entry =
   | { kind: "fact"; at: string; memory: Memory }
   | { kind: "moment"; at: string; key: string; title: string };
 
 const SOURCE: Record<Memory["source"], { label: string; dot: string }> = {
-  call: { label: "From our talks", dot: "bg-teal" },
-  manual: { label: "You told me", dot: "bg-amber" },
-  import: { label: "Imported", dot: "bg-peri" },
+  call: { get label() { return tr("From our talks"); }, dot: "bg-teal" },
+  manual: { get label() { return tr("You told me"); }, dot: "bg-amber" },
+  import: { get label() { return tr("Imported"); }, dot: "bg-peri" },
 };
 const CANDY = ["bg-coral/20", "bg-amber/25", "bg-teal/20", "bg-peri/20"];
 const EASE = [0.2, 0.8, 0.2, 1] as const;
@@ -64,7 +65,7 @@ export function KnowYou({
       setText("");
       cheer();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't save that.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't save that."));
     } finally {
       setBusy(false);
     }
@@ -123,13 +124,8 @@ export function KnowYou({
             faceClassName="shadow-[0_18px_40px_-22px_rgb(0_0_0/0.55)] ring-4 ring-plate"
           />
           <div className="min-w-0">
-            <h1 className="font-display text-[clamp(2rem,6vw,2.9rem)] leading-[1.02] font-medium tracking-[-0.04em]">
-              What {agent.name} knows about you
-            </h1>
-            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink-soft">
-              Everything {agent.name} remembers about you, and the moments you&apos;ve shared. Fix anything that&apos;s
-              wrong, delete what you&apos;d rather it forgot, or tell it something new.
-            </p>
+            <h1 className="font-display text-[clamp(2rem,6vw,2.9rem)] leading-[1.02] font-medium tracking-[-0.04em]">{tr("What {0} knows about you", agent.name)}</h1>
+            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink-soft">{tr("Everything {0} remembers about you, and the moments you've shared. Fix anything that's wrong, delete what you'd rather it forgot, or tell it something new.", agent.name)}</p>
           </div>
         </div>
       </header>
@@ -144,26 +140,24 @@ export function KnowYou({
             }}
             className="rounded-[24px] calm-card p-4 sm:p-5"
           >
-            <label htmlFor="tell" className="text-[15px] font-semibold">
-              Tell {agent.name} something
-            </label>
+            <label htmlFor="tell" className="text-[15px] font-semibold">{tr("Tell {0} something", agent.name)}</label>
             <div className="mt-3 flex gap-2">
               <input
                 id="tell"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 maxLength={500}
-                placeholder="My sister Ada lives in Lagos"
+                placeholder={tr("My sister Ada lives in Lagos")}
                 className={inputClass}
               />
-              <button type="submit" disabled={!text.trim() || busy} aria-label="Add" className={cn(btn.primary, "w-12 shrink-0 px-0")}>
+              <button type="submit" disabled={!text.trim() || busy} aria-label={tr("Add")} className={cn(btn.primary, "w-12 shrink-0 px-0")}>
                 {busy ? <Spinner /> : <Plus weight="bold" />}
               </button>
             </div>
-            <div role="radiogroup" aria-label="Who knows it" className="mt-3 flex flex-wrap gap-2 text-[13px]">
+            <div role="radiogroup" aria-label={tr("Who knows it")} className="mt-3 flex flex-wrap gap-2 text-[13px]">
               {[
-                { value: true, label: `Only ${agent.name}` },
-                { value: false, label: "All my agents" },
+                { value: true, label: tr("Only {0}", agent.name) },
+                { value: false, label: tr("All my agents") },
               ].map((o) => (
                 <button
                   key={o.label}
@@ -185,9 +179,7 @@ export function KnowYou({
 
           {/* timeline */}
           {groups.length === 0 ? (
-            <p className="mt-8 rounded-[24px] calm-card p-6 text-[15px] text-ink-soft">
-              Nothing yet. {agent.name} saves things as you talk, and you can add anything above.
-            </p>
+            <p className="mt-8 rounded-[24px] calm-card p-6 text-[15px] text-ink-soft">{tr("Nothing yet. {0} saves things as you talk, and you can add anything above.", agent.name)}</p>
           ) : (
             <div className="mt-8 space-y-9">
               {groups.map((g) => (
@@ -230,8 +222,8 @@ export function KnowYou({
         <aside className="space-y-6">
           {life && (
             <section className="rounded-[24px] calm-card p-5">
-              <p className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">And a little about me</p>
-              {life.lately && <p className="mt-3 text-[16px] leading-snug">&ldquo;{life.lately}&rdquo;</p>}
+              <p className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("And a little about me")}</p>
+              {life.lately && <p className="mt-3 text-[16px] leading-snug">{tr("“{0}”", life.lately)}</p>}
               {life.interests.length > 0 && (
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {life.interests.map((t, i) => (
@@ -245,7 +237,7 @@ export function KnowYou({
           )}
           {jokes.length > 0 && (
             <section className="rounded-[24px] calm-card p-5">
-              <p className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Our running jokes</p>
+              <p className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("Our running jokes")}</p>
               <ul className="mt-3 space-y-1">
                 {jokes.map((j) => (
                   <li key={j.id} className="group flex items-start gap-2">
@@ -254,7 +246,7 @@ export function KnowYou({
                     <button
                       type="button"
                       onClick={() => void dropJoke(j.id)}
-                      aria-label={`Forget the joke: ${j.text}`}
+                      aria-label={tr("Forget the joke: {0}", j.text)}
                       className="grid size-8 shrink-0 place-items-center rounded-full text-ink-soft transition-colors hover:bg-coral/15 hover:text-[#B0412C] sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
                     >
                       <Trash />
@@ -289,7 +281,7 @@ function Moment({ momentKey, title, at, timezone, locale }: { momentKey: string;
       </span>
       <p className="flex-1 text-[15px] font-semibold leading-snug">{title}</p>
       <time dateTime={at} className="shrink-0 font-mono text-[12px] text-ink-soft">
-        {new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: timezone }).format(new Date(at))}
+        {new Intl.DateTimeFormat(dateLocale(locale), { day: "numeric", month: "short", year: "numeric", timeZone: timezone }).format(new Date(at))}
       </time>
     </div>
   );
@@ -323,7 +315,7 @@ function Fact({
       await onSave(memory.id, next);
       setEditing(false);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't save that.");
+      setError(err instanceof ApiError ? err.message : tr("Couldn't save that."));
     } finally {
       setBusy(false);
     }
@@ -342,7 +334,7 @@ function Fact({
         >
           <input
             autoFocus
-            aria-label="Edit memory"
+            aria-label={tr("Edit memory")}
             value={draft}
             maxLength={500}
             onChange={(e) => setDraft(e.target.value)}
@@ -354,12 +346,12 @@ function Fact({
             }}
             className={cn(inputClass, "h-10")}
           />
-          <button type="submit" disabled={busy || !draft.trim()} aria-label="Save" className={cn(btn.primary, "h-10 w-10 shrink-0 px-0")}>
+          <button type="submit" disabled={busy || !draft.trim()} aria-label={tr("Save")} className={cn(btn.primary, "h-10 w-10 shrink-0 px-0")}>
             {busy ? <Spinner /> : <Check weight="bold" />}
           </button>
           <button
             type="button"
-            aria-label="Cancel"
+            aria-label={tr("Cancel")}
             onClick={() => {
               setDraft(memory.text);
               setEditing(false);
@@ -376,7 +368,7 @@ function Fact({
             <button
               type="button"
               onClick={() => setEditing(true)}
-              aria-label={`Edit: ${memory.text}`}
+              aria-label={tr("Edit: {0}", memory.text)}
               className="grid size-8 place-items-center rounded-full text-ink-soft transition-colors hover:bg-ink/[0.06] hover:text-ink"
             >
               <PencilSimple />
@@ -384,7 +376,7 @@ function Fact({
             <button
               type="button"
               onClick={() => onRemove(memory.id)}
-              aria-label={`Forget: ${memory.text}`}
+              aria-label={tr("Forget: {0}", memory.text)}
               className="grid size-8 place-items-center rounded-full text-ink-soft transition-colors hover:bg-coral/15 hover:text-[#B0412C]"
             >
               <Trash />
@@ -394,7 +386,7 @@ function Fact({
       )}
       {error && <p className="mt-1 text-[13px] text-[#B0412C] dark:text-coral">{error}</p>}
       <p className="mt-1 text-[12px] text-ink-soft">
-        {source.label} · {onlyThem ? `Only ${agentName}` : "All your agents"}
+        {source.label} · {onlyThem ? tr("Only {0}", agentName) : tr("All your agents")}
       </p>
     </div>
   );
@@ -403,8 +395,8 @@ function Fact({
 /** "This week", "This month", then "October 2026", in their timezone. */
 function bucket(iso: string, timezone: string, locale: string, now = new Date()) {
   const age = now.getTime() - new Date(iso).getTime();
-  if (age < 7 * 86_400_000) return "This week";
-  const month = (d: Date) => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: timezone }).format(d);
+  if (age < 7 * 86_400_000) return tr("This week");
+  const month = (d: Date) => new Intl.DateTimeFormat(dateLocale(locale), { month: "long", year: "numeric", timeZone: timezone }).format(d);
   const label = month(new Date(iso));
-  return label === month(now) ? "Earlier this month" : label;
+  return label === month(now) ? tr("Earlier this month") : label;
 }

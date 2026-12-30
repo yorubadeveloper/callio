@@ -11,17 +11,18 @@ import type { Billing } from "@/lib/types";
 import { btn, Field, inputClass, PageTitle, Segmented, Sheet } from "./ui";
 import { useCheckout } from "./upgrade";
 import { Spinner } from "@/components/brand/logo-loader";
+import { dateLocale, tr } from "@/lib/i18n";
 
 const REASONS: Record<string, string> = {
-  signup: "Welcome credits",
-  plan_grant: "Monthly credits",
-  topup: "Top-up",
-  usage_online_min: "Calls",
-  usage_phone_min: "Phone calls",
-  usage_cu_task: "Computer tasks",
-  refund_clawback: "Refund",
-  expiry: "Plan credits reset",
-  adjustment: "Adjustment",
+  get signup() { return tr("Welcome credits"); },
+  get plan_grant() { return tr("Monthly credits"); },
+  get topup() { return tr("Top-up"); },
+  get usage_online_min() { return tr("Calls"); },
+  get usage_phone_min() { return tr("Phone calls"); },
+  get usage_cu_task() { return tr("Computer tasks"); },
+  get refund_clawback() { return tr("Refund"); },
+  get expiry() { return tr("Plan credits reset"); },
+  get adjustment() { return tr("Adjustment"); },
 };
 
 export function BillingView({
@@ -45,7 +46,7 @@ export function BillingView({
   const { plans, topUps, plan: planById } = usePricing();
   const current = planById(billing.plan);
   const date = (iso: string) =>
-    new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: timezone }).format(
+    new Intl.DateTimeFormat(dateLocale(locale), { day: "numeric", month: "long", year: "numeric", timeZone: timezone }).format(
       new Date(iso),
     );
 
@@ -58,12 +59,10 @@ export function BillingView({
 
   return (
     <>
-      <PageTitle title="Plan and credits" back={{ href: "/app/you", label: "You" }} />
+      <PageTitle title={tr("Plan and credits")} back={{ href: "/app/you", label: tr("You") }} />
 
       {status === "success" && (
-        <p role="status" className="mb-6 rounded-2xl bg-teal/15 px-4 py-3 text-[15px]">
-          Payment received. Your credits appear here within a minute.
-        </p>
+        <p role="status" className="mb-6 rounded-2xl bg-teal/15 px-4 py-3 text-[15px]">{tr("Payment received. Your credits appear here within a minute.")}</p>
       )}
       {error && (
         <p role="alert" className="mb-6 rounded-2xl bg-coral/15 px-4 py-3 text-[15px]">
@@ -74,49 +73,45 @@ export function BillingView({
       {/* One summary: the plan on the left, what's left to spend on the right. */}
       <section className="flex flex-col gap-6 rounded-[28px] bg-[#121212] p-6 text-[#F3F2EE] sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="text-[13px] text-white/60">Your plan</p>
+          <p className="text-[13px] text-white/60">{tr("Your plan")}</p>
           <p className="mt-1 font-display text-[36px] leading-none font-medium tracking-[-0.04em]">{current.name}</p>
           <p className="mt-2 text-[14px] text-white/60">
             {billing.cancel_at
-              ? `Ends on ${date(billing.cancel_at)}. You'll move to Free after that.`
+              ? tr("Ends on {0}. You'll move to Free after that.", date(billing.cancel_at))
               : billing.renews_at
-                ? `Renews on ${date(billing.renews_at)}${billing.interval === "year" ? " (yearly)" : ""}`
+                ? (billing.interval === "year" ? tr("Renews on {0} (yearly)", date(billing.renews_at)) : tr("Renews on {0}", date(billing.renews_at)))
                 : billing.plan === "free"
-                  ? "Free forever. Upgrade for monthly credits."
-                  : `${current.name} is active on your account.`}
+                  ? tr("Free forever. Upgrade for monthly credits.")
+                  : tr("{0} is active on your account.", current.name)}
           </p>
           {billing.gift ? (
             <p className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] text-white/60">
-              <Gift weight="fill" className="text-amber" /> Gift from Callio
-            </p>
+              <Gift weight="fill" className="text-amber" />{" "}{tr("Gift from Callio")}</p>
           ) : (
             billing.plan !== "free" && <ManageButton />
           )}
         </div>
         <div className="shrink-0 border-t border-white/10 pt-5 sm:border-l sm:border-t-0 sm:pl-8 sm:pt-0 sm:text-right">
           <p className="flex items-center gap-2 text-[13px] text-white/60 sm:justify-end">
-            <Coins weight="fill" className="text-amber" /> Credits
-          </p>
+            <Coins weight="fill" className="text-amber" />{" "}{tr("Credits")}</p>
           <p className="mt-1 font-display text-[36px] leading-none font-medium tracking-[-0.04em] tabular-nums">
             {billing.credits.total}
           </p>
-          <p className="mt-2 text-[14px] text-white/60">
-            {billing.credits.plan} from your plan · {billing.credits.topup} top-up
-          </p>
+          <p className="mt-2 text-[14px] text-white/60">{tr("{0} from your plan · {1} top-up", billing.credits.plan, billing.credits.topup)}</p>
         </div>
       </section>
 
       <section className="mt-10">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-display text-[22px] font-medium tracking-[-0.03em]">Plans</h2>
+          <h2 className="font-display text-[22px] font-medium tracking-[-0.03em]">{tr("Plans")}</h2>
           <div className="w-full sm:w-64">
             <Segmented
-              label="Billing period"
+              label={tr("Billing period")}
               value={interval}
               onChange={setInterval}
               options={[
-                { value: "month", label: "Monthly" },
-                { value: "year", label: "Yearly" },
+                { value: "month", label: tr("Monthly") },
+                { value: "year", label: tr("Yearly") },
               ]}
             />
           </div>
@@ -136,15 +131,15 @@ export function BillingView({
                 <p className="text-[16px] font-semibold">{p.name}</p>
                 <p className="mt-1 font-display text-[30px] leading-none font-medium tracking-[-0.04em]">
                   ${price}
-                  <span className="font-body text-[14px] font-normal tracking-normal text-ink-soft"> / month</span>
+                  <span className="font-body text-[14px] font-normal tracking-normal text-ink-soft">{" "}{tr("/ month")}</span>
                 </p>
                 {interval === "year" && (
-                  <p className="mt-1.5 text-[13px] text-ink-soft">${Math.round(p.yearlyPerMonth * 12)} billed yearly</p>
+                  <p className="mt-1.5 text-[13px] text-ink-soft">{tr("${0} billed yearly", Math.round(p.yearlyPerMonth * 12))}</p>
                 )}
                 <ul className="mt-4 flex-1 space-y-1.5 text-[14px]">
                   {p.features.slice(0, 4).map((f) => (
                     <li key={f} className="flex gap-2">
-                      <Check weight="bold" className="mt-0.5 shrink-0 text-teal" /> {f}
+                      <Check weight="bold" className="mt-0.5 shrink-0 text-teal" /> {tr(f)}
                     </li>
                   ))}
                 </ul>
@@ -158,7 +153,7 @@ export function BillingView({
                   className={cn(isCurrent ? btn.soft : btn.primary, "mt-5 h-11")}
                 >
                   {busy === p.id && <Spinner />}
-                  {isCurrent ? "Current plan" : `Choose ${p.name}`}
+                  {isCurrent ? tr("Current plan") : tr("Choose {0}", p.name)}
                 </button>
               </li>
             );
@@ -167,10 +162,8 @@ export function BillingView({
       </section>
 
       <section className="mt-10">
-        <h2 className="mb-1 font-display text-[22px] font-medium tracking-[-0.03em]">Top up</h2>
-        <p className="mb-4 text-[14px] text-ink-soft">
-          One-off packs. They never expire and are used after your plan credits.
-        </p>
+        <h2 className="mb-1 font-display text-[22px] font-medium tracking-[-0.03em]">{tr("Top up")}</h2>
+        <p className="mb-4 text-[14px] text-ink-soft">{tr("One-off packs. They never expire and are used after your plan credits.")}</p>
         <ul className="grid grid-cols-3 gap-3">
           {topUps.map((t) => (
             <li key={t.id}>
@@ -183,7 +176,7 @@ export function BillingView({
                 <span className="font-display text-[26px] leading-none font-medium tracking-[-0.04em]">
                   {t.credits}
                 </span>
-                <span className="text-[13px] text-ink-soft">credits</span>
+                <span className="text-[13px] text-ink-soft">{tr("credits")}</span>
                 <span className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-semibold">
                   {busy === t.id && <Spinner />} ${t.price}
                 </span>
@@ -195,7 +188,7 @@ export function BillingView({
 
       {billing.ledger.length > 0 && (
         <section className="mt-10">
-          <h2 className="mb-3 font-display text-[22px] font-medium tracking-[-0.03em]">Activity</h2>
+          <h2 className="mb-3 font-display text-[22px] font-medium tracking-[-0.03em]">{tr("Activity")}</h2>
           <ul className="divide-y divide-line overflow-hidden rounded-[24px] calm-card">
             {billing.ledger.slice(0, 20).map((l, i) => (
               <li key={i} className="flex items-center justify-between px-5 py-3 text-[15px]">
@@ -243,14 +236,13 @@ function ManageButton() {
           try {
             await openPortal();
           } catch (err) {
-            setError(err instanceof ApiError ? err.message : "Couldn't open billing.");
+            setError(err instanceof ApiError ? err.message : tr("Couldn't open billing."));
             setBusy(false);
           }
         }}
         className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-white/12 px-5 text-[15px] font-semibold hover:bg-white/20"
       >
-        {busy && <Spinner />} Payment details & invoices
-      </button>
+        {busy && <Spinner />}{" "}{tr("Payment details & invoices")}</button>
       {error && <p className="mt-2 text-[13px] text-coral">{error}</p>}
     </>
   );
@@ -269,7 +261,7 @@ function ContractActions({ billing, onChange }: { billing: Billing; onChange: (b
     try {
       await fn();
     } catch (err) {
-      setResult(err instanceof ApiError ? err.message : "Something went wrong. Try again or email us.");
+      setResult(err instanceof ApiError ? err.message : tr("Something went wrong. Try again or email us."));
     } finally {
       setBusy(false);
     }
@@ -277,7 +269,7 @@ function ContractActions({ billing, onChange }: { billing: Billing; onChange: (b
 
   return (
     <section className="mt-12 border-t border-line pt-8">
-      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">Your contract</h2>
+      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-ink-soft">{tr("Your contract")}</h2>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
         {billing.cancel_at ? (
           <button
@@ -285,25 +277,16 @@ function ContractActions({ billing, onChange }: { billing: Billing; onChange: (b
             disabled={busy}
             onClick={() => run(async () => onChange(await api<Billing>("/billing/resume", { method: "POST" })))}
             className={btn.soft}
-          >
-            Keep my plan
-          </button>
+          >{tr("Keep my plan")}</button>
         ) : (
-          <button type="button" onClick={() => setSheet("cancel")} className={btn.soft}>
-            Cancel contract here
-          </button>
+          <button type="button" onClick={() => setSheet("cancel")} className={btn.soft}>{tr("Cancel contract here")}</button>
         )}
-        <button type="button" onClick={() => setSheet("withdraw")} className={btn.soft}>
-          Withdraw from contract here
-        </button>
+        <button type="button" onClick={() => setSheet("withdraw")} className={btn.soft}>{tr("Withdraw from contract here")}</button>
       </div>
       {result && !sheet && <p className="mt-3 text-[14px] text-ink-soft">{result}</p>}
 
-      <Sheet open={sheet === "cancel"} onClose={() => setSheet(null)} title="Cancel your plan">
-        <p className="text-[15px] text-ink-soft">
-          Your plan stays active until the end of this billing period, then you move to Free. Your agents, memory and
-          top-up credits stay.
-        </p>
+      <Sheet open={sheet === "cancel"} onClose={() => setSheet(null)} title={tr("Cancel your plan")}>
+        <p className="text-[15px] text-ink-soft">{tr("Your plan stays active until the end of this billing period, then you move to Free. Your agents, memory and top-up credits stay.")}</p>
         {result && <p className="mt-4 text-[14px]">{result}</p>}
         <button
           type="button"
@@ -316,17 +299,13 @@ function ContractActions({ billing, onChange }: { billing: Billing; onChange: (b
           }
           className={cn(btn.primary, "mt-6 w-full")}
         >
-          {busy && <Spinner />} Confirm cancellation
-        </button>
+          {busy && <Spinner />}{" "}{tr("Confirm cancellation")}</button>
       </Sheet>
 
-      <Sheet open={sheet === "withdraw"} onClose={() => setSheet(null)} title="Withdraw from your contract">
-        <p className="text-[15px] text-ink-soft">
-          Within 14 days of buying, you can withdraw and get your money back for anything you haven&apos;t used. After
-          that we cancel at the end of the period instead.
-        </p>
+      <Sheet open={sheet === "withdraw"} onClose={() => setSheet(null)} title={tr("Withdraw from your contract")}>
+        <p className="text-[15px] text-ink-soft">{tr("Within 14 days of buying, you can withdraw and get your money back for anything you haven't used. After that we cancel at the end of the period instead.")}</p>
         <div className="mt-5">
-          <Field label="Reason (optional)">
+          <Field label={tr("Reason (optional)")}>
             {(id) => (
               <textarea
                 id={id}
@@ -354,8 +333,7 @@ function ContractActions({ billing, onChange }: { billing: Billing; onChange: (b
           }
           className={cn(btn.primary, "mt-6 w-full")}
         >
-          {busy && <Spinner />} Confirm withdrawal
-        </button>
+          {busy && <Spinner />}{" "}{tr("Confirm withdrawal")}</button>
       </Sheet>
     </section>
   );

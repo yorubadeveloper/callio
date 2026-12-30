@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 // thumbs first (44px+ targets) and widens gracefully on desktop.
 
 import { btn } from "./btn";
+import { tr } from "@/lib/i18n";
 
 export { btn };
 
@@ -42,7 +43,7 @@ export function PageTitle({
       {back && (
         <a
           href={back.href}
-          aria-label={`Back to ${back.label}`}
+          aria-label={tr("Back to {0}", back.label)}
           className="mb-4 grid size-11 place-items-center rounded-full bg-plate text-ink shadow-[0_2px_10px_rgb(18_18_18/0.06)] transition-colors hover:bg-ink/[0.04]"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -211,7 +212,7 @@ export function Sheet({
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line sm:hidden" />
             <div className="mb-4 flex items-center justify-between gap-4">
               <h2 className="font-display text-[24px] leading-tight font-medium tracking-[-0.03em]">{title}</h2>
-              <button type="button" onClick={onClose} aria-label="Close" className={btn.icon}>
+              <button type="button" onClick={onClose} aria-label={tr("Close")} className={btn.icon}>
                 <X />
               </button>
             </div>

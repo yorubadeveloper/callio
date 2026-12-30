@@ -7,6 +7,7 @@ import { PhoneDisconnect } from "@phosphor-icons/react";
 import { haptic } from "@/lib/haptics";
 import { activeCall } from "@/lib/call/active";
 import type { CallSnapshot } from "@/lib/call/types";
+import { tr } from "@/lib/i18n";
 
 const idle = () => null;
 const noop = () => () => {};
@@ -38,10 +39,10 @@ export function CallBar() {
               <span className="relative size-2.5 rounded-full bg-[#0E0E10]" />
             </span>
             <span className="truncate text-[15px] font-semibold">
-              {snap.status === "connecting" ? `Calling ${call.name}…` : `On a call with ${call.name}`}
+              {snap.status === "connecting" ? tr("Calling {0}…", call.name) : tr("On a call with {0}", call.name)}
             </span>
             {snap.startedAt && <Elapsed since={snap.startedAt} />}
-            <span className="ml-auto shrink-0 text-[13px] font-medium underline underline-offset-4">Back</span>
+            <span className="ml-auto shrink-0 text-[13px] font-medium underline underline-offset-4">{tr("Back")}</span>
           </Link>
           <button
             type="button"
@@ -49,7 +50,7 @@ export function CallBar() {
               haptic("tap");
               call.engine.end();
             }}
-            aria-label={`Hang up on ${call.name}`}
+            aria-label={tr("Hang up on {0}", call.name)}
             className="grid size-10 shrink-0 place-items-center rounded-full bg-coral text-[18px] text-white transition-transform active:scale-95"
           >
             <PhoneDisconnect weight="fill" />

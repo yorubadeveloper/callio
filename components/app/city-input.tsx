@@ -7,6 +7,7 @@ import { MapPin } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { anchorStyle, localTime, usePopover } from "./select-menu";
 import { inputClass } from "./ui";
+import { tr } from "@/lib/i18n";
 
 export interface Place {
   id: number;
@@ -22,7 +23,7 @@ export function CityInput({
   value,
   onChange,
   onPick,
-  placeholder = "City",
+  placeholder = tr("City"),
 }: {
   id?: string;
   value: string;
@@ -119,7 +120,7 @@ export function CityInput({
                 ref={panel}
                 id={listId}
                 role="listbox"
-                aria-label="Places"
+                aria-label={tr("Places")}
                 initial={{ opacity: 0, y: -4, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.12 } }}
