@@ -83,19 +83,31 @@ const edges = (s) => `${s.match(/^ */)[0].length},${s.match(/ *$/)[0].length}`;
 const wrong = (en, t) =>
   typeof t !== "string" || !t.trim() ? "empty" : slots(en) !== slots(t) ? "placeholders differ" : edges(en) !== edges(t) ? "spaces at the ends differ" : /—/.test(t) && !/—/.test(en) ? "em dash" : null;
 
+// Thinking is billed as output, and these models think a lot unless told not to: it once made one evening of
+// translating cost about 15 euros. So: a cheap model, little thinking, and a hard stop. USD per 1M tokens (in, out).
+const MODEL = process.env.I18N_MODEL ?? "gemini-3.5-flash-lite";
+const [PRICE_IN, PRICE_OUT] = MODEL === "gemini-3.5-flash-lite" ? [0.3, 2.5] : [1.5, 7.5];
+const MAX_USD = Number(process.env.I18N_MAX_USD ?? 0.5);
+let spent = 0;
+process.on("exit", () => spent && console.log(`Gemini: about $${spent.toFixed(3)}`));
+
 async function translate(code, texts) {
   const system = `You translate the interface of Callio, an app and website where people talk by voice and chat with their own AI agents (named companions who call them, remember things, run errands). Translate from English into ${NAMES[code]}. ${STYLE[code] ?? ""}
 Sound like a well-made app written by a native speaker: warm, plain, short. Buttons, tabs and labels must stay about as short as the English. Never translate word for word when it sounds odd.
 Keep {0}, {1}… exactly, moving them where the grammar needs. Keep tags like <b>…</b> around the same words. Keep any space at the very start or end. Keep names (Callio, Composio, Gmail, Notion, Google Calendar, Analytix, Plus, Pro, MCP, API) and settings paths' real names in that language. "Free" and "Personal" as plan names stay as they are. "Agent" is the person's AI agent. "Credits" are the app's currency. "Top up" is buying more credits. "Nudge/note" is a message from an agent. No em dashes. Use gender-neutral wording for the reader where the language allows.
 Input is a JSON object of id → English; an entry with a note is {text, note}: translate the text only, the note says where it stands. Answer with a JSON object with the same ids → translation, nothing else.`;
+  if (spent >= MAX_USD) throw new Error(`stopped at $${MAX_USD}; raise I18N_MAX_USD to go on`);
   const input = Object.fromEntries(texts.map((t, i) => [`t${i}`, CONTEXT[t] ? { text: t, note: CONTEXT[t] } : t]));
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.I18N_MODEL ?? "gemini-helium"}:generateContent`, {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }], generationConfig: { responseMimeType: "application/json" } }),
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }], generationConfig: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "low" } } }),
   });
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  const parts = (await res.json()).candidates?.[0]?.content?.parts ?? [];
+  const body = await res.json();
+  const u = body.usageMetadata ?? {};
+  spent += ((u.promptTokenCount ?? 0) * PRICE_IN + ((u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0)) * PRICE_OUT) / 1e6;
+  const parts = body.candidates?.[0]?.content?.parts ?? [];
   const out = JSON.parse(parts.filter((p) => !p.thought).map((p) => p.text ?? "").join(""));
   return texts.map((t, i) => [t, out[`t${i}`]]);
 }
@@ -113,8 +125,8 @@ await Promise.all(
       for (let round = 0; round < 3 && todo().length; round++) {
         const left = todo();
         const batches = Array.from({ length: Math.ceil(left.length / 45) }, (_, i) => left.slice(i * 45, i * 45 + 45));
-        for (let i = 0; i < batches.length; i += 14)
-          for (const r of await Promise.allSettled(batches.slice(i, i + 14).map((b) => translate(code, b))))
+        for (let i = 0; i < batches.length; i += 4)
+          for (const r of await Promise.allSettled(batches.slice(i, i + 4).map((b) => translate(code, b))))
             if (r.status === "fulfilled") for (const [k, v] of r.value) { if (!wrong(k, v)) have[k] = v; }
             else console.error(code, r.reason.message);
         save();
