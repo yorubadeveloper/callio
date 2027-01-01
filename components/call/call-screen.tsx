@@ -43,6 +43,7 @@ export function CallScreen({
   demo = false,
   incoming = false,
   note,
+  noteRating,
   replyHref,
   onStart,
 }: {
@@ -53,6 +54,8 @@ export function CallScreen({
   credits: number;
   /** The agent's own note they tapped to get here, shown above the call button. */
   note?: string;
+  /** Useful or not, under the note. */
+  noteRating?: React.ReactNode;
   /** Starts the call; defaults to the engine's own start (the demo). */
   onStart?: () => void;
   /** A scripted call for visitors who haven't signed up. */
@@ -163,6 +166,7 @@ export function CallScreen({
           ) : (
             <StartCall
               note={status === "idle" ? note : undefined}
+              noteRating={status === "idle" ? noteRating : undefined}
               replyHref={status === "idle" && note ? replyHref : undefined}
               agentName={agent.name}
               credits={credits}
@@ -416,6 +420,7 @@ function IncomingCall({ agentName, onAnswer }: { agentName: string; onAnswer: ()
 
 function StartCall({
   note,
+  noteRating,
   replyHref,
   agentName,
   credits,
@@ -424,6 +429,8 @@ function StartCall({
   onStart,
 }: {
   note?: string;
+  /** Useful or not, under the note. */
+  noteRating?: React.ReactNode;
   replyHref?: string;
   agentName: string;
   credits: number;
@@ -444,6 +451,7 @@ function StartCall({
           {note}
         </motion.p>
       )}
+      {note && noteRating}
       {error && <p className="text-center text-sm text-coral">{error}</p>}
       <button
         type="button"

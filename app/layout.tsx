@@ -8,6 +8,7 @@ import { PricingProvider } from "@/components/providers/pricing-provider";
 import { livePrices } from "@/lib/server/prices";
 import { Toaster } from "@/components/ui/sonner";
 import { Analytics } from "@/components/analytics/analytics";
+import { Crashes } from "@/components/analytics/crashes";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import { appLanguage, tr } from "@/lib/i18n";
 import { textsVersion } from "@/lib/server/texts";
@@ -141,6 +142,7 @@ export default async function RootLayout({
             <PricingProvider live={prices}>{children}</PricingProvider>
             <Toaster />
             <Analytics />
+            <Crashes />
             <RegisterServiceWorker />
           </ThemeProvider>
         </SessionProvider>

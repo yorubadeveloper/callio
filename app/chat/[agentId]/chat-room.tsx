@@ -21,6 +21,7 @@ import { clockTime, dayLabel } from "@/lib/format";
 import { CREDIT_COSTS } from "@/lib/pricing";
 import type { ChatMessage, ChatThread } from "@/lib/types";
 import { ChatList, untitled } from "./chat-list";
+import { canRate, NoteRating } from "@/components/app/note-rating";
 import { ReactionBadge, ReactionPicker } from "./reactions";
 import { useVoice, VoiceBar, VoiceMark, type Recording } from "./voice";
 import { tr } from "@/lib/i18n";
@@ -280,14 +281,15 @@ export function ChatRoom({
 
   async function react(m: ChatMessage, emoji: string | null) {
     if (!threadId) return;
-    const put = (reaction: string | null | undefined) =>
-      setMessages((list) => list.map((x) => (x.id === m.id ? { ...x, reaction } : x)));
+    const put = (reaction: string | null | undefined, note = m.note) =>
+      setMessages((list) => list.map((x) => (x.id === m.id ? { ...x, reaction, note } : x)));
     put(emoji);
     try {
       const res = await api<{ message: ChatMessage; answer: boolean }>(
         `/agents/${agent.id}/chats/${threadId}/messages/${m.id}/reaction`,
         { method: "PUT", body: { emoji } },
       );
+      if (res.message.note) put(emoji, res.message.note); // the emoji said whether it was useful
       // A 👍 on "Want me to…?" is a yes: the agent gets on with it.
       if (res.answer && emoji && shown.current === threadId) void send(emoji, { reactionTo: m.id });
     } catch (err) {
@@ -686,6 +688,7 @@ function Bubble({
           />
         </div>
       )}
+      {m.note && canRate(m.created_at) && <NoteRating id={m.note.id} useful={m.note.useful} className="mt-2" />}
     </motion.div>
   );
 }

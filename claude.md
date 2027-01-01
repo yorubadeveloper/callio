@@ -19,7 +19,7 @@ The site was revamped in Oct 2026 (branch `landing-revamp`) around the Callio lo
 
 The dashboard still uses the shadcn tokens below and has not been restyled yet.
 
-- **Languages:** every text people read goes through `tr("…")` or `trn()` from `lib/i18n.ts` (English is the key). In lists at the top of a file use getters, never read a text while the file loads. Then run `node --env-file=.env.local scripts/i18n.mjs --fill`. Legal pages stay English.
+- **Languages:** every text people read goes through `tr("…")` or `trn()` from `lib/i18n.ts` (English is the key). In lists at the top of a file use getters, never read a text while the file loads. Then write the translations into `i18n/*.json` by hand and check with `node scripts/i18n.mjs` (never `--fill`: it spends Gemini credit). Legal pages stay English.
 
 ---
 

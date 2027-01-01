@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { canRate, NoteRating } from "@/components/app/note-rating";
 import { CallScreen } from "@/components/call/call-screen";
 import type { PersonalAgent } from "@/lib/agents/personalize";
 import { engineFor, startCall } from "@/lib/call/active";
@@ -40,6 +41,7 @@ export function CallRoom({
       demo={demo}
       incoming={Boolean(purpose)}
       note={nudge?.text}
+      noteRating={nudge && canRate(nudge.created_at) ? <NoteRating id={nudge.id} useful={nudge.useful ?? null} dark className="w-full" /> : undefined}
       replyHref={nudge ? `/chat/${agent.id}?t=new` : undefined}
       onStart={demo ? undefined : () => startCall({ agentId: agent.id, name: agent.name, engine })}
     />

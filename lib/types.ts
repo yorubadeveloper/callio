@@ -309,6 +309,8 @@ export interface ChatMessage {
   voice?: number | null;
   /** Pictures they sent with it: /chat-images/<id>. */
   images?: { id: string; width: number; height: number }[];
+  /** Set when the agent wrote it on its own, and what they said about it, if they did. */
+  note?: { id: string; useful: boolean | null } | null;
 }
 
 /** One chat (a topic) with an agent. The agent and its memory are shared by all of them. */
@@ -437,6 +439,8 @@ export interface Nudge {
   /** What the agent found, for the call the note opens. */
   facts: string | null;
   created_at: string;
+  /** What they said about it, if they did. */
+  useful?: boolean | null;
 }
 
 export interface BriefingItem {

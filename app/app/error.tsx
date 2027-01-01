@@ -1,10 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
+import { reportCrash } from "@/lib/crash";
 import { tr } from "@/lib/i18n";
 
 /** When the app can't load (the server is down, a request failed): say so plainly, with a way back. */
-export default function AppError({ reset }: { error: Error; reset: () => void }) {
+export default function AppError({ error, reset }: { error: Error; reset: () => void }) {
+  useEffect(() => reportCrash(error, true), [error]);
   return (
     <div className="mx-auto flex max-w-[440px] flex-col items-center gap-3 py-16 text-center">
       <span className="calm-label text-on-coral">{tr("Something went wrong")}</span>
